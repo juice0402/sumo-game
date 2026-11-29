@@ -48,6 +48,7 @@ export const DOHYO = {
     top: { img: 'dohyo-tsuki-top', paper: '#D3D8DE', fiber: 0.3, ring: '#201E1B', ringW: 0.05, shikiri: 0.2, shikiriLen: 0.34 },
     side: { img: 'dohyo-tsuki-side', tile: true, paper: '#9a9a9c', line: '#201E1B', inset: 0.05, layer: '#6e6e72', text: '#201E1B' },
     edge: '#201E1B', floor: '#20232a', bg: '#181b22', tonMark: '#E4E8EE',
+    fx: 'tsuki',   // 演出：立ちのぼる月の砂・着地でふわっと舞う砂・決着で星くず（11/29 夜・ひかえめに）
   },
   omoishi: {
     name: '重石の箱',
@@ -60,6 +61,7 @@ export const DOHYO = {
     top: { img: 'dohyo-bane-top', paper: '#EAD7AE', fiber: 0.5, ring: '#AB392F', ringW: 0.055, shikiri: 0.2, shikiriLen: 0.34 },
     side: { img: 'dohyo-bane-side', tile: true, paper: '#8e2a22', line: '#201E1B', inset: 0.05, layer: '#5e1914', text: '#EEE9DE' },
     edge: '#201E1B', floor: '#2b2220', bg: '#221a18', tonMark: '#EEE9DE',
+    fx: 'bane',   // 演出：はずんだ所に墨の輪（波紋）（11/29 夜・ひかえめに）
   },
   nukarumi: {
     name: 'ぬかるみの箱',
@@ -90,6 +92,7 @@ export const DOHYO = {
     top: { img: 'dohyo-hayate-top', paper: '#E1EAD3', fiber: 0.45, ring: '#201E1B', ringW: 0.05, shikiri: 0.2, shikiriLen: 0.34 },
     side: { img: 'dohyo-hayate-side', tile: true, paper: '#c4ceae', line: '#201E1B', inset: 0.05, layer: '#919b7b', text: '#201E1B' },
     edge: '#201E1B', floor: '#22261f', bg: '#1b1e18', tonMark: '#EEE9DE',
+    fx: 'hayate',   // 演出：風の筋と葉っぱ・飛びこみのうしろに風の筋（11/29 夜・ひかえめに）
   },
   // 狭小：箱・輪・カメラの大きさは物理（stages.js の ringHalf・tawara）から作る＝ここは色だけ
   kyosho: {

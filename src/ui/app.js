@@ -201,7 +201,7 @@ function boot() {
   document.getElementById('ag-text').textContent = T.agree;
   let agreeThen = null;
   const closeAgree = () => { agreeSheet.hidden = true; agreeThen = null; };
-  document.getElementById('ag-ok').addEventListener('click', () => { const f = agreeThen; state.agree = TERMS_VER; save(); closeAgree(); playSfx('don', { vol: 0.8 }); if (f) f(); });
+  document.getElementById('ag-ok').addEventListener('click', () => { const f = agreeThen; state.agree = TERMS_VER; save(); closeAgree(); playSfx('don', { vol: DON_VOL }); if (f) f(); });   // ドンは決定のボタンと同じ大きさ（11/29 夜・前は 0.8 で、いちばん大きい音だった）
   document.getElementById('ag-no').addEventListener('click', closeAgree);
   document.getElementById('ag-close').addEventListener('click', closeAgree);
   function openSelect(mode, fresh) {
@@ -279,7 +279,7 @@ function boot() {
         if (m.mode === 'honbasho') {
           const after = rankOf(res.rate.after), d = res.rate.after - res.rate.before;
           const move = after.min > before.min ? '　' + T.promote(after.name) : after.min < before.min ? '　' + T.demote(after.name) : '';
-          return { text: T.rateGain(after.name, res.rate.after, d) + move + kbText, titles };
+          return { text: T.rateGain(after.name, res.rate.after, d) + move + kbText, titles, promo: after.min > before.min ? after.name : null };
         }
         return { text: `${STAGES[m.stage].name}　${T.mode.jungyo} ${T.rec(state.jun)}` + kbText, titles };
       },
