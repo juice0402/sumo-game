@@ -87,8 +87,8 @@
 | ui/dohyofx-paint.js | ui/dohyofx.js の描きかた：面の板 makeFace（m で描く）・霜の羽 frostSegs／drawFrost（いまは data の top・side＝0 で出さない・11/29）・ひび drawCrack（ぎざぎざ・下にだけ明るいふち）・欠け drawNotch・割れの星 drawStar・粒の絵（丸いもや・横に長いもや・かけら・風の筋 lineSprite・波の筋 waveSprite） |
 | ui/fx.js | 上にのせる2Dの演出：はじまりの墨の筆・墨のしぶき・集中線・トンの合図・体がついた所 |
 | ui/unpack.js | 重いもの（lib-rapier・lib-wasm・lib-three）を base64 → gzip からもどす。unpackLib(id)・gunzip（古いブラウザ用・tools/test.mjs で zlib とくらべる） |
-| ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（効果音の大きさ・0＝鳴らさない）・audioCtx と onAudio（BGM が同じ ctx を使う） |
-| ui/bgm.js | BGM（11/30）。forScreen（app.js の show が画面ごとに）・play（場面）・duck（いまの曲を k 倍へ）・fadeOut・prefetch（勝負前の画面で次の取組の曲を読む）・setMusicVolume（設定の「曲」）。曲は使うときに1曲ずつ fetch してデコード（2曲まで持つ）・つなぎ目のないループを loopEnd＝samples÷44100 で・mp3 の頭のすき間は頭の無音を数えて飛ばす。取組の流れは bout.js の start・「勝負」・ending・showResult から呼ぶ |
+| ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（効果音の大きさ・0＝鳴らさない）・audioCtx と onAudio（BGM が同じ ctx を使う）・電話や Siri のあと止まったままなら次のタップで鳴らしなおす |
+| ui/bgm.js | BGM（11/30）。forScreen（app.js の show が画面ごとに）・play（場面）・duck（いまの曲を k 倍へ）・fadeOut・prefetch（勝負前の曲が鳴りはじめて 1.5秒あとに次の取組の曲を読む）・まだデコードしていない曲は画面の札が入り終わってから読む（BGM_FADE.wait）・setMusicVolume（設定の「曲」）。曲は使うときに1曲ずつ fetch してデコード（2曲まで持つ）・つなぎ目のないループを loopEnd＝samples÷44100 で・mp3 の頭のすき間は頭の無音を数えて飛ばす。取組の流れは bout.js の start・「勝負」・ending・showResult から呼ぶ |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
 | ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
@@ -119,6 +119,7 @@
 - index.html・assets/（ビルドが作る・中身の印つきの名前）・docs/balance.md・node_modules/・package-lock.json
 
 ## 軽さの記録（code-rules C・CPU ×4 の headless Chrome・3回の中ほど）
+- 11/30 BGM（#59）と音の軽さ：index.html 0.61MB・assets 13.86MB（曲 21・7.2MB＝使うときに1曲ずつ読む）。タイトルまで（約0.65秒）・取組のこま（中央 33ms）は曲なしと同じ。1分の曲のデコードで手が 55〜70ms 止まる → まだ読んでいない曲は画面の札が入り終わってから読む（BGM_FADE.wait 0.55秒・部屋へは約0.8秒・勝負へは約1.3秒のところ）。デコードした曲のメモリは1分のステレオで約23MB（2曲まで持つ）。モノラルにすれば半分（音の広がりは減る・まだしない）
 - 11/29 夜 #47 残りの6つの演出（ui/dohyofx-more.js）：index.html 0.59MB のまま（絵の足しなし）。取組 9秒の JS（CPU ×4・旋回のあと9秒・4回）：重石 0.6〜1.56・ぬかるみ 0.64〜1.61・小刻み 0.56〜1.36・大うねり 0.6〜1.26・押し 0.98〜1.47・狭小 1.29〜1.44 秒（疾風 0.86〜1.2）。ばらつきは取組の長さ。演出を外して押し・ぬかるみをはかっても同じくらい（0.46〜1.54）＝演出の重さは目に見えない
 - 11/30 #52 の最終点検：index.html 0.586 → 0.605MB・assets 6.68MB のまま・タイトル（CPU ×4）約0.8〜1.0秒・取組5番のあとのメモリ 6.8MB（もれなし）・止まった画面は 0〜10ms/秒（くわしくは docs/debug.md）
 - 11/29 氷と激震の演出（ui/dohyofx.js）：index.html 0.56 → 0.58MB（絵の足しなし）。取組 9秒の JS（CPU ×4）：標準 約0.9秒・氷 約1.45秒・激震 約1.2秒。土俵を作りかえたあとの1こま目 約130 → 約210ms（氷・粒の shader と板を GPU へ送る。巡業は力士選出の warm で先にすむ）。tick は1こまふつう 3ms より短い
