@@ -1,4 +1,4 @@
-<title>紙一重 試作</title>
+<title>紙一重</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- 字は同梱（assets/ の woff2・ネットにつながなくても同じ字）。@font-face と先読みはビルドが入れる（tools/fonts.py・docs/fonts.md） -->
 <!--FONTS-->
@@ -13,7 +13,7 @@
     </div>
     <p class="catch brush">一枚の紙で、世界に挑め。</p>
     <footer class="actions"><button id="b-start" class="seal" type="button">はじめる</button></footer>
-    <p class="tiny">試作</p>
+    <p class="tiny"></p>
   </section>
 
   <!-- 案A「番付表」（11/25 しょーくん）：見出しは右に縦書き・中身は二重の罫の中に、右から縦の列で -->
@@ -235,7 +235,7 @@
   <section id="s-report" class="sheet" hidden>
     <header class="bar"><button id="rp-close" class="round" type="button" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush">通報</h1></header>
     <div class="body">
-      <p>この相手の力士のどこがいやだった？　通報すると、この部屋の力士とはもう当たりません。</p>
+      <p>この相手の力士のどこがいやだった？　通報すると、この部屋の力士とはもう当たらない。</p>
       <div class="rplist"><button id="rp-shape" class="ghost" type="button">形がへん</button><button id="rp-name" class="ghost" type="button">名前がへん</button><button id="rp-block" class="ghost" type="button">もう当たりたくない（ブロックだけ）</button></div>
       <p class="rpmsg" id="rp-msg"></p>
     </div>
@@ -245,12 +245,12 @@
     <header class="bar"><button id="hk-close" class="round" type="button" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush">引き継ぎ</h1></header>
     <div class="body">
       <h2>この端末から</h2>
-      <p>コードを出して、新しい端末で入れてね。使うまでずっと使えます。出し直すと前のコードは使えなくなります。</p>
+      <p>コードを出して、新しい端末で入れてね。使うまでずっと使える。出し直すと前のコードは使えなくなる。</p>
       <button id="hk-issue" class="ghost" type="button">引き継ぎコードを出す</button>
       <p class="hkcode" id="hk-code" hidden></p>
       <p class="hkmsg" id="hk-imsg"></p>
       <h2>新しい端末で</h2>
-      <p>前の端末で出したコードを入れてね。この端末の力士・番付・小判は、前の端末のものに入れかわります。</p>
+      <p>前の端末で出したコードを入れてね。この端末の力士・番付・小判は、前の端末のものに入れかわる。</p>
       <input id="hk-input" class="hkin" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-label="引き継ぎコード">
       <button id="hk-go" class="ghost" type="button">引き継ぐ</button>
       <p class="hkmsg" id="hk-gmsg"></p>

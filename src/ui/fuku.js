@@ -117,7 +117,7 @@ export function initFuku(cb) {
     reveal.dataset.tier = it.tier;
     reveal.dataset.kind = it.kind;
     $('fk-tier').textContent = tier.name;   // 判子の色は札の段で（style.css の --stamp）
-    $('fk-kind').textContent = it.kind === 'word' ? `${kindName('word')}・${it.part === 'kami' ? '上の句' : '下の句'}` : kindName(it.kind);
+    $('fk-kind').textContent = it.kind === 'word' ? `${kindName('word')}・${it.part === 'kami' ? T.part.kami : T.part.shimo}` : kindName(it.kind);
     $('fk-new').textContent = T.fukuNew;
     fitText($('fk-name'), it.name);
     const ctx = auraCv.getContext('2d');
@@ -185,7 +185,7 @@ export function initFuku(cb) {
       const rate = document.createElement('b');
       rate.textContent = pct(r.rate);
       const sub = document.createElement('small');
-      sub.textContent = r.items.length ? `${r.items.length}種・1つ ${pct(r.rate / r.items.length)}` : T.fukuDone;
+      sub.textContent = r.items.length ? T.fukuTierSub(r.items.length, pct(r.rate / r.items.length)) : T.fukuDone;
       h.append(stamp, rate, sub);
       sec.appendChild(h);
       // 種類ごとの数と確率だけ（名前は出さない＝何が入っているかは開けてのおたのしみ・11/26 しょーくん）

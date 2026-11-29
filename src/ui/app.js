@@ -135,7 +135,7 @@ function boot() {
   for (const el of lbls) el.style.setProperty('--n', String(nMax));
   // 道具（試しのページだけ・index.html では toolsheet-off.js＝なし）。試しだけの切りかえを先に決めるので、はじめに
   const tools = initToolSheet({ state, save, activeSlot, loadLibs, home, repaintHome: () => heya.home(state), demo: (id) => demoBout(id) });
-  let editSlot = 0, bzTitle = '番付', stamping = false;
+  let editSlot = 0, bzTitle = T.bzTitle, stamping = false;
   const venueLv = () => (state.venueView != null ? state.venueView : rankIdx(state.rate));   // 本場所の会場の番付（道具で見る番付をかえられる）
   // 切る：どの枠を切るか・切ったあとどこへ行くか
   let cutSlot = 0, afterCut = null;
