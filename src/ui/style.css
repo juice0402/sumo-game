@@ -34,6 +34,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .actions.pair{gap:14px}
 .actions.pair .seal{flex:1 1 0;max-width:180px;justify-content:center;padding:0 8px;font-size:17px;letter-spacing:.06em;white-space:nowrap}
 .stage{position:relative;flex:1;min-height:0}
+/* 切る画面の見出し（11/29 夜 #48）：番付表と同じ筆・字のあき・二重の罫（上12px・下14px）。たての見出しにすると紙が約2割小さくなるので、横のまま */
+#s-cut>.bar{border-bottom:5px double var(--washi2);padding-bottom:12px;margin-bottom:14px}
+#s-cut>.bar h1{letter-spacing:.18em}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .hint{margin:8px 0 0;text-align:center;font-size:15px;color:var(--washi2);min-height:24px}
 .hint.ng{color:#e9a097}

@@ -281,11 +281,12 @@ export function createStage(cv, P0) {
     layoutVenue();
   }
 
-  // カメラ：az＝まわりの角度（0＝真横の正面）・elev＝見下ろす角度（度）・far＝遠さの倍率
-  function view(az, elev, far) {
-    const e = elev * D2R, r = base * far;
-    camera.position.set(Math.sin(az) * Math.cos(e) * r, LOOK.lookY + Math.sin(e) * r, Math.cos(az) * Math.cos(e) * r);
-    camera.lookAt(0, LOOK.lookY, 0);
+  // カメラ：az＝まわりの角度（0＝真横の正面）・elev＝見下ろす角度（度）・far＝遠さの倍率・lift＝カメラと見る所を上げる高さ（m・結果の画面）
+  function view(az, elev, far, lift = 0) {
+    const e = elev * D2R, r = base * far, ly = LOOK.lookY + lift;
+    camera.position.set(Math.sin(az) * Math.cos(e) * r, ly + Math.sin(e) * r, Math.cos(az) * Math.cos(e) * r);
+    camera.lookAt(0, ly, 0);
+    camera.updateMatrixWorld();   // すぐ project で画面の位置を出せるように（結果の字を土俵に合わせる）
   }
 
   const v3 = new THREE.Vector3();
