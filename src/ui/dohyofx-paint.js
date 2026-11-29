@@ -184,6 +184,22 @@ export function chipSprite(THREE) {
   return spriteTex(THREE, c);
 }
 
+// 粒の絵：風の筋（筆の払いのような細い線・まん中より少し前が太く、両はしは細く薄く）。疾風の土俵
+export function lineSprite(THREE) {
+  const N = 128, c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d'), x0 = 4, x1 = N - 4, y = N / 2, n = 24;
+  const w = (t) => 3.2 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.9);
+  g.beginPath();
+  for (let i = 0; i <= n; i++) { const t = i / n; g.lineTo(x0 + (x1 - x0) * t, y - w(t)); }
+  for (let i = n; i >= 0; i--) { const t = i / n; g.lineTo(x0 + (x1 - x0) * t, y + w(t) * 0.55); }
+  g.closePath();
+  const gr = g.createLinearGradient(x0, 0, x1, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fill();
+  return spriteTex(THREE, c);
+}
+
 function spriteTex(THREE, c) {   // 色の変換はしない（粒の shader は色をそのまま書く）
   return new THREE.CanvasTexture(c);
 }

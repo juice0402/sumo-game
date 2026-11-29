@@ -1,5 +1,5 @@
 // 巡業の特殊土俵の演出の数字（ui/dohyofx.js が読む・見た目だけ＝物理にさわらない・変えても CONFIG_VERSION は上げない）
-// どの土俵でこれを使うかは data/dohyo.js の fx（'kori'・'gekishin'）。大きさと速さは m・秒。色は '#rrggbb'
+// どの土俵でこれを使うかは data/dohyo.js の fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'）。大きさと速さは m・秒。色は '#rrggbb'
 // land＝砂・かけらが落ちてから消えるまでの秒（パッと消さずに薄れる・11/29）
 export const DFX_LAND = 0.45;
 export const DFX = {
@@ -41,5 +41,36 @@ export const DFX = {
       ink: 'rgba(32,30,27,0.92)', lip: 'rgba(255,236,200,0.4)',
     },
     rumble: 2.2,            // この強さより強いトン（長引いたとき）で、低い「ゴン」を足す
+  },
+  // 11/29 夜：月・ばね・疾風（しょーくん「うるさくなりすぎないように」＝どれも数は少なく・薄く・音は足さない）
+  // 着地＝足（いちばん下の点）が上の面から air より高く浮いて、また上の面にふれたとき（gap 秒より短い間のくり返しは出さない）
+  // 月の土俵：月の砂の粒がゆっくり立ちのぼる・着地で砂がふわっと高く舞って、ゆっくり落ちる・決着で星くず
+  tsuki: {
+    ride: true,
+    mote: { rate: 1.4, life: [3.5, 6], size: [0.07, 0.12], alpha: 0.8, rise: [0.03, 0.08], color: '#E4E8EE', pre: 6 },   // 立ちのぼる月の砂
+    land: {
+      air: 0.15, full: 0.45, gap: 0.45,        // 浮いた高さが air〜full で、粒の数が min〜max（高く跳ぶほど多い）
+      min: 2, max: 7, up: [0.35, 0.85], side: 0.35, grav: 2.2, size: [0.02, 0.035],   // 月の重さ（ふつうの砂は 9.8）
+      colors: ['#6E737B', '#8E939B', '#A9AEB6'], puff: 0.4,   // puff＝もやの濃さ
+    },
+    end: { puff: 5, grain: 9, star: 8, starColor: '#F3E9C6' },
+  },
+  // ばねの土俵：はずんだ所に、土俵の面に墨の輪（波紋）がひろがって消える（粒は出さない）
+  bane: {
+    ride: true,
+    ring: {
+      air: 0.22, full: 0.6, gap: 0.35,         // 浮いた高さが air〜full で、輪の大きさが r[0]〜r[1]
+      r: [0.26, 0.55], life: 0.75, alpha: 0.62, w: 0.16,   // w＝輪の太さ（半径の割合）
+      second: 0.11, secondR: 0.6,              // 2つめの輪（遅れる秒・大きさの割合）
+      color: '#201E1B', end: 3,                // end＝決着で広がる輪の数
+    },
+  },
+  // 疾風の土俵：風の筋（筆の払いのような細い線）と葉っぱ・紙切れが横に流れる・鋭く飛びこんだときに風の筋が残る
+  hayate: {
+    ride: true,
+    wind: { rate: 1.2, speed: [2.2, 3.4], len: [0.7, 1.4], alpha: 0.28, color: '#F4F1E8', pre: 2 },   // 向きは取組ごとにくじ
+    scrap: { rate: 0.45, speed: [1.3, 2.1], size: [0.07, 0.11], colors: ['#B9C79A', '#9FB07A', '#E9E4D6'], pre: 1 },
+    lunge: { speed: 0.9, gap: 0.5, n: 2, alpha: 0.3 },   // 体の速さ（m/秒）がこれをこえたら、うしろに風の筋
+    end: { wind: 4, scrap: 3 },
   },
 };

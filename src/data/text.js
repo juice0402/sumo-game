@@ -62,6 +62,7 @@ export const T = {
   lockedLook: () => '見た目は福箱から出る',   // いくつあるかは出さない（11/26）
   look: { name: '名前', mise: '見た目' },
   titleGain: '称号を手に入れた',
+  promoGain: '番付が上がった',   // 本場所で番付の帯が上がったとき、結果の右に縦書きで（11/29 夜）
   // 称号の手に入れ方（ui/titlelist.js）
   titleList: '称号の手に入れ方',
   titleUnknown: '？？？',

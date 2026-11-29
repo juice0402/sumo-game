@@ -375,7 +375,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ttl-gain::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--kin);transform-origin:top;animation:snrule .45s .9s cubic-bezier(.3,.7,.3,1) both}
 .ttl-gain small{font-size:13px;letter-spacing:.3em;color:var(--kin);animation:rise .4s 1.2s both}
 .ttl-gain b{font-size:clamp(28px,8vw,38px);letter-spacing:.12em;line-height:1.05;color:var(--washi);clip-path:inset(0 -10% 100% -10%);animation:inkdown .6s 1s cubic-bezier(.3,.7,.3,1) both}
-.ttl-gain b+b{animation-delay:1.25s}
+.ttl-gain b+b{animation-delay:1.25s}.ttl-gain b+small{margin-right:10px;animation-delay:1.45s}.ttl-gain b+small+b{animation-delay:1.3s}.ttl-gain.two{gap:6px}.ttl-gain.two b{font-size:clamp(24px,6.6vw,32px)}
 
 /* 巡業の取組：旋回のあいだに土俵の名前（11/26 しょーくん「どの土俵かわからない・かっこよく」）。
    番付表の見出しと同じく、右に縦書き＋金の罫。罫が上から引かれ → 名前を筆で上から → 「巡業」と土俵のくせ → 右へ抜けて消える */

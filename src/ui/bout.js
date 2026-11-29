@@ -367,7 +367,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
         fx.burst(mx, my, 1); s.hold = LOOK.hitStop; playSfx('taiko', { vol: 0.85 });
         if (s.V) {   // 会場がどよめいて、観客がはねる
           stage.venueCheer('clash');
-          playSfx('doyo', { vol: Math.min(1, 0.3 + s.V.zawa * 1.5) });
+          playSfx('doyo', { vol: Math.min(0.72, 0.3 + s.V.zawa * 1.5) });   // 上の番付でも大きくなりすぎない（11/29 夜・横綱で 0.81 → 0.72）
           if (s.zawa) s.zawa.vol(s.V.zawa * 1.15, 0.35);
         }
       }
@@ -471,7 +471,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const win = r.winner === 'a', test = !!s.cheer.test, up = s.cheer.upset || 0;
     const zab = test ? VL.zabuton.n[1] : win && up > 0 ? VL.zabuton.n[Math.min(up, 2) - 1] : 0;
     stage.venueCheer('end', { win: win || test, conf: win || test, zabuton: zab });
-    playSfx('kansei', { vol: Math.min(1, s.V.roar * (win || test ? 1 : 0.75) + (zab ? 0.15 : 0)) });
+    playSfx('kansei', { vol: Math.min(0.82, s.V.roar * (win || test ? 1 : 0.75) + (zab ? 0.15 : 0)) });   // 歓声はいちばん大きい音なので上をおさえる（11/29 夜・横綱の座布団で 0.95 → 0.82）
     setTimeout(() => { if (st === s) playSfx('hakushu', { vol: Math.min(1, 0.25 + s.V.roar * 0.6) }); }, 280);
     if (s.zawa) {
       s.zawa.vol(Math.min(1, s.V.zawa * 1.7), 0.3);
@@ -493,7 +493,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     let res = s.opt.onResult ? s.opt.onResult(r, s.kima, { seed: s.seed, drive: s.drive }) : '';   // 3つめ＝帳面の取組記録に入れる物
     if (!res || typeof res === 'string') res = { text: res || '' };
     s.opt.gain = res.text || '';
-    showTitles(res.titles || []);
+    showTitles(res.titles || [], res.promo);
     gainEl.textContent = s.opt.gain || '';
     gainEl.hidden = !s.opt.gain;
     resEl.classList.toggle('has-gain', !gainEl.hidden);   // ひとことがあるときは、決まりの文を少し上へ（2行で横の面のまん中に）
@@ -501,14 +501,20 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   }
 
   // 称号を手に入れた：結果の右に縦書きで（金の罫 → 名前を筆で → 「称号を手に入れた」）
-  function showTitles(list) {
+  // 本場所で番付の帯が上がったとき（promo＝新しい番付の名前・11/29 夜）も同じ形で「番付が上がった」を先に（音は1回だけ）
+  function showTitles(list, promo) {
     ttlEl.textContent = '';
     ttlEl.classList.remove('in');
-    if (!list.length) return;
-    const sm = document.createElement('small');
-    sm.textContent = T.titleGain;
-    ttlEl.appendChild(sm);
-    for (const t of list.slice(0, 2)) { const b = document.createElement('b'); b.className = 'brush'; b.textContent = t; ttlEl.appendChild(b); }
+    if (!list.length && !promo) return;
+    const group = (label, names) => {
+      const sm = document.createElement('small');
+      sm.textContent = label;
+      ttlEl.appendChild(sm);
+      for (const t of names) { const b = document.createElement('b'); b.className = 'brush'; b.textContent = t; ttlEl.appendChild(b); }
+    };
+    if (promo) group(T.promoGain, [promo]);
+    if (list.length) group(T.titleGain, list.slice(0, promo ? 1 : 2));
+    ttlEl.classList.toggle('two', !!promo && list.length > 0);   // 2つ並ぶときは字を少し小さく（決まり手にかからない）
     void ttlEl.offsetWidth;
     ttlEl.classList.add('in');
     const s = st;
