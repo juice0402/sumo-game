@@ -49,6 +49,7 @@ function tinted(i, color) {   // 白の筆の絵に色をつけたもの（色�
 export function createFx(cv) {
   let lay = null;
   let drops = [], bursts = [];
+  const auraMask = { polys: [] };   // 気のうしろの粒をかくす、ふたりの紙の形（画面の px・毎こま中身だけ入れかえる）
   let tonPick = -1;
 
   function resize() { lay = setupCanvas(cv, LOOK.maxDpr); }   // 3D と同じ細かさまで（それより細かくても見えず、毎こま重い）
@@ -201,8 +202,14 @@ export function createFx(cv) {
     const st = o.stage;
     tonMarks(ctx, st, o.P, o.ton, st.look().tonMark);
     if (o.auras) {   // 気（見た目だけ・うしろの粒は、ふたりの力士の形でかくす＝相手の近くに落ちた稲妻も相手のうしろ）
-      const polys = (o.auras[0] && o.auras[0].polys || []).map((pl) => pl.map((q) => [q[0] * dpr, q[1] * dpr]));
-      for (const a of o.auras) a.a.draw(ctx, a.x * dpr, a.y * dpr, a.h * dpr, 1, polys.length ? { polys } : null);
+      const src = (o.auras[0] && o.auras[0].polys) || [], polys = auraMask.polys;   // 形は毎こま使いまわす（配列を作らない）
+      for (let i = 0; i < src.length; i++) {
+        const pl = src[i], d = polys[i] || (polys[i] = []);
+        d.length = pl.length;
+        for (let j = 0; j < pl.length; j++) { const e = d[j] || (d[j] = [0, 0]); e[0] = pl[j][0] * dpr; e[1] = pl[j][1] * dpr; }
+      }
+      polys.length = src.length;
+      for (const a of o.auras) a.a.draw(ctx, a.x * dpr, a.y * dpr, a.h * dpr, 1, polys.length ? auraMask : null);
     }
     // 集中線
     for (const b of bursts) {
