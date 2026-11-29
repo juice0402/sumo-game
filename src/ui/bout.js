@@ -179,6 +179,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     };
     const auras = (opt.auras || []).map((id) => createAura(id));
     const short = !!getShort();
+    stage.dfx.reset();   // 氷・激震の土俵の演出（霜・ひびを消して、はじめから）
     const orbitStart = LOOK.inkSec + LOOK.orbitDelay;
     const orbitEnd = orbitStart + (short ? 0 : LOOK.orbitSec + LOOK.descendSec);
     // 本場所：はじめに対戦のカットイン（11/26 しょーくん「格闘ゲームみたいなスピード感」）。旋回のはじめにかぶせる。
@@ -379,6 +380,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     s.prevTon = ton;
     camera(s);
     if (s.V) venueMood(s, fdt);
+    stage.dfx.tick(fdt, s);   // 氷・激震の土俵：記録のトン・ぶつかり・すべりを読んで、霜・冷気・砂ぼこり・ひび（見た目だけ）
     fx.step(fdt);
     if (!s.idle3d) stage.render();   // 結果が出て動かなくなったら 3D は描かない（気だけ動かすとき）
     // 気：力士のまん中（まわっていても）を画面に写して、そのまわりに
@@ -405,7 +407,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     fx.draw({ stage, P, ton: s.play ? ton : 0, mark, sweep: s.t < LOOK.inkSec ? s.t / LOOK.inkSec : null, auras: auraDraw });
     // 結果が出て、もう何も動かない（しぶき・集中線・朱の丸を描き終えた）なら、描くのを休む（電池と熱のため・11/25）。
     // 画面の大きさが変わったら起こす（下の resize）。もう一度見る・もう一番は start からまた動く
-    const idle = s.shown && !fx.busy() && s.t - s.endedAt > LOOK.ringSec + 0.1 && !s.vBusy;   // 紙吹雪・座布団が舞っているあいだは描く
+    const idle = s.shown && !fx.busy() && s.t - s.endedAt > LOOK.ringSec + 0.1 && !s.vBusy && !stage.dfx.busy();   // 紙吹雪・座布団・冷気や砂ぼこりが舞っているあいだは描く
     if (idle && !auraDraw) { s.sleep = true; return; }
     s.idle3d = idle;   // 気があるときは、気（2D）だけ動かしつづける
     raf = requestAnimationFrame(frame);
@@ -454,6 +456,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     fx.splash(x, y, 1.4, r.loser === 'b' ? 1 : r.loser === 'a' ? -1 : 0);
     playSfx('taiko-end', { vol: 0.9 });
     playSfx('sumi', { vol: 0.6 });
+    stage.dfx.end(r);   // 氷はついた所で割れる・激震は砂ぼこりとひびの星
     if (s.V) venueEnd(s, r);
   }
 

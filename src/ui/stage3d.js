@@ -6,6 +6,7 @@ import { DOHYO, DOHYO_DEFAULT } from '../data/dohyo.js';
 import { LOOK } from '../data/look.js';
 import { PAPER, PHYS } from '../data/config.js';
 import { buildVenue, venueArtCount } from './venue.js';
+import { createDohyoFx } from './dohyofx.js';
 import { VL } from '../data/venue.js';
 
 const D2R = Math.PI / 180;
@@ -140,6 +141,9 @@ export function createStage(cv, P0) {
   const spot = new THREE.SpotLight(0xfff2dc, 0, 30, 0.42, 0.55, 2);
   spot.position.set(0, 9, 3.5);
   scene.add(spot, spot.target);
+  // 巡業の特殊土俵の演出（氷・激震・ui/dohyofx.js）：土俵の面に重ねる板と、粒（床と同じ座標）
+  const dfx = createDohyoFx(THREE);
+  scene.add(dfx.air);
   // k：0＝暗い会場 → 1＝明かりがついた（パッのときは少し上）。会場がないときは、いつもの明るさ
   function lights(k, full = 1) {
     const d = VL.stageDim + (full - VL.stageDim) * Math.min(1, k);
@@ -181,6 +185,7 @@ export function createStage(cv, P0) {
     dohyo.add(box);
     dohyo.userData = { floor, look: d };
     scene.add(dohyo, floor);
+    dfx.build(d.fx, dohyo, P);   // 氷・激震の土俵は、霜やひびを描く板を重ねる（ほかの土俵は何もしない）
     shadowDirty();
   }
 
@@ -253,6 +258,7 @@ export function createStage(cv, P0) {
       m.rotation.z = rz;
     }
     dohyo.userData.floor.position.y = -P.ringDepth - ry; // 床は動かない（土俵だけがトンと上がる）
+    dfx.setRy(ry);                                         // 演出の粒も床といっしょ
     if (venue) venue.position.y = -P.ringDepth - ry;      // 会場の飾りも床といっしょ
   }
 
@@ -295,7 +301,7 @@ export function createStage(cv, P0) {
     return out;
   }
 
-  function render() { renderer.render(scene, camera); }
+  function render() { dfx.prerender(renderer, camera); renderer.render(scene, camera); }
   // 先に用意（11/27 読みこみの最適化・bout の warm から）：見えないまま1こま描いて、シェーダーを作り、テクスチャを GPU へ送っておく。
   // はじめての取組の出だし（墨が横切るところ）がカクッとしない。見えない物（あとで降りる飾り・座布団）のテクスチャも送る
   function warm() {
@@ -304,6 +310,7 @@ export function createStage(cv, P0) {
       scene.traverse((o) => {
         for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) if (m.map) renderer.initTexture(m.map);
       });
+      dfx.prerender(renderer, camera);
       renderer.compile(scene, camera);
       shadowDirty();
       renderer.render(scene, camera);
@@ -314,6 +321,7 @@ export function createStage(cv, P0) {
   return {
     setDohyo, setVenue, venueTime, venueTick, venueCheer, venueCues, projectTo, warm, setFighters, setFrame, resize, view, project, render,
     get ry() { return ry; },
+    dfx,   // 氷・激震の演出（bout が reset・tick・end・busy をよぶ）
     get phys() { return P; },
     look: () => dohyo.userData.look,
   };
