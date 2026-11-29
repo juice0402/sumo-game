@@ -38,3 +38,17 @@
 
 - 幕が降りはじめに shu（低く）、着いたら suton、明かりで pa（ui/venue.js の cues・bout.js が鳴らす）
 - 聞いて合わなければ、ざわめき・歓声は tools/kaijo_sfx.py の数（人数・響き）で作り直す
+
+# BGM の出どころ（media/bgm/・11/30）
+
+どれも koe-irai（github.com/juice0402/koe-irai）の Lyria（Google の Gemini API の曲づくり）で作った曲の「つなぎ目のないループ版」（`<id>_loop.mp3`・koe-irai の scripts/loop.py・96kbps ステレオ）を、そのまま写した（作りなおさない・`python3 -I tools/bgm_import.py --koe <koe-irai>`）。AI で作った曲なので「人が演奏した」と書かない。クレジットの義務なし（Google は作った曲の権利を主張しない）。App Store に出す前に【ios】が Gemini API の規約をもう一度読む（claude/game-art-rule.md の「Lyria」）。
+
+11/30 しょーくんが、5つの場面×3つの方向のためし（clip 30秒・15本・聞きくらべ https://claude.ai/artifact/WyF5N3nn6NoiXtJnf12Yck ）から「①部屋 C・①勝負前 B・②取組 C・③力士 A・④福箱 B」をえらんだ。ためしの15本は koe-irai の kept/sumo/lyria-2026-11-30/ にも残す（「念のためストック」）。
+
+| 名前 | 場面 | もと（koe-irai の out/sumo/） | 出どころ | ループ |
+|---|---|---|---|--:|
+| heya-1・heya-2 | ① 部屋（タイトル・部屋・帳面・設定）：三味線と琴に、ゆったりしたビート（日ごとに交代） | heya/heya-full_loop・heya-full_2_loop | koe-irai・Lyria:lyria-3.5（2026-11-30・prompt は requests/sumo/heya.yml） | 約59秒 |
+| mae-1・mae-2 | ① 勝負を選んでから（勝負・巡業／本場所／稽古・力士えらび）：三味線の速いリフと太鼓（日ごとに交代） | mae/mae-full_loop・mae-full_2_loop | koe-irai・Lyria:lyria-3.5（2026-11-30・requests/sumo/mae.yml） | 約56〜64秒 |
+| tori-01〜12 | ② 取組（「勝負」から決着まで・毎回ランダム）：和楽器×ロック（調・BPM・主役の楽器を少しずつ変えた12曲） | tori/tori-c_loop・tori-c2〜c12_loop | koe-irai・Lyria:lyria-3-clip-preview（2026-11-30・requests/sumo/tori.yml） | 約13〜23秒 |
+| kiri-1・kiri-2 | ③ 力士・名前・称号・見た目・切る：琴と尺八の二重奏（日ごとに交代） | kiri/kiri-full_loop・kiri-full_2_loop | koe-irai・Lyria:lyria-3.5（2026-11-30・requests/sumo/kiri.yml） | 約63〜65秒 |
+| fuku-1〜3 | ④ 福箱：篠笛と鉦と太鼓のお祭り（毎回ランダム） | fuku/fuku-b_loop・fuku-b2_loop・fuku-b3_loop | koe-irai・Lyria:lyria-3-clip-preview（2026-11-30・requests/sumo/fuku.yml） | 約15〜16秒 |

@@ -511,6 +511,10 @@ button{font:inherit;color:inherit;cursor:pointer}
    切りかえは縦の筆の字を並べ、えらんだ物に縦の朱の帯（.vseg）。データを消すは、たしかめ中は列ごと朱（.on） */
 .setcol{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:28px 0 14px}   /* 名前（右の小さい字）と切りかえ（その左の列）。勝負の札と同じ並び */
 .setcol small{white-space:nowrap;font-size:12px;line-height:1.3;letter-spacing:.12em;color:var(--kin)}
+.setcol.two{gap:4px}   /* 音の列：曲と効果音の2行（11/30 BGM）。名前は行の頭に小さく・列の幅は前と同じ */
+.setcol.two .vl{display:flex;flex-direction:row;align-items:center;gap:6px}
+.setcol.two .vseg button{min-width:36px;padding:10px 4px}
+.setcol.two .vl small{inline-size:3.6em}   /* 「曲」と「効果音」の長さをそろえて、2行の切りかえの高さを合わせる */
 .vseg{display:flex;flex-direction:row;align-items:center;gap:6px}
 .vseg button{border:0;border-radius:0;background:none;padding:10px 7px;font-size:min(21px,calc((100cqh - 120px) / 8.8));letter-spacing:.1em;line-height:1;white-space:nowrap;color:var(--dim);min-width:44px}
 .vseg button[aria-pressed=true]{background:var(--b-shuv) center/100% 100% no-repeat;color:var(--washi)}

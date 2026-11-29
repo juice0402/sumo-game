@@ -25,7 +25,8 @@
 | data/cpu-shapes.js | CPU の形5つ（釣鐘・タコ・くさび・フック・振り子）＋お手本の人の形 OTEHON（CPU には入れない）。紙の座標 300×420・y 下向き・右が正面 |
 | （小判・福箱・実績の数字） | data/fukubako.js の KOBAN・RARITY と data/titles.js の TITLE_NUM。なぜその数字か・1日／1週間／1か月で何がそろうかは docs/economy.md（11/29 #49） |
 | data/text.js | 画面の文字（翻訳はここに足す）・決まり手の名前・クレジット・設定の字（vol・shortOpt・wipe）と権利表記 rights |
-| data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1）・データを消すの待ち WIPE_WAIT・帳面の取組記録の数 LOG_MAX（30） |
+| data/bgm.js | BGM の数字（11/30）：場面ごとの大きさ vol と shuffle（取組・福箱は毎回ランダム・ほかは日ごとに2本を交代して、もどったら続きから）・画面 → 場面 SCENE_OF（s-bout は入れない）・切りかえ BGM_FADE・取組の流れ BGM_BOUT（旋回と名乗りで前の曲をおさえる → 「勝負」で取組の曲 → 決着で小さく → 結果で消す）。曲の一覧は data/bgm-tracks.js（tools/bgm_import.py が作る・手で直さない） |
+| data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1＝曲と効果音の両方）・データを消すの待ち WIPE_WAIT・帳面の取組記録の数 LOG_MAX（30） |
 | data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'・'omoishi'・'nukarumi'・'kokizami'・'oouneri'・'oshi'・'kyosho'）＝取組の演出（ui/dohyofx.js・残りの6つは ui/dohyofx-more.js）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
 | data/dohyofx.js | 巡業の特殊土俵の演出の数字（11/29・ui/dohyofx.js が読む・見た目だけ＝CONFIG_VERSION は上げない）：ride（粒を土俵の座標で・氷も激震も）・DFX_LAND（落ちた粒が薄れる秒）／氷＝霜（張る時刻・枝の数・長さ・色）・冷気（数・大きさ・濃さ・流れ・落ち方・トンのたびの数）・氷のかけら・細氷／激震＝砂ぼこり（トンの強さに比例）・はねる砂・ひび（のびる回数・長さ・太さ・横の面の割合・枝わかれ）・低い「ゴン」／月 mote・land・end／ばね ring／疾風 wind・scrap・lunge・end／11/29 夜 #47：重石 land・dust・stone・hit・end／ぬかるみ land・slip・drop・splash・end／小刻み sand・end／大うねり wave・land・spray・end／押し kick・end／狭小 edge・end（暗い紙は和紙寄りの色をまぜる）。どの土俵で使うかは data/dohyo.js の fx |
 | data/stages.js | 土俵の種類＝物理の上書き（標準＋巡業の特殊土俵11：氷・激震・月・重石・ばね・ぬかるみ・小刻み・大うねり・押し・疾風・狭小。11/28 夜 #19）＋本場所の土俵＋土俵巡業（2時間ごと・2つ・24時間先まで）。スキンは dohyo.js、物理は ここ。狭小は ringHalf・tawara・startX も変える＝箱・輪・カメラ（stage3d の setDohyo(look, phys)・look.js の viewFollow）と見本（fuku.js の drawDohyoSwatch の3つめ）もその数で。phys だけなら CONFIG_VERSION は上げない |
@@ -86,9 +87,10 @@
 | ui/dohyofx-paint.js | ui/dohyofx.js の描きかた：面の板 makeFace（m で描く）・霜の羽 frostSegs／drawFrost（いまは data の top・side＝0 で出さない・11/29）・ひび drawCrack（ぎざぎざ・下にだけ明るいふち）・欠け drawNotch・割れの星 drawStar・粒の絵（丸いもや・横に長いもや・かけら・風の筋 lineSprite・波の筋 waveSprite） |
 | ui/fx.js | 上にのせる2Dの演出：はじまりの墨の筆・墨のしぶき・集中線・トンの合図・体がついた所 |
 | ui/unpack.js | 重いもの（lib-rapier・lib-wasm・lib-three）を base64 → gzip からもどす。unpackLib(id)・gunzip（古いブラウザ用・tools/test.mjs で zlib とくらべる） |
-| ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（全体の大きさ・0＝鳴らさない） |
+| ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（効果音の大きさ・0＝鳴らさない）・audioCtx と onAudio（BGM が同じ ctx を使う） |
+| ui/bgm.js | BGM（11/30）。forScreen（app.js の show が画面ごとに）・play（場面）・duck（いまの曲を k 倍へ）・fadeOut・prefetch（勝負前の画面で次の取組の曲を読む）・setMusicVolume（設定の「曲」）。曲は使うときに1曲ずつ fetch してデコード（2曲まで持つ）・つなぎ目のないループを loopEnd＝samples÷44100 で・mp3 の頭のすき間は頭の無音を数えて飛ばす。取組の流れは bout.js の start・「勝負」・ending・showResult から呼ぶ |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
-| ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音の大きさ（縦の切りかえ .vseg）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
+| ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
 | ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
 | ui/ink.js | 墨・和紙の描きかた |
@@ -110,6 +112,8 @@
 - art/*.webp：Codex の絵（福箱の箱・紐・開ける演出・紙質のテクスチャ）。一覧と出どころは docs/art.md。切り方 `python3 -I tools/art_cut.py <PNG> <型> <名前…>`（型：row3・himo・fx・tex）
 
 - fonts/：字のもと（ttf・OFL）としぼった woff2・fonts.json（tools/fonts.py が作る）。出どころは docs/fonts.md
+
+- bgm/*.mp3：BGM 21曲（11/30・koe-irai の Lyria の曲のつなぎ目のないループをそのまま・部屋2・勝負前2・取組12・力士2・福箱3＝場面-番号）。取りこみは `python3 -I tools/bgm_import.py --koe <koe-irai>`（どの曲かは中の PICK・大きさをはかって data/bgm-tracks.js を書く）。出どころは docs/sounds.md の「BGM」
 
 ## 自動で作るファイル（読まない）
 - index.html・assets/（ビルドが作る・中身の印つきの名前）・docs/balance.md・node_modules/・package-lock.json

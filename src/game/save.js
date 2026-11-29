@@ -1,6 +1,6 @@
 // 保存（端末の中だけ・試作）。キーは試作①からの sumo-proto-v1 のまま、中身を足していく（前の形はそのまま読める）。
 //   shape・drive・mute・short：試作①②から（shape はいま選んでいる力士の形を写す＝道具が使う）
-//   vol：音の大きさ（0 消す・1 小さい・2 ふつう＝設定・11/28〜）。前の mute:true は 0 として読む。mute は vol 0 のとき true で書く（前の版でも消したまま）
+//   vol：効果音の大きさ（0 消す・1 小さい・2 ふつう＝設定・11/28〜）・bgm：曲の大きさ（同じ3段・11/30〜）。前の mute:true は 0 として読む。mute は vol 0 のとき true で書く（前の版でも消したまま）
 //   slots：力士3枠（{ shape, shikona:[上・つなぎ・下], title, rec:{w,l,d} } か null）・active：いま選んでいる枠
 //   rate・hon・jun：本場所のレートと戦績・巡業の戦績（オンラインになったらサーバーが正）
 //   words：手に入れた四股名の語（はじめから持っている SHIKONA_START のほか。11/26〜）
@@ -44,12 +44,14 @@ function cleanSlot(s) {
 }
 
 export function loadState() {
-  const st = { drive: 'hop', vol: VOL_DEFAULT, short: false, unlockAll: true, venueView: null, slots: [null, null, null], active: 0, rate: RATE.start, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
+  const st = { drive: 'hop', vol: VOL_DEFAULT, bgm: VOL_DEFAULT, short: false, unlockAll: true, venueView: null, slots: [null, null, null], active: 0, rate: RATE.start, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     if (d.drive === 'push' || d.drive === 'hop') st.drive = d.drive;
     if (Number.isInteger(d.vol) && d.vol >= 0 && d.vol < VOL.length) st.vol = d.vol;
     else if (d.mute === true) st.vol = 0;   // 前の「音を消す」
+    if (Number.isInteger(d.bgm) && d.bgm >= 0 && d.bgm < VOL.length) st.bgm = d.bgm;   // 曲の大きさ（11/30〜・前の保存は効果音と同じ＝消していた人は曲も消す）
+    else st.bgm = st.vol;
     st.short = d.short === true;
     st.unlockAll = d.unlockAll !== false;   // 道具の「ぜんぶ持っている」（試しだけ・はじめは入）
     if (Number.isInteger(d.venueView) && d.venueView >= 0 && d.venueView < BANZUKE.length) st.venueView = d.venueView;   // 道具の「本場所の会場」（試しだけ・null＝番付どおり）
@@ -83,7 +85,7 @@ export function loadState() {
 export function saveData(st) {
   const cur = st.slots[st.active];
   return {
-    shape: cur ? cur.shape : null, drive: st.drive, vol: st.vol, mute: st.vol === 0, short: st.short, unlockAll: st.unlockAll, venueView: st.venueView,
+    shape: cur ? cur.shape : null, drive: st.drive, vol: st.vol, bgm: st.bgm, mute: st.vol === 0, short: st.short, unlockAll: st.unlockAll, venueView: st.venueView,
     slots: st.slots, active: st.active, rate: st.rate, hon: st.hon, jun: st.jun, words: st.words,
     koban: st.koban, kobanDay: st.kobanDay, items: st.items, dohyo: st.dohyo,
     titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log, online: st.online || null, agree: st.agree || null,

@@ -2,6 +2,7 @@
 import { T } from '../data/text.js';
 import { VOL, WIPE_WAIT } from '../data/settings.js';
 import { setVolume, playSfx } from './sound.js';
+import { setMusicVolume } from './bgm.js';
 
 // c：{ state, save, onWipe（Promise・だめなら理由のひとこと）, issueCode（Promise → コード）, transfer（コード → Promise） }
 export function initSettei(c) {
@@ -9,6 +10,7 @@ export function initSettei(c) {
   const $ = (id) => document.getElementById(id);
   const applyVol = () => setVolume(VOL[state.vol]);
   applyVol();
+  setMusicVolume(VOL[state.bgm]);   // 曲（11/30・効果音とは別に）
 
   // 切りかえ（えらんだ物に縦の朱の帯・.vseg）
   function seg(el, words, get, set) {
@@ -29,6 +31,7 @@ export function initSettei(c) {
     applyVol();
     playSfx('ton', { vol: 0.75 });   // いまの大きさを聞かせる
   });
+  const paintBgm = seg($('st-bgm'), T.vol, () => state.bgm, (v) => { state.bgm = v; setMusicVolume(VOL[v]); });
   const paintShort = seg($('st-short'), T.shortOpt, () => (state.short ? 1 : 0), (v) => { state.short = v === 1; });
 
   // データを消す：押すたびに「ほんとうに消す？」→「もう一度で消す」→ 消す。WIPE_WAIT 秒たつか画面を出なおすと最初にもどる
@@ -123,7 +126,7 @@ export function initSettei(c) {
   $('li-close').addEventListener('click', () => { lic.hidden = true; });
 
   return {
-    show() { paintVol(); paintShort(); resetWipe(); note(''); },
+    show() { paintBgm(); paintVol(); paintShort(); resetWipe(); note(''); },
     close() { rights.hidden = true; lic.hidden = true; hiki.hidden = true; resetWipe(); resetGo(); note(''); applyVol(); },   // データを消したあとも呼ぶ（音の大きさをいまの state に）
   };
 }
