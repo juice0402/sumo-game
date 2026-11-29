@@ -21,8 +21,9 @@ export const SCENE_OF = {
   's-fuku': 'fuku',
 };
 
-// 切りかえ（秒）：新しい曲はふわっと入り、前の曲は少しかけて消える
-export const BGM_FADE = { in: 0.8, out: 0.6 };
+// 切りかえ（秒）：新しい曲はふわっと入り、前の曲は少しかけて消える。wait＝まだ読んでいない曲は、画面の札が入り終わってから
+// 読む（デコードで手が止まるのを、札の動きとかさねない）・prefetch＝勝負前の曲が鳴りはじめてから、次の取組の曲を読むまで
+export const BGM_FADE = { in: 0.8, out: 0.6, wait: 0.55, prefetch: 1.5 };
 
 // 取組：旋回と名乗りのあいだは前の曲をおさえる（introDuck 倍へ introSec 秒）→「勝負」で取組の曲（goIn 秒で入る）→
 // 決着ですっと小さく（endDuck 倍へ endSec 秒・判子と歓声が主役）→ 結果が出たら resultOut 秒で消す

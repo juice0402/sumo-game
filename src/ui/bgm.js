@@ -108,9 +108,12 @@ function startTrack(scene, t, v, fadeIn) {
   cur = { scene, name: t.name, src, g, t0: now - off, head: v.head, len, base };
 }
 
-// 場面の曲にする（同じ場面なら何もしない）。fadeIn は秒
-export function play(scene, fadeIn) {
+// 場面の曲にする（同じ場面なら何もしない）。fadeIn は秒。wait（秒）：まだデコードしていない曲は、画面の札が入る動きが
+// 終わってから読む（1分の曲のデコードは、遅い端末で 60ms ほど手が止まる＝「しししシュッ」がカクッとしないように・11/30 軽さ）
+let waitTimer = 0, preTimer = 0;
+export function play(scene, fadeIn, wait) {
   want = scene;
+  clearTimeout(waitTimer);
   if (!scene) { stopNow(BGM_FADE.out); return; }
   if (cur && cur.scene === scene) return;
   duckK = 1;
@@ -118,12 +121,13 @@ export function play(scene, fadeIn) {
   const t = pick(scene);
   if (!t) return;
   stopNow(BGM_FADE.out);
-  load(t).then((v) => {
+  const go = () => load(t).then((v) => {
     if (want !== scene || (cur && cur.scene === scene)) return;   // 読んでいるあいだに場面が変わった
     if (BGM[scene].shuffle) remember(t);
     startTrack(scene, t, v, fadeIn === undefined ? BGM_FADE.in : fadeIn);
-    if (scene === 'mae') prefetch('tori');   // 勝負の前の画面のうちに、次の取組の曲を読んでおく
+    if (scene === 'mae') { clearTimeout(preTimer); preTimer = setTimeout(() => prefetch('tori'), BGM_FADE.prefetch * 1000); }   // 勝負の前の画面のうちに、次の取組の曲を読んでおく（曲が鳴りはじめて少したってから）
   });
+  if (wait > 0 && !bufs.has(t.name)) waitTimer = setTimeout(go, wait * 1000); else go();
 }
 
 // 次の取組（福箱）の曲を先にえらんで読む
@@ -155,8 +159,8 @@ export function duck(k, sec) {
 // 画面の id から場面へ（app.js の show が呼ぶ）。取組の画面（s-bout）は bout.js が自分で決める
 export function forScreen(id) {
   if (!(id in SCENE_OF)) return;
-  play(SCENE_OF[id]);
+  play(SCENE_OF[id], undefined, BGM_FADE.wait);
 }
 
 // 音が使えるようになったら（はじめのタップ）、流したかった場面を流す
-onAudio(() => { if (want && !cur) { const w = want; want = null; play(w); } });
+onAudio(() => { if (want && !cur) { const w = want; want = null; play(w, undefined, BGM_FADE.wait); } });   // はじめのタップ＝部屋へ入る動きのあとに
