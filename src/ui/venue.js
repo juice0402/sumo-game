@@ -249,7 +249,7 @@ export function buildVenue(THREE, lv) {
   const tex = (c) => { const t = k(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const r = rand(97 + lv * 13);
   const lit = [];   // 明かりで明るさが変わる材質
-  const shifts = {}; let roofBand = 0;   // 画面の上のはしに合わせて上下にずらす群れ（layout）
+  const shifts = {}; let roofBand = 0, kinDrop = 0;   // 画面の上のはしに合わせて上下にずらす群れ（layout）・しめ縄の分だけ提灯を下げる
   const timers = []; // time(秒) ごとに動かすもの
   const tickers = [];   // 毎こま動かすもの（ゆれ・雲・ちり・紙吹雪・座布団）。mood.clock＝会場の時計（秒）
   const mood = { clock: 0, at: -99, hop: 0, stand: 0 };
@@ -430,7 +430,7 @@ export function buildVenue(THREE, lv) {
         const rg = region(kn, i), h = (w * rg.h) / rg.w, m = plane(rg.t, w, h);
         m.material.userData.lit = KN.shade; m.position.set(x, y0 + top - h / 2, z); roof.add(m);
       };
-      if (V.kin >= 3) hang(0, KN.ropeW, 0, KN.ropeUp, 0.22);   // しめ縄は扇のうしろ（扇が縄のまん中の飾りに見える）
+      if (V.kin >= 3) { hang(0, KN.ropeW, 0, KN.ropeUp, 0.22); kinDrop = KN.lampDrop; }   // しめ縄は扇のうしろ（扇が縄のまん中の飾りに見える）
       hang(3, KN.fanW, 0, KN.fanUp, 0.24);
       if (V.kin >= 2) { hang(1, KN.fusaW, -KN.fusaX, 0.02, 0.26); hang(2, KN.fusaW, KN.fusaX, 0.02, 0.26); }
     }
@@ -722,7 +722,7 @@ export function buildVenue(THREE, lv) {
     if (shifts.roof) {
       const cb = Math.min(VL.roofY, Math.max(VL.roofMin, topAt(0.2) - roofBand - 0.1));
       shifts.roof.position.y = cb - VL.roofY;
-      under = (z) => sameRow(z, cb - 0.06, 0.2);
+      under = (z) => sameRow(z, cb - 0.06 - kinDrop, 0.2);
     }
     if (shifts.tare) shifts.tare.position.y = Math.min(0, topAt(VL.tareZ) - 0.02 - VL.tareTop);
     if (shifts.lamp) {
