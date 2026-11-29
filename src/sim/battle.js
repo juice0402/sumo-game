@@ -83,7 +83,7 @@ export function createBout(opts) {
       cols.push(c);
       if (pc.isBody) bodyCols.push(c);
     }
-    return { body, cols, bodyCols, dir: side, fallCount: 0, touchCount: 0, lost: null, lostAt: 0, at: null };
+    return { body, cols, bodyCols, dir: side, x0, openMul: 1, fallCount: 0, touchCount: 0, lost: null, lostAt: 0, at: null };
   };
   // 左（a）は右向き、右（b）は左右反転して左向き
   const A = makeFighter(opts.a, 1);
@@ -91,17 +91,22 @@ export function createBout(opts) {
   const fighters = [A, B];
 
   const settleSteps = Math.round(phys.settle / dt);
-  const maxSteps = settleSteps + Math.round(phys.maxTime / dt);
+  const capSteps = Math.round(phys.maxTime / dt);   // 念のための上限（取り直しのたびに数えなおす）
+  const maxSteps = settleSteps + capSteps;          // 1番目の上限（描く側の目安）
+  // ゆれの段（15秒から10秒ごと・こまの数で数える＝四則演算だけ）
+  const stepFromSteps = Math.round(phys.stallStepFrom / dt), stepEverySteps = Math.max(1, Math.round(phys.stallStepEvery / dt));
   const fallSteps = Math.round(phys.fallHold / dt);
   const touchSteps = Math.max(1, Math.round(phys.touchHold / dt));
   const tapSteps = Math.round(phys.tapPeriod / dt);
   const tapLenSteps = Math.max(1, Math.round(phys.tapLen / dt));
-  const firstTap = settleSteps + Math.round(rng() * tapSteps * 0.5);
+  let liveAt = settleSteps;   // 立ち合いのこま（取り直しで進む）
+  let firstTap = settleSteps + Math.round(rng() * tapSteps * 0.5);
 
   let step = 0;
   let tapStart = -1, tapAmp = 0;
-  const result = { winner: null, kind: null, time: 0, steps: 0, hash: 0, loser: null };
-  const rec = opts.record ? { n: 0, f: new Float32Array((maxSteps + touchSteps + 1) * 8), settleSteps, dt } : null;
+  // retakes：取り直しのあとのはじめのこま（rec の番号）。kind：out・touch・fall（負けた方）／yusei（念のための上限・取り直しの上限）
+  const result = { winner: null, kind: null, time: 0, steps: 0, hash: 0, loser: null, retakes: [] };
+  const rec = opts.record ? { n: 0, f: new Float32Array((settleSteps + Math.round(20 / dt) + touchSteps + 1) * 8), settleSteps, dt } : null;
   let touching = false;
 
   // 押す点：重心の真下で、足もとから重心までの driveHeight の高さ（回転は考えない＝四則演算だけ）
@@ -161,6 +166,9 @@ export function createBout(opts) {
 
   function record() {
     if (!rec) return;
+    if ((rec.n + 1) * 8 > rec.f.length) {   // 長い取組は入れ物を大きくする
+      const g = new Float32Array(rec.f.length * 2); g.set(rec.f); rec.f = g;
+    }
     const o = rec.n * 8, f = rec.f;
     const ta = A.body.translation(), tb = B.body.translation();
     f[o] = ta.x; f[o + 1] = ta.y; f[o + 2] = A.body.rotation();
@@ -216,13 +224,16 @@ export function createBout(opts) {
 
   function stepOnce() {
     if (result.kind) return true;
-    const live = step >= settleSteps;
+    const live = step >= liveAt;
     // ゆれ
     if (live && step >= firstTap && (step - firstTap) % tapSteps === 0) {
-      const tsec = (step - settleSteps) * dt;
+      const tsec = (step - liveAt) * dt;
       let mult = 1;
       if (tsec > phys.stallStart) mult = 1 + phys.stallGrow * (tsec - phys.stallStart);
       if (mult > phys.stallMax) mult = phys.stallMax;
+      // 引き分けなし：15秒からは10秒ごとに一段ずつ強く（v6 までの時間切れのかわり）
+      const since = step - liveAt - stepFromSteps;
+      if (phys.stallStep > 0 && since >= 0) mult += phys.stallStep * (1 + Math.floor(since / stepEverySteps));
       tapAmp = phys.tapAmp * mult * (1 + phys.tapJitter * (2 * rng() - 1));
       tapStart = step;
       if (phys.drive === 'hop') {
@@ -236,8 +247,8 @@ export function createBout(opts) {
     ringBody.setNextKinematicTranslation({ x: 0, y: -phys.ringDepth / 2 + yOff });
     // 突進
     if (live) {
-      if (step === settleSteps) {
-        for (const f of fighters) f.body.applyImpulseAtPoint({ x: f.dir * phys.openImpulse, y: 0 }, drivePoint(f), true);
+      if (step === liveAt) {
+        for (const f of fighters) f.body.applyImpulseAtPoint({ x: f.dir * phys.openImpulse * f.openMul, y: 0 }, drivePoint(f), true);
       }
       if (phys.drive === 'push') {
         for (const f of fighters) {
@@ -251,7 +262,7 @@ export function createBout(opts) {
     step++;
     touching = fightersTouch();
     record();
-    if (step > settleSteps) {
+    if (step > liveAt) {
       judge(A); judge(B);
       if (A.lost || B.lost) {
         // 負けは「始まった時」でくらべる（体は、ついたはじめの時）。相手が負けた時より前から体がついていて、
@@ -262,16 +273,45 @@ export function createBout(opts) {
         if (!waiting) {
           let la = !!A.lost, lb = !!B.lost;
           if (la && lb && A.lostAt !== B.lostAt) { if (A.lostAt < B.lostAt) lb = false; else la = false; }
-          if (la && lb) { result.kind = 'both'; }
-          else { result.winner = la ? 'b' : 'a'; result.loser = la ? 'a' : 'b'; result.kind = la ? A.lost : B.lost; }
-          result.at = (la && A.at) || (lb && B.at) || null;
+          if (la && lb) {
+            // 同体：取り直し（本物の相撲と同じ・11/29 しょーくん）。上限をこえたら優勢
+            if (result.retakes.length < phys.retakeMax) retake();
+            else yusei();
+          } else {
+            result.winner = la ? 'b' : 'a'; result.loser = la ? 'a' : 'b'; result.kind = la ? A.lost : B.lost;
+            result.at = (la && A.at) || (lb && B.at) || null;
+          }
         }
-      } else if (step >= maxSteps) {
-        result.kind = 'time';
+      } else if (step - liveAt >= capSteps) {
+        yusei();
       }
       if (result.kind) finish();
     }
     return !!result.kind;
+  }
+
+  // 取り直し：ふたりを立ち合いの所へもどして、落ち着かせてから、もう一番（ゆれの段も数えなおす）
+  function retake() {
+    result.retakes.push(rec ? rec.n : step);
+    for (const f of fighters) {
+      f.body.setTranslation({ x: f.x0, y: 0.002 }, true);
+      f.body.setRotation(0, true);
+      f.body.setLinvel({ x: 0, y: 0 }, true);
+      f.body.setAngvel(0, true);
+      f.fallCount = 0; f.touchCount = 0; f.lost = null; f.lostAt = 0; f.at = null;
+      // 立ち合いの勢いを少しだけずらす（同じ形どうしだと、まったく同じ動きでまた同体になるため）
+      f.openMul = 1 + phys.retakeJitter * (2 * rng() - 1);
+    }
+    tapStart = -1; tapAmp = 0;
+    liveAt = step + settleSteps;
+    firstTap = liveAt + Math.round(rng() * tapSteps * 0.5);
+  }
+  // 優勢（念のため・ふつうは来ない）：重心が土俵のまん中に近い方の勝ち（同じなら高い方・それも同じならシードのくじ）
+  function yusei() {
+    const ca = A.body.worldCom(), cb = B.body.worldCom();
+    const da = ca.x < 0 ? -ca.x : ca.x, db = cb.x < 0 ? -cb.x : cb.x;
+    const aWins = da < db || (da === db && (ca.y > cb.y || (ca.y === cb.y && rng() < 0.5)));
+    result.winner = aWins ? 'a' : 'b'; result.loser = aWins ? 'b' : 'a'; result.kind = 'yusei'; result.at = null;
   }
 
   function finish() {

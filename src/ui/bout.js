@@ -35,6 +35,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome })
   const cv = document.getElementById('bout-cv');
   const names = document.getElementById('names');
   const cutin = document.getElementById('cutin');
+  const cutWord = cutin.querySelector('.word'), cutGo = cutWord.innerHTML;   // 「勝負」（取り直しのときだけ字をかえる）
   const sname = document.getElementById('stagename');
   const resEl = document.getElementById('result');
   const stamp = document.getElementById('r-big');
@@ -86,7 +87,8 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome })
     if (st && st.zawa) st.zawa.stop(0.4);   // 会場のざわめき
     if (st && st.bout) st.bout.free();
     st = null;
-    cutin.classList.remove('go');
+    cutin.classList.remove('go', 'retake');
+    cutWord.innerHTML = cutGo;
     names.classList.remove('in');
     vsEl.classList.remove('in', 'out', 'short');
     ttlEl.classList.remove('in');
@@ -328,15 +330,21 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome })
       cutin.classList.add('go');
       playSfx('hyoshigi', { vol: 0.8 });
     }
-    if (s.went && s.t > s.goAt + 1.0) cutin.classList.remove('go');
+    if (s.went && s.t > s.goAt + 1.0 && !(s.cutUntil > s.t)) cutin.classList.remove('go', 'retake');
     if (!s.play) {
       if (s.t >= s.playAt && lastIdx > s.bout.settleSteps) { s.play = true; s.idx = s.bout.settleSteps; }
     } else if (s.hold > 0) {
       s.hold -= fdt;
+    } else if (s.rtJump) {
+      retakeGo(s);
     } else {
       let rate = 1;
       if (done && s.idx > lastIdx - LOOK.slowFrom / P.dt) rate = LOOK.slowRate;
-      s.idx = Math.min(lastIdx, s.idx + (fdt / P.dt) * rate);
+      let to = Math.min(lastIdx, s.idx + (fdt / P.dt) * rate);
+      // 同体：そのこまで止めて「取り直し」→ もどして落ち着いた所から、もう一度「勝負」（11/29）
+      const rt = s.bout.result.retakes[s.rtDone || 0];
+      if (rt !== undefined && to >= rt - 1) { to = rt - 1; retakeShow(s, rt); }
+      s.idx = to;
       if (done && s.idx >= lastIdx) {
         if (!s.ended) ending();
         s.endHold += fdt;
@@ -398,6 +406,36 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome })
     if (idle && !auraDraw) { s.sleep = true; return; }
     s.idle3d = idle;   // 気があるときは、気（2D）だけ動かしつづける
     raf = requestAnimationFrame(frame);
+  }
+
+  // 同体 → 取り直し：ふたりの間にしぶき・太鼓、「取り直し」の帯を出して止める
+  function retakeShow(s, rt) {
+    s.rtDone = (s.rtDone || 0) + 1;
+    s.rtJump = rt - 1 + s.bout.settleSteps;   // 止めたあと、もどして落ち着いたこまへ
+    const f = s.rec.f, o = (rt - 1) * 8, ry = f[o + 6];
+    fx.splash((f[o] + f[o + 3]) / 2, Math.max(0.15, (f[o + 1] + f[o + 4]) / 2 - ry + 0.3), 1.1, 0);
+    playSfx('taiko-end', { vol: 0.7 });
+    cutin.classList.remove('go', 'retake');
+    cutWord.textContent = T.retake;
+    const sm = document.createElement('small'); sm.textContent = T.retakeSub; cutWord.appendChild(sm);
+    s.hold = s.short ? LOOK.retakeHoldShort : LOOK.retakeHold;
+    cutin.style.setProperty('--rt', s.hold + 's');
+    void cutin.offsetWidth;   // 帯の動きをはじめから
+    cutin.classList.add('go', 'retake');
+    s.cutUntil = s.t + s.hold;
+  }
+  // 取り直しの立ち合い：拍子木と「勝負」
+  function retakeGo(s) {
+    s.idx = Math.min(s.rec.n - 1, s.rtJump);
+    s.rtJump = 0;
+    s.firstHit = true; s.prevTouch = 0;
+    cutin.classList.remove('go', 'retake');
+    cutWord.innerHTML = cutGo;
+    void cutin.offsetWidth;
+    cutin.classList.add('go');
+    s.cutUntil = s.t + 1.0;
+    playSfx('hyoshigi', { vol: 0.8 });
+    s.hold = LOOK.goLead;
   }
 
   // 決着の瞬間：負けた方に大きな墨・太鼓

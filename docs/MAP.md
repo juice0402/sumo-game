@@ -10,6 +10,7 @@
 - 道具は試しのページだけ（11/28）：index.html は ui/toolsheet.js を ui/toolsheet-off.js に入れかえ、page.html の `<!--TOOLS-->`〜`<!--/TOOLS-->`（道具のボタンとシート）を外す。--artifact は道具つき
 - 字（11/28）：`python3 -I tools/fonts.py`（media/fonts の ttf → ゲームで使う字だけの woff2＋fonts.json）・`node tools/fontcheck.mjs`（src/ の字が入っているか）。出どころは docs/fonts.md
 - `node tools/sim-table.mjs [--seeds 6] [--drive hop|push] [--random 5] [--set key=value] [--stage id] [--stages] [--write]` → 相性表（`--write` で docs/balance.md。`--stages` で土俵ごと＝3シード×左右の表と、標準より強くなる形・弱くなる形を足す）
+- `node tools/nodraw.mjs [ランダムの形の数 10] [シード 3]` → 引き分けなしの確かめ（11/29）：巡業の12の土俵で最長の時間・15秒より長い・取り直し・優勢・引き分けを数える（引き分けは0のはず）
 - `node tools/bout-sheet.mjs <左id> <右id> [シード] [出力.svg] [--set key=value]` → 1番をこま割りの絵に（物理の調整用。`rsvg-convert` で png に）
 
 ## src/
@@ -28,7 +29,7 @@
 | data/papers.js | 力士の紙質（地の色・すじ・もよう・tex＝Codex のテクスチャの名前と texSpan）。PAPER_DEFAULT＝和紙 |
 | data/fukuart.js | 福箱の絵（Codex）の名前と寸法（上の面のかど・結び目・本体とふたの位置・紐と房の倍率） |
 | data/auras.js | 気（オーラ）の種類と色。AURA_DEFAULT＝なし |
-| data/look.js | 演出の数字（旋回・カメラ・紙の厚み・スロー）。物理にさわらないので CONFIG_VERSION は上げない |
+| data/look.js | 演出の数字（旋回・カメラ・紙の厚み・スロー）。物理にさわらないので CONFIG_VERSION は上げない。取り直しで止める秒 retakeHold（ui/bout.js の retakeShow・retakeGo が「取り直し」と2回目の「勝負」を出す） |
 | data/venue.js | 本場所の会場（見た目だけ）：番付ごとの数 VENUE（奥の観客 back・手前の観客 front・屋根 roof・垂れ幕 tare・提灯 lamp・懸賞旗 kensho・明かり light・金雲 kumo・紙吹雪 conf・ざわめき zawa・歓声 roar）と、置き場所・時間・色 VL（湧く・降りる・パッの秒は VL.t・ゆれ sway・ちり chiri〔chiri.from の番付から〕・金雲 kumo・紙吹雪 conf・座布団 zabuton・観客の席のくじ seatJitter・seatMid〔一番ごとに埋まる席・ずれ・絵をくじびき〕） |
 | data/kaijoart.js | 会場の Codex の絵（media/art/kaijo-*）の部品の四角と合わせる所（tools/kaijo_cut.py が書く）。ない絵はコードの切り絵 |
 | data/kimarite.js | 決まり手（取組の記録から決める・見た目だけ）。数字は KIMARITE |
@@ -37,7 +38,7 @@
 | geom/check.js | 形の点検（自己交差・小ささ・上中下の面積・足もとの幅・凸に分けられるか） |
 | geom/decompose.js | くぼんだ形 → 凸の形（耳切り＋Hertel–Mehlhorn） |
 | geom/random.js | ランダムな形（道具用） |
-| sim/battle.js | 取組の物理。createBout（1こまずつ・記録あり）・runBout（最後まで）・toLocal・hashText。場外＝重心が土俵の上の面より下・下の地面にふれた・俵（phys.tawara）より外で土俵にふれた（outside・ふれた所を at に） |
+| sim/battle.js | 取組の物理。createBout（1こまずつ・記録あり）・runBout（最後まで）・toLocal・hashText。場外＝重心が土俵の上の面より下・下の地面にふれた・俵（phys.tawara）より外で土俵にふれた（outside・ふれた所を at に）。引き分けなし（v7・11/29）：15秒から10秒ごとにゆれが一段強く（stallStep）・同体は取り直し retake()（result.retakes＝もどしたあとのはじめのこま・立ち合いの勢いを retakeJitter でずらす）・念のための上限 maxTime 90秒と取り直しの上限で優勢 yusei() |
 | sim/runner.js | たくさんの取組を少しずつ進める（画面を止めない） |
 | sim/table.js | 相性表の集計 |
 | sim/bench.js | 指紋用の決まった3番 |

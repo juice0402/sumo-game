@@ -76,6 +76,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cutin .word small{display:block;text-align:center;font:700 13px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.5em;margin-top:6px;color:var(--washi2)}
 .cutin.go .band{animation:band .8s cubic-bezier(.2,.9,.2,1) forwards}
 .cutin.go .word{animation:word .8s cubic-bezier(.2,.9,.2,1) forwards}
+.cutin.retake .word{font-size:clamp(56px,17vw,120px)}
+.cutin.retake.go .band,.cutin.retake.go .word{animation-duration:var(--rt,1.6s)}   /* 取り直し：止めているあいだ見せる */
 @keyframes band{0%{transform:rotate(-8deg) scaleX(0)}25%{transform:rotate(-8deg) scaleX(1)}80%{transform:rotate(-8deg) scaleX(1);opacity:1}100%{transform:rotate(-8deg) scaleX(1);opacity:0}}
 @keyframes word{0%{opacity:0;transform:scale(1.6)}25%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
 .result{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + max(9vh, 84px)) 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;align-items:center;gap:10px}

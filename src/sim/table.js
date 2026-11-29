@@ -15,7 +15,7 @@ export function makeTableRunner(shapes, { seeds = 6, phys = null, seedBase = 1 }
   }
   const cell = () => ({ w: 0, l: 0, d: 0, n: 0, t: 0 });
   const grid = shapes.map(() => shapes.map(cell));
-  const per = shapes.map(() => ({ w: 0, l: 0, d: 0, n: 0, t: 0, fall: 0, touch: 0, out: 0, time: 0, both: 0 }));
+  const per = shapes.map(() => ({ w: 0, l: 0, d: 0, n: 0, t: 0, fall: 0, touch: 0, out: 0, yusei: 0, retake: 0, time: 0, both: 0 }));
 
   function add({ i, j }, r) {
     // i が左、j が右。i から見た結果
@@ -28,8 +28,9 @@ export function makeTableRunner(shapes, { seeds = 6, phys = null, seedBase = 1 }
     for (const [x, side] of [[i, 'a'], [j, 'b']]) {
       const p = per[x];
       p.n++; p.t += r.time;
+      if (r.retakes && r.retakes.length) p.retake++;
       if (r.winner === side) p.w++;
-      else if (r.winner) { p.l++; p[r.kind === 'out' ? 'out' : r.kind === 'touch' ? 'touch' : 'fall']++; }
+      else if (r.winner) { p.l++; p[r.kind === 'out' ? 'out' : r.kind === 'touch' ? 'touch' : r.kind === 'yusei' ? 'yusei' : 'fall']++; }
       else { p.d++; if (r.kind === 'time') p.time++; else p.both++; }
     }
   }
