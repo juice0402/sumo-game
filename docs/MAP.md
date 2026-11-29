@@ -23,6 +23,7 @@
 |---|---|
 | data/config.js | まだ決まっていない数字ぜんぶ（紙・点検・物理・相性表）。変えたら CONFIG_VERSION を上げる |
 | data/cpu-shapes.js | CPU の形5つ（釣鐘・タコ・くさび・フック・振り子）＋お手本の人の形 OTEHON（CPU には入れない）。紙の座標 300×420・y 下向き・右が正面 |
+| （小判・福箱・実績の数字） | data/fukubako.js の KOBAN・RARITY と data/titles.js の TITLE_NUM。なぜその数字か・1日／1週間／1か月で何がそろうかは docs/economy.md（11/29 #49） |
 | data/text.js | 画面の文字（翻訳はここに足す）・決まり手の名前・クレジット・設定の字（vol・shortOpt・wipe）と権利表記 rights |
 | data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1）・データを消すの待ち WIPE_WAIT・帳面の取組記録の数 LOG_MAX（30） |
 | data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。fx（'kori'・'gekishin'）＝取組の演出（ui/dohyofx.js）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
