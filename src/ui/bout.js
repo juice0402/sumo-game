@@ -156,6 +156,8 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     // 上の名前は、左右で同じ大きさ（長いほうに合わせて、半分の幅に収める・11/26 しょーくん「見切れる」「統一感」）
     const nLen = (w) => Array.from(w.name || '').length;
     names.style.setProperty('--n', String(Math.max(4, nLen(a), nLen(b))));
+    // 本場所の吊り屋根があるときは、まん中の紋にかからないよう少し内がわまで（11/29 夜のデバッグ・長い四股名がスマホで紋にかかっていた）
+    names.classList.toggle('mon', typeof opt.venue === 'number' && opt.venue >= 0 && VENUE[Math.min(VENUE.length - 1, opt.venue)].roof > 0);
     // 結果のボタン：稽古＝もう一番・相手をかえる・切り直す／巡業・本場所＝次の取組／初土俵＝四股名をさずかる だけ
     // リプレイ（帳面の取組記録から・#28）＝「帳面へ」だけ（小判・レート・戦績・実績は動かさない＝onResult は記録にさわらない）
     const replay = !!opt.replay;
