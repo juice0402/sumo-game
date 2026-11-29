@@ -268,9 +268,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .result .r-pair{width:100%;max-width:400px;margin-top:auto;padding:0}
 .result .r-sub{margin-top:auto}
 .result .r-sub:not([hidden])+.r-pair{margin-top:6px}
-/* 通報だけのとき（オンラインの取組・そのリプレイ）は右下の端に固定・字は小さめ（11/29 しょーくん「通報の位置を右下の端のほうに固定」） */
-.result .r-sub.rep-only{align-self:stretch;justify-content:flex-end}
-.result .r-sub.rep-only #b-report{font-size:13px;padding:8px 6px 14px}
+/* 通報（オンラインの取組・そのリプレイ）は左上の自分の名前（.names の左）の下に固定・字は小さめ（11/29 しょーくん「左上の自分の名前の下くらい」） */
+.result #b-report{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 64px);margin-left:-6px;font-size:13px;padding:8px 6px 14px}
 
 /* ===== 動き（11/25 しょーくん「右から、しししシュッ」・できるだけカッコよく）=====
    ひとつの流れにまとめる：見出しが筆で上から書かれる → 主役が入る → 表の列が右から順に飛びこむ（少し行きすぎて戻る）→ ボタン */
