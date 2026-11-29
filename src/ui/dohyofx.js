@@ -95,6 +95,8 @@ export function createDohyoFx(THREE) {
   let top = null, side = null, planes = [], res = [];
   let fTop = [], fSide = [], iTop = 0, iSide = 0, cracks = [], carry = 0;
   let prev = -1, wasPlay = false, lastTouch = -1e9, ended = false, ryNow = 0, mistAcc = 0, dustAcc = 0, chipAcc = [0, 0];
+  let ride = false;   // 粒を土俵の座標で動かす（data の ride・氷）。ふだんは床の座標（土俵だけがトンと上がる）
+  const base = () => (ride ? 0 : ryNow);   // 粒の座標での上の面の高さ
 
   const add = (pool, o) => pool.add(Object.assign({ vx: 0, vy: 0, vz: 0, age: 0, grav: 0, drag: 0, fi: 0.05, mode: 0, a: 1 }, o));
   const alive = () => !!kind && (soft.list.length > 0 || fog.list.length > 0 || hard.list.length > 0);
@@ -113,6 +115,7 @@ export function createDohyoFx(THREE) {
     freeFaces();
     kind = DFX[id] ? id : null;
     cfg = kind ? DFX[kind] : null;
+    ride = !!(cfg && cfg.ride);
     air.visible = !!kind;
     if (soft) { soft.clear(); fog.clear(); hard.clear(); }
     if (!kind) return;
@@ -198,7 +201,7 @@ export function createDohyoFx(THREE) {
   // 冷気：上の面のふちの少し内がわから外へ。ふちをこえると落ちる（mode 1）。2割は床にたまった冷気（手前の下）
   function mistEdge(pre) {
     const M = cfg.mist, h = W / 2, r = Math.random(), d = M.drift * rr(0.5, 1.3);
-    let x, z, vx = rr(-0.02, 0.02), vz = rr(-0.02, 0.02), y = ryNow + 0.05;
+    let x, z, vx = rr(-0.02, 0.02), vz = rr(-0.02, 0.02), y = base() + 0.05;
     if (r < 0.2) { x = rr(-h, h); z = h + rr(0.02, 0.3); y = -H + 0.06; vz = d * 0.6; }
     else if (r < 0.55) { x = rr(-h, h); z = h - rr(0, 0.2); vz = d; }
     else if (r < 0.7) { x = rr(-h, h); z = -h + rr(0, 0.2); vz = -d; }
@@ -321,7 +324,7 @@ export function createDohyoFx(THREE) {
   function onTouch(i, s) {
     if (kind !== 'kori' || (i - lastTouch) * s.phys.dt < 0.35) return;
     lastTouch = i;
-    const f = s.rec.f, o = i * 8, x = (f[o] + f[o + 3]) / 2, y = (f[o + 1] + f[o + 4]) / 2 + 0.45, M = cfg.mist;
+    const f = s.rec.f, o = i * 8, x = (f[o] + f[o + 3]) / 2, y = (f[o + 1] + f[o + 4]) / 2 + 0.45 - (ride ? f[o + 6] : 0), M = cfg.mist;
     for (let m = 0; m < cfg.chip.hit; m++) chip(x, y, rr(-0.03, 0.03), rr(-0.9, 0.9), rr(0.1, 1.2), rr(-0.6, 0.6));
     for (let m = 0; m < 3; m++) puff(x, y, 0.05, rr(-0.5, 0.5), rr(-0.1, 0.3), rr(0, 0.3), 0.08, 0.35, 0.3, M.color, 0.9, 3);
   }
@@ -339,8 +342,9 @@ export function createDohyoFx(THREE) {
     const f = s.rec.f, K = cfg.chip, h = W / 2;
     for (let i = 0; i < 2; i++) {
       const ol = (i ? s.lb : s.la).outline;
-      const x0 = footAt(f, a * 8, i, ol)[0], q = footAt(f, b * 8, i, ol), x1 = q[0], y1 = q[1];
-      if (y1 - f[b * 8 + 6] > 0.02 || Math.abs(x1) > h - 0.02) { chipAcc[i] = 0; continue; }
+      const x0 = footAt(f, a * 8, i, ol)[0], q = footAt(f, b * 8, i, ol), x1 = q[0];
+      if (q[1] - f[b * 8 + 6] > 0.02 || Math.abs(x1) > h - 0.02) { chipAcc[i] = 0; continue; }
+      const y1 = q[1] - (ride ? f[b * 8 + 6] : 0);
       const dx = x1 - x0, dist = Math.abs(dx), sp = dist / ((b - a) * s.phys.dt);
       if (sp < K.speed) continue;
       chipAcc[i] += dist * K.per * Math.min(2, sp / 0.8);
@@ -371,22 +375,22 @@ export function createDohyoFx(THREE) {
       for (mistAcc += cfg.mist.rate * dt; mistAcc >= 1; mistAcc -= 1) mistEdge(false);
       for (dustAcc += cfg.dust.rate * dt; dustAcc >= 1; dustAcc -= 1) sparkle();
     }
-    soft.step(dt, ryNow, W, H);
-    fog.step(dt, ryNow, W, H);
-    hard.step(dt, ryNow, W, H);
+    const b0 = base();
+    soft.step(dt, b0, W, H);
+    fog.step(dt, b0, W, H);
+    hard.step(dt, b0, W, H);
   }
 
-  // 決着（bout の ending から）：ついた所で氷が割れる／砂ぼこりが舞って、ひびの星
+  // 決着（bout の ending から）：ついた所で氷のかけらが舞う（割れは描かない＝11/29）／砂ぼこりが舞って、ひびの星
   function end(r) {
     if (!kind) return;
     ended = true;
     if (!r || !r.at) return;
-    const x = r.at.x, y = r.at.y, onTop = Math.abs(x) < W / 2 && y > ryNow - 0.05;
+    const x = r.at.x, onTop = Math.abs(x) < W / 2 && r.at.y > ryNow - 0.05, y = r.at.y - (ride ? ryNow : 0);
     if (kind === 'kori') {
       const K = cfg.chip, M = cfg.mist;
       for (let m = 0; m < K.end; m++) chip(x, y + 0.02, rr(-0.05, 0.05), rr(-1, 1), rr(0.3, 1.5), rr(-0.7, 0.7));
       for (let m = 0; m < 5; m++) puff(x, y + 0.04, 0.05, rr(-0.6, 0.6), rr(0, 0.25), rr(0, 0.4), 0.1, 0.45, 0.32, M.color, 1.3, 2.5);
-      if (onTop) drawStar(top, x, 0, 0.17, 7, cfg.frost.white, cfg.frost.shade, 0.006, 1);
     } else {
       const D = cfg.dust, C = cfg.crack;
       for (let m = 0; m < 9; m++) puff(x, y + 0.03, rr(-0.1, 0.25), rr(-0.8, 0.8), rr(0.05, 0.4), rr(-0.2, 0.6), 0.12, rr(0.4, 0.7), D.alpha, pick(D.colors), rr(1.4, 2.4), 2);
@@ -408,7 +412,7 @@ export function createDohyoFx(THREE) {
 
   return {
     air, build, reset, tick, end, prerender,
-    setRy(ry) { air.position.y = -ry; },
+    setRy(ry) { air.position.y = ride ? 0 : -ry; },
     busy: () => alive() || (!!kind && (top.dirty || side.dirty || iTop < fTop.length || iSide < fSide.length)),
   };
 }
