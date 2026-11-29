@@ -55,8 +55,6 @@ export const T = {
   fukuShort: '小判が足りない',
   fukuDone: 'ぜんぶ持っている',
   fukuOdds: '出る物と確率',
-  fukuAgain: 'もう一つ',
-  fukuClose: 'とじる',
   fukuNew: '手に入れた',
   dohyoPick: (name) => `土俵：${name}`,
   lockedLook: () => '見た目は福箱から出る',   // いくつあるかは出さない（11/26）
@@ -79,7 +77,6 @@ export const T = {
   nextBout: '次の取組',
   toMeimei: '四股名をさずかる',
   shodohyo: '初土俵',
-  jungyoNow: 'いま開催中',
   jungyoLeft: (min) => `あと${Math.floor(min / 60) ? Math.floor(min / 60) + '時間' : ''}${min % 60}分`,
   jungyoDraw: (name) => `${name}に決まった`,
   rateLine: (rank, rate) => `${rank}　${rate}`,
@@ -97,7 +94,6 @@ export const T = {
   vol: ['消す', '小さい', 'ふつう'],   // 音の大きさ（0〜2・大きさの数は data/settings.js の VOL）
   shortOpt: ['ふつう', '短く'],         // 演出を短く：切・入
   wipe: ['データを消す', 'ほんとうに消す？', 'もう一度で消す'],   // 押すたびに次へ。3つめで消す
-  wipeDone: 'データを消した',
   // 権利表記（設定 → 権利表記）。[名前, 使う所, ライセンス]。全文は assets/ の licenses（ビルドが作る）
   rights: [
     ['Yuji Syuku', '筆の字', 'SIL Open Font License 1.1'],
@@ -135,8 +131,8 @@ export const T = {
     wait: '少し待ってから、もう一度',
     day: '今日の取組はここまで　また明日',
     stage: '巡業の土俵が変わった',
-    rikishi: 'この力士はいまの点検を通らない　切り直してね',
-    wipeFail: 'つながらないので、サーバーの分を消せなかった　もう一度消すと、この端末の分だけ消す',
+    rikishi: 'この力士は、いまのきまりに合わない　切り直してね',
+    wipeFail: 'つながらないので、サーバーの分を消せなかった　もう一度で、この端末の分だけ消す',
   },
   // 通報（#34）：CPU の相手でも同じ返事（CPU だとわからないように）
   rep: {
@@ -148,8 +144,8 @@ export const T = {
   hiki: {
     issued: 'メモかスクショしてね',
     go: ['引き継ぐ', 'いまの保存が入れかわる', 'もう一度で引き継ぐ'],   // 押すたびに次へ。3つめで引き継ぐ
-    badCode: 'コードの形がちがうよ（XXXX-XXXX-XXXX の12字）',
-    noCode: 'このコードは使えません（出し直したか、もう使ったコード）',
+    badCode: 'コードの形がちがうよ（4字ずつ3つで12字）',
+    noCode: 'このコードは使えない（出し直したか、もう使ったコード）',
     tries: '今日はここまで　また明日ためしてね',
     done: '引き継いだ',
   },
