@@ -115,9 +115,9 @@ async function gzip(text) {
   const out = new Blob([text]).stream().pipeThrough(cs);
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
-export async function pushSave(state, data) {
+export async function pushSave(state, data, force = false) {
   if (!state.online || typeof CompressionStream !== 'function') return false;
-  if (Date.now() - lastPush < NET.saveGap) return false;
+  if (!force && Date.now() - lastPush < NET.saveGap) return false;
   const d = Object.assign({}, data);
   delete d.online;
   let log = Array.isArray(d.log) ? d.log.slice() : [];
@@ -132,4 +132,44 @@ export async function pushSave(state, data) {
   lastPush = Date.now();
   try { await call('PUT', '/v1/save', { key: state.online.key, raw: bin }); return true; }
   catch (e) { return false; }
+}
+
+// ── #34：通報・ブロック・引き継ぎ・データを消す ──
+// 通報（reason：shape・name）。通報した部屋の力士とはもう当たらない（サーバーがブロックも）
+export async function report(state, save, boutId, reason) {
+  return withRoom(state, save, (key) => call('POST', '/v1/report', { key, body: { bout: boutId, reason } }));
+}
+export async function block(state, save, boutId) {
+  return withRoom(state, save, (key) => call('POST', '/v1/block', { key, body: { bout: boutId } }));
+}
+// 引き継ぎコードを出す：先にいまの保存を預けてから（5分以内に預けていればサーバーはそれを使う）
+export async function issueCode(state, save, data) {
+  await ensureRoom(state, save);
+  await pushSave(state, data, true);
+  const j = await withRoom(state, save, (key) => call('POST', '/v1/code', { key }));
+  return j.code;
+}
+async function gunzip(buf) {
+  const ds = new DecompressionStream('gzip');
+  return new Response(new Blob([buf]).stream().pipeThrough(ds)).text();
+}
+// コードで引き継ぐ → { online, room, data（預けた保存・なければ null） }。前の端末の合鍵は切れる
+export async function transfer(code) {
+  const j = await call('POST', '/v1/transfer', { body: { code } });
+  setClock(j);
+  let data = null;
+  if (j.save && typeof DecompressionStream === 'function') {
+    try {
+      const r = await call('GET', '/v1/save', { key: j.key });
+      data = JSON.parse(await gunzip(await r.arrayBuffer()));
+    } catch (e) { data = null; }
+  }
+  return { online: { id: j.id, key: j.key }, room: j, data };
+}
+// データを消す：サーバーの部屋も（部屋がもうないときも消えたことにする）
+export async function deleteRoom(state) {
+  if (!state.online) return true;
+  try { await call('DELETE', '/v1/room', { key: state.online.key }); }
+  catch (e) { if (e.code !== 'auth') throw e; }
+  return true;
 }

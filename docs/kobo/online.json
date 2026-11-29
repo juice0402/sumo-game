@@ -1,0 +1,241 @@
+{
+  "date": "2026-11-29",
+  "privacy": {
+    "ja": {
+      "intro": "PAPER SUMO（仮）のオンライン対戦（本場所・巡業）を使うときだけ、次の情報をサーバーに送ります。名前・メールアドレス・住所・電話番号は集めません。広告とトラッキングはありません。",
+      "sections": [
+        {
+          "h": "サーバーに送るもの",
+          "li": [
+            "部屋の番号と合鍵（サーバーには合鍵のハッシュだけを保存します）",
+            "登録した力士3体の形・四股名・称号・紙質・気",
+            "取組の記録（相手・土俵・シード・勝敗・レート）",
+            "機種変更の引き継ぎ用に預けた保存（小判・持ち物・取組記録など。ちぢめて1部屋に1つ）",
+            "通報とブロック",
+            "引き継ぎコード（サーバーにはハッシュだけを保存します）",
+            "IP アドレス（部屋を作る回数と、引き継ぎをためす回数を制限するため。ハッシュにして、その日のうちだけ保存します）",
+            "手元とサーバーで勝敗がずれたときの知らせ（取組の番号・勝敗・端末の種類）"
+          ]
+        },
+        {
+          "h": "使いみち",
+          "p": [
+            "取組の相手えらびと勝敗の計算、番付、リプレイ、機種変更の引き継ぎ、不正やひどい形・名前を防ぐためだけに使います。ほかの目的には使いません。法律で求められたときを除いて、ほかの人や会社に渡しません。"
+          ]
+        },
+        {
+          "h": "ほかの人に見えるもの",
+          "p": [
+            "あなたの力士の形・四股名・称号・紙質・気と番付は、ほかの人の取組の相手として表示されます。部屋の番号は見せません。"
+          ]
+        },
+        {
+          "h": "保存する場所",
+          "p": [
+            "Cloudflare（Workers と D1）に保存します。"
+          ]
+        },
+        {
+          "h": "保存する期間と消し方",
+          "li": [
+            "部屋・レート・勝敗・力士・預けた保存：「設定」の「データを消す」まで",
+            "取組の記録：90日",
+            "勝敗のずれの知らせ：30日",
+            "IP アドレスのハッシュ：その日のうち",
+            "引き継ぎコードのハッシュ：使うか、出し直すまで",
+            "通報：対応が済んだら、形のハッシュだけを残します",
+            "「設定」の「データを消す」で、サーバーに預けた物もすぐに消えます（通報の記録の、形のハッシュだけは残ります）。使わなくなった部屋は、いまは自動では消しません"
+          ]
+        },
+        {
+          "h": "ブラウザ版について",
+          "p": [
+            "あそびトークのゲーム工房で遊ぶときの、サイトそのもの（アクセス解析など）の扱いは、あそびトークのプライバシーポリシーに従います。"
+          ]
+        },
+        {
+          "h": "子どもの利用",
+          "p": [
+            "名前や連絡先など、個人を特定する情報は集めません。小さな子どもは、おうちの人といっしょに使ってください。"
+          ]
+        }
+      ]
+    },
+    "en": {
+      "intro": "PAPER SUMO (working title) sends the information below to our server only when you use online play (Grand Tournament and Tour). We do not collect your name, email address, postal address or phone number. There are no ads and no tracking.",
+      "sections": [
+        {
+          "h": "What is sent to the server",
+          "li": [
+            "Your room number and room key (the server stores only a hash of the key)",
+            "The shape, ring name, title, paper type and aura of your three registered wrestlers",
+            "Bout records (opponent, ring, seed, result, rating)",
+            "A backup of your save for moving to a new device (coins, items, bout log and so on; compressed, one per room)",
+            "Reports and blocks",
+            "Transfer codes (the server stores only a hash)",
+            "IP address (to limit how many rooms can be created and how many transfer codes can be tried; stored as a hash for that day only)",
+            "A notice when the result on your device differs from the server (bout number, result, device type)"
+          ]
+        },
+        {
+          "h": "How we use it",
+          "p": [
+            "Only for choosing opponents and deciding results, rankings, replays, moving to a new device, and preventing cheating and offensive shapes or names. We do not use it for anything else, and we do not share it with other people or companies unless required by law."
+          ]
+        },
+        {
+          "h": "What other players can see",
+          "p": [
+            "Your wrestlers' shape, ring name, title, paper type, aura and your rank are shown to other players as their opponents. Your room number is never shown."
+          ]
+        },
+        {
+          "h": "Where it is stored",
+          "p": [
+            "On Cloudflare (Workers and D1)."
+          ]
+        },
+        {
+          "h": "How long we keep it and how to delete it",
+          "li": [
+            "Room, rating, results, wrestlers and save backup: until you use Delete data in Settings",
+            "Bout records: 90 days",
+            "Result mismatch notices: 30 days",
+            "IP address hashes: that day only",
+            "Transfer code hashes: until used or reissued",
+            "Reports: once handled, only the hash of the shape is kept",
+            "Delete data in Settings removes what is stored on the server right away (only the shape hash in report records remains). Unused rooms are not deleted automatically at this time"
+          ]
+        },
+        {
+          "h": "Browser version",
+          "p": [
+            "When you play in the Asobi Talk game workshop, the website itself (such as its analytics) follows the Asobi Talk privacy policy."
+          ]
+        },
+        {
+          "h": "Children",
+          "p": [
+            "We do not collect information that identifies a person, such as names or contact details. Young children should play together with a parent or guardian."
+          ]
+        }
+      ]
+    }
+  },
+  "terms": {
+    "ja": {
+      "intro": "この利用規約は、PAPER SUMO（仮）のオンライン対戦（本場所・巡業）を使うすべての人に適用されます。はじめて本場所・巡業に入るときの「同意して始める」を押すと、同意したことになります。「設定」の「権利表記」からいつでも読めます。",
+      "sections": [
+        {
+          "h": "作った力士について",
+          "p": [
+            "登録した力士の形・四股名・称号・紙質・気は、ほかの人の取組の相手と、そのリプレイに出ます。"
+          ]
+        },
+        {
+          "h": "してはいけないこと",
+          "li": [
+            "人をきずつける・差別する・性的な形や名前を作ること",
+            "ほかの人の作品・キャラクター・ロゴをまねた形を作ること",
+            "改造したゲームや自動の操作で取組をすること",
+            "部屋をたくさん作ること",
+            "サーバーに負担をかけること・攻撃すること"
+          ]
+        },
+        {
+          "h": "ひどい形や名前への対応",
+          "p": [
+            "ひどい形や名前は許しません。取組の結果から通報できます。通報があった力士は、すぐにみんなから見えなくなり、運営が確かめてから消すか、もどします。ひどいときは、予告なしに部屋を止めることがあります。"
+          ]
+        },
+        {
+          "h": "対戦相手について",
+          "p": [
+            "相手には、コンピューターがまじることがあります。"
+          ]
+        },
+        {
+          "h": "サービスの変更と終了",
+          "p": [
+            "オンライン対戦は、予告なしに内容を変えたり、休んだり、終わったりすることがあります。そのとき、サーバーのデータが消えることがあります。"
+          ]
+        },
+        {
+          "h": "責任の範囲",
+          "p": [
+            "オンライン対戦は無料です。運営は、故意または重大な過失がある場合を除き、使ったことで起きた損害について責任を負いません。"
+          ]
+        },
+        {
+          "h": "規約の変更",
+          "p": [
+            "この規約は変わることがあります。大きく変わったときは、次に本場所・巡業に入るとき、もう一度同意をお願いします。"
+          ]
+        },
+        {
+          "h": "準拠法",
+          "p": [
+            "この規約は日本の法律に従います。"
+          ]
+        }
+      ]
+    },
+    "en": {
+      "intro": "These terms apply to everyone who uses online play (Grand Tournament and Tour) in PAPER SUMO (working title). You agree to them by tapping Agree and start the first time you enter the Grand Tournament or Tour. You can read them at any time from Credits in Settings.",
+      "sections": [
+        {
+          "h": "Your wrestlers",
+          "p": [
+            "The shape, ring name, title, paper type and aura of your registered wrestlers appear as opponents in other players' bouts and in their replays."
+          ]
+        },
+        {
+          "h": "What you must not do",
+          "li": [
+            "Make shapes or names that hurt others, discriminate, or are sexual",
+            "Make shapes that copy other people's works, characters or logos",
+            "Play bouts with a modified game or automated play",
+            "Create many rooms",
+            "Put load on or attack the server"
+          ]
+        },
+        {
+          "h": "Offensive shapes and names",
+          "p": [
+            "Offensive shapes and names are not allowed. You can report them from the bout result. A reported wrestler is hidden from everyone right away, and we delete or restore it after checking. In serious cases we may suspend a room without notice."
+          ]
+        },
+        {
+          "h": "Opponents",
+          "p": [
+            "Some opponents may be computer-controlled."
+          ]
+        },
+        {
+          "h": "Changes and ending the service",
+          "p": [
+            "Online play may change, pause or end without notice. Data on the server may be lost when that happens."
+          ]
+        },
+        {
+          "h": "Limitation of liability",
+          "p": [
+            "Online play is free. Except in cases of intent or gross negligence, we are not responsible for damages arising from its use."
+          ]
+        },
+        {
+          "h": "Changes to these terms",
+          "p": [
+            "These terms may change. If they change significantly, we will ask you to agree again the next time you enter the Grand Tournament or Tour."
+          ]
+        },
+        {
+          "h": "Governing law",
+          "p": [
+            "These terms are governed by the laws of Japan."
+          ]
+        }
+      ]
+    }
+  }
+}

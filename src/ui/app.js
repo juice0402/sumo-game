@@ -23,7 +23,9 @@ import { choose, DON_VOL } from './choose.js';
 import { kobanFor, todayKey, ownedPapers, ownedAuras, ownedDohyo, shownItems } from '../game/fukubako.js';
 import { afterBout } from '../game/titles.js';
 import { logEntry, addLog } from '../game/log.js';
-import { serverNow, refresh, syncRikishi, startBout, reportMismatch, pushSave } from '../net/api.js';
+import { serverNow, refresh, syncRikishi, startBout, reportMismatch, pushSave, issueCode, transfer, deleteRoom } from '../net/api.js';
+import { LINKS, TERMS_VER } from '../data/net.js';
+import { initReport } from './report.js';
 import { initChomen } from './chomen.js';
 import { DOHYO } from '../data/dohyo.js';
 import { PAPERS, PAPER_DEFAULT } from '../data/papers.js';
@@ -52,8 +54,8 @@ function titlesAfter(mode, r, kima, foeId) {
 }
 
 // 帳面の取組記録（#28）：終わった取組を、リプレイに要る物といっしょに残す。opt は bout.start にわたした物・info は { seed, drive }
-function logBout(mode, me, foe, opt, r, kima, info) {
-  addLog(state, logEntry({
+function logBout(mode, me, foe, opt, r, kima, info, sid) {
+  addLog(state, logEntry({ sid,
     mode, stage: opt.stage, look: opt.look, venue: opt.venue, upset: opt.cheer && opt.cheer.upset, drive: info && info.drive, seed: info && info.seed,
     me: me.shape, foe: foe.pts, a: opt.a, b: opt.b, papers: opt.papers, auras: opt.auras, winner: r.winner, kind: r.kind, kima,
   }));
@@ -185,12 +187,25 @@ function boot() {
     onRecut() { cutFor(state.active, () => { pick.resetMarks(); show('s-pick'); }); },
     onNext(mode) { if (mode === 'shodohyo') show('s-meimei'); else openSelect(mode); },
     onHome: home,
+    onReport(id) { reportUi.open(id); },   // 通報（#34・オンラインの取組と、その帳面のリプレイ）
   });
+  const reportUi = initReport({ state, save });
+  // 利用規約・プライバシーポリシー・お問い合わせ（ios-kobo のページ）
+  for (const a of document.querySelectorAll('a.lnk')) a.href = LINKS[a.dataset.link] || '#';
 
   // 巡業・本場所：選出 → 取組。相手と勝敗はサーバーが決める（#33・本物の相手＋足りなければ CPU）。稽古は今までどおり手元の CPU
   const select = initSelect();
   let match = null;
+  // はじめて本場所・巡業に入るとき（#34）：「同意して始める」まではサーバーに何も送らない。利用規約の版が上がったらもう一度
+  const agreeSheet = document.getElementById('s-agree');
+  document.getElementById('ag-text').textContent = T.agree;
+  let agreeThen = null;
+  const closeAgree = () => { agreeSheet.hidden = true; agreeThen = null; };
+  document.getElementById('ag-ok').addEventListener('click', () => { const f = agreeThen; state.agree = TERMS_VER; save(); closeAgree(); playSfx('don', { vol: 0.8 }); if (f) f(); });
+  document.getElementById('ag-no').addEventListener('click', closeAgree);
+  document.getElementById('ag-close').addEventListener('click', closeAgree);
   function openSelect(mode, fresh) {
+    if (state.agree !== TERMS_VER) { agreeThen = () => openSelect(mode, fresh); agreeSheet.hidden = false; return; }
     // 巡業の土俵は、端末の時計でなくサーバーの時刻で抽選（サーバーも開催中か見る）
     const stage = mode === 'jungyo' ? drawStage(serverNow(), Math.random) : HONBASHO_STAGE;
     match = { mode, stage };
@@ -240,6 +255,7 @@ function boot() {
     show('s-bout');
     bout.start(me.shape, foe, res.seed, {
       mode: m.mode, stage: m.stage, drive: 'hop',   // オンラインはいつも「ぴょこぴょこ」（サーバーと同じ）
+      reportId: res.id,   // 結果に「通報」（#34）
       // 本場所はカットインに番付も
       a: Object.assign(who(me), { rank: before.name }), b: Object.assign(who(foe), { rank: rankOf(foe.rate).name }),
       papers: [me.paper, foe.paper], auras: [me.aura, foe.aura],
@@ -252,7 +268,7 @@ function boot() {
         // 勝敗はサーバーが正。手元の取組とちがったら（ふつうは起きない）サーバーの勝敗で数えて、ずれを知らせる
         if (r.winner !== res.win) reportMismatch(state, res.id, r);
         const rr = r.winner === res.win ? r : Object.assign({}, r, { winner: res.win });
-        logBout(m.mode, me, foe, this, rr, kima, info);
+        logBout(m.mode, me, foe, this, rr, kima, info, res.id);
         addRec(me.rec, rr.winner);
         // 小判（巡業・本場所）：勝ち30・負け10・その日の初勝利+100（data/fukubako.js）
         const kb = kobanFor(state, rr.winner, todayKey());
@@ -298,6 +314,7 @@ function boot() {
     show('s-bout');
     bout.start(e.a.pts, { pts: e.b.pts, name: e.b.name }, e.seed, {
       mode: e.mode, stage: e.stage, look: DOHYO[e.look] ? e.look : null, venue: e.venue, drive: e.drive, replay: true, homeLabel: T.toChomen,
+      reportId: e.sid && state.online ? e.sid : null,   // オンラインの取組は帳面からも通報できる（#34）
       a: { name: e.a.name, sub: e.a.sub, rank: e.a.rank }, b: { name: e.b.name, sub: e.b.sub, rank: e.b.rank },
       papers: e.pa.map((id) => (PAPERS[id] ? id : PAPER_DEFAULT)), auras: e.au.map((id) => (AURAS[id] ? id : AURA_DEFAULT)), cheer: { upset: e.up, test: false },
       onResult: () => ({ text: T.replayLine(T.logWhen(e.t)) }),
@@ -310,7 +327,13 @@ function boot() {
   const settei = initSettei({
     state, save,
     // データを消す：保存（と道具で取っておいた保存）を消して、まっさらな状態でタイトルから（はじめての流れ）
-    onWipe() {
+    // サーバーの部屋も消す（#34）。つながらないときは知らせて、もう一度消すと端末の分だけ消す
+    async onWipe() {
+      if (state.online && !wipeLocalOnly) {
+        try { await deleteRoom(state); }
+        catch (e) { wipeLocalOnly = true; throw new Error(T.net.wipeFail); }
+      }
+      wipeLocalOnly = false;
       wipeSave();
       const seed = state.seed;
       for (const k of Object.keys(state)) delete state[k];
@@ -320,7 +343,17 @@ function boot() {
       nav.length = 0;
       show('s-title');
     },
+    // 引き継ぎ（#34）：コードを出す（先にいまの保存を預ける）／コードで引き継ぐ → 預けた保存を入れて、はじめから読みなおす
+    issueCode: () => issueCode(state, save, saveData(state)),
+    async transfer(code) {
+      const t = await transfer(code);
+      const d = t.data && typeof t.data === 'object' ? t.data : saveData(state);
+      Object.assign(d, { online: t.online, rate: t.room.rate, hon: { w: t.room.hon.w, l: t.room.hon.l, d: 0 }, jun: { w: t.room.jun.w, l: t.room.jun.l, d: 0 }, agree: state.agree || null });
+      try { localStorage.setItem('sumo-proto-v1', JSON.stringify(d)); } catch (e) { /* */ }
+      setTimeout(() => location.reload(), 700);
+    },
   });
+  let wipeLocalOnly = false;
   onShow['s-settei'] = () => settei.show();
   onShow['s-home'] = () => heya.home(state);
 

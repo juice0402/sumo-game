@@ -1,9 +1,9 @@
-// 設定（11/28・issue #27）：音の大きさ（3段）・演出を短く・権利表記（全文は別のシート）・データを消す（2回たしかめる）
+// 設定（11/28・issue #27）：音の大きさ（3段）・演出を短く・権利表記（全文は別のシート・利用規約などはリンク）・引き継ぎ（#34）・データを消す（2回たしかめる）
 import { T } from '../data/text.js';
 import { VOL, WIPE_WAIT } from '../data/settings.js';
 import { setVolume, playSfx } from './sound.js';
 
-// c：{ state, save, onWipe }
+// c：{ state, save, onWipe（Promise・だめなら理由のひとこと）, issueCode（Promise → コード）, transfer（コード → Promise） }
 export function initSettei(c) {
   const { state } = c;
   const $ = (id) => document.getElementById(id);
@@ -51,8 +51,43 @@ export function initSettei(c) {
       return;
     }
     resetWipe();
-    c.onWipe();
+    // サーバーの分も消す（#34）。つながらないときは、もう一度消すと端末の分だけ消す（app.js）
+    Promise.resolve(c.onWipe()).catch((e) => note(String((e && e.message) || ''), true));
   });
+  const noteEl = $('st-note'), noteBase = noteEl.textContent;
+  function note(t, warn = false) { noteEl.textContent = t || noteBase; noteEl.classList.toggle('warn', !!(t && warn)); }
+
+  // 引き継ぎ（#34）：コードを出す／コードで引き継ぐ（押すたびに「いまの保存が入れかわる」→「もう一度で引き継ぐ」→ 引き継ぐ）
+  const hiki = $('s-hiki'), hkCode = $('hk-code'), hkIn = $('hk-input'), hkGo = $('hk-go');
+  const hmsg = (id, t, warn = false) => { const el = $(id); el.textContent = t || ''; el.classList.toggle('warn', warn); };
+  let hkStep = 0, hkTimer = 0, hkBusy = false;
+  const paintGo = () => { hkGo.textContent = T.hiki.go[hkStep]; hkGo.classList.toggle('on', hkStep > 0); };
+  const resetGo = () => { clearTimeout(hkTimer); hkStep = 0; paintGo(); };
+  $('st-hiki').addEventListener('click', () => { resetGo(); hmsg('hk-imsg', ''); hmsg('hk-gmsg', ''); hiki.hidden = false; });
+  $('hk-close').addEventListener('click', () => { hiki.hidden = true; resetGo(); });
+  $('hk-issue').addEventListener('click', () => {
+    if (hkBusy) return;
+    hkBusy = true;
+    hmsg('hk-imsg', '…');
+    c.issueCode().then((code) => { hkCode.textContent = code; hkCode.hidden = false; hmsg('hk-imsg', T.hiki.issued); },
+      (e) => hmsg('hk-imsg', (T.net[e && e.code]) || T.net.offline, true)).then(() => { hkBusy = false; });
+  });
+  hkGo.addEventListener('click', () => {
+    if (hkBusy) return;
+    const code = String(hkIn.value || '').toUpperCase().replace(/[\s\-ー－]/g, '');
+    if (!/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/.test(code)) { resetGo(); hmsg('hk-gmsg', T.hiki.badCode, true); return; }
+    clearTimeout(hkTimer);
+    if (hkStep < T.hiki.go.length - 1) { hkStep++; paintGo(); hkTimer = setTimeout(resetGo, WIPE_WAIT * 1000); return; }
+    resetGo();
+    hkBusy = true;
+    hmsg('hk-gmsg', '…');
+    c.transfer(code).then(() => hmsg('hk-gmsg', T.hiki.done), (e) => {
+      const k = e && e.code;
+      hmsg('hk-gmsg', k === 'code' ? T.hiki.noCode : k === 'tries' ? T.hiki.tries : T.net.offline, true);
+    }).then(() => { hkBusy = false; });
+  });
+
+  // 利用規約・プライバシーポリシー・お問い合わせは ios-kobo のページへのリンク（a.lnk・場所は data/net.js の LINKS・app.js が入れる）
 
   // 権利表記と、ライセンスの全文（assets/ の licenses を読む。index.html を軽くするため・ネットの外は読まない）
   const rights = $('s-rights'), lic = $('s-license');
@@ -88,7 +123,7 @@ export function initSettei(c) {
   $('li-close').addEventListener('click', () => { lic.hidden = true; });
 
   return {
-    show() { paintVol(); paintShort(); resetWipe(); },
-    close() { rights.hidden = true; lic.hidden = true; resetWipe(); applyVol(); },   // データを消したあとも呼ぶ（音の大きさをいまの state に）
+    show() { paintVol(); paintShort(); resetWipe(); note(''); },
+    close() { rights.hidden = true; lic.hidden = true; hiki.hidden = true; resetWipe(); resetGo(); note(''); applyVol(); },   // データを消したあとも呼ぶ（音の大きさをいまの state に）
   };
 }

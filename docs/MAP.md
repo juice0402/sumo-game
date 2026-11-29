@@ -13,8 +13,9 @@
 - `node tools/nodraw.mjs [ランダムの形の数 10] [シード 3]` → 引き分けなしの確かめ（11/29）：巡業の12の土俵で最長の時間・15秒より長い・取り直し・優勢・引き分けを数える（引き分けは0のはず）
 - `node tools/bout-sheet.mjs <左id> <右id> [シード] [出力.svg] [--set key=value]` → 1番をこま割りの絵に（物理の調整用。`rsvg-convert` で png に）
 
-## server/（本物の対戦相手・11/29 #33）
+## server/（本物の対戦相手・11/29 #33・#34）
 - Cloudflare Worker＋D1。地図と API は docs/server.md。巡業・本場所の相手と勝敗はサーバーが決める（app.js の openSelect → onPick で startBout → fight）。稽古は手元の CPU のまま
+- はじめて本場所・巡業に入るとき「同意して始める」（シート s-agree・state.agree＝TERMS_VER。同意するまでサーバーに送らない）。設定に「引き継ぎ」（シート s-hiki）、権利表記のシートに利用規約・プライバシーポリシー・お問い合わせのリンク（ios-kobo のページ・中身は docs/kobo/online.json）。データを消すはサーバーの分も
 
 ## src/
 | ファイル | 役目 |
@@ -54,7 +55,7 @@
 | game/foe.js | CPU の相手（形＋ランダムな四股名・称号・近いレート）。makeFoe(rng, レート, 形の顔ぶれ)＝サーバーの CPU も使う（11/29 から巡業・本場所の相手はサーバー） |
 | game/titles.js | 実績の称号（11/26）：afterBout(state, { mode, winner, kima, foeId, hour }) → 新しく手に入れた称号の id（連勝 streak・稽古で勝った CPU keikoWon も数える）・ownedTitles・achProgress（帳面の実績の、いまの進み） |
 | game/fukubako.js | 福箱のしくみ：FUKU_ITEMS（出る物ぜんぶ）・fukuOdds（いまの確率・そろった段は割りなおす）・drawFuku（持っていない物だけ）・addItem・ownedPapers/Auras/Dohyo（2つめの引数で持ち物の Set を渡せる）・kobanFor（取組の小判）・shownItems（道具の「ぜんぶ持っている」＝state.unlockAll のとき、えらぶ画面だけぜんぶ持っていることに。福箱と保存は本当の持ち物） |
-| net/api.js | サーバーとのやりとり（#33・くわしくは docs/server.md）：ensureRoom・refresh・syncRikishi・startBout・reportMismatch・pushSave・serverNow。つながらないときは NetError（code）→ app.js が力士選出の下のひとこと（T.net）で知らせる |
+| net/api.js | サーバーとのやりとり（#33・#34・くわしくは docs/server.md）：ensureRoom・refresh・syncRikishi・startBout・reportMismatch・pushSave・serverNow・report・block・issueCode・transfer・deleteRoom。つながらないときは NetError（code）→ app.js が力士選出の下のひとこと（T.net）で知らせる |
 | data/net.js | サーバーの場所 API_BASE（ページの ?api= で変えられる）・待つ長さ・預ける保存の上限 |
 | ui/app.js | はじまり（物理の用意・画面のつなぎ・もどる）：タイトル → 相撲部屋 →「勝負」→ 巡業／本場所／稽古 → 力士選出 → 取組。はじめての流れ（startIntro）：空の部屋 → お手本つきで切る → 初土俵（釣鐘・戦績に数えない）→ 四股名をさずかる（s-meimei）→ 部屋 |
 | ui/heya.js | タイトル・相撲部屋（小判・メニュー：勝負・力士をつくる・福箱・帳面・設定。番付は 勝負 → 本場所 の中）・勝負（巡業／本場所／稽古）。土俵巡業の予定は 勝負 → 巡業 で見る。部屋の自作力士がときどきぴょこっと跳ねる（hopLater・たまに2回）。まわりに気（auraPreview） |
@@ -77,6 +78,7 @@
 | ui/fx.js | 上にのせる2Dの演出：はじまりの墨の筆・墨のしぶき・集中線・トンの合図・体がついた所 |
 | ui/unpack.js | 重いもの（lib-rapier・lib-wasm・lib-three）を base64 → gzip からもどす。unpackLib(id)・gunzip（古いブラウザ用・tools/test.mjs で zlib とくらべる） |
 | ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（全体の大きさ・0＝鳴らさない） |
+| ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音の大きさ（縦の切りかえ .vseg）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
 | ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場・決着の演出・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
