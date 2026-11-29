@@ -522,7 +522,8 @@ export function createDohyoFx(THREE) {
   function end(r) {
     if (!kind) return;
     ended = true;
-    if (!r || !r.at) return;
+    if (more.has(kind)) more.stop();
+    if (!r || !r.at) { if (r && more.has(kind)) more.endLoser(r); return; }
     const x = r.at.x, onTop = Math.abs(x) < W / 2 && r.at.y > ryNow - 0.05, y = r.at.y - (ride ? ryNow : 0);
     if (kind === 'kori') {
       const K = cfg.chip, M = cfg.mist;

@@ -16,7 +16,7 @@ export function createFxMore(k) {
   const P = (n) => k.pool(n);
 
   function reset() {
-    acc = [0, 0]; flow = 0; hitAt = -1e9; slipOn = [0, 0]; slipAt = [-1e9, -1e9]; edgeOn = [0, 0]; edgeAt = [-1e9, -1e9];
+    lastS = null; acc = [0, 0]; flow = 0; hitAt = -1e9; slipOn = [0, 0]; slipAt = [-1e9, -1e9]; edgeOn = [0, 0]; edgeAt = [-1e9, -1e9];
     const c = k.cfg;
     if (k.kind === 'kokizami') for (let i = 0; i < c.sand.pre; i++) sand(true);
     else if (k.kind === 'oouneri') {
@@ -31,7 +31,7 @@ export function createFxMore(k) {
     const D = k.cfg.dust;
     for (let m = 0; m < n; m++) {
       const s = m % 2 ? 1 : -1;
-      k.add(P('fog'), { x: x + rr(-0.05, 0.05), y: y + 0.02, z: rr(-0.02, 0.1), vx: s * rr(D.speed) * (wide ? 1.4 : 1), vz: rr(0, 0.08), life: rr(D.life) * (wide ? 1.3 : 1), s0: D.size[0], s1: D.size[1] * rr(0.8, 1.15) * (wide ? 1.3 : 1), a: D.alpha * (0.6 + 0.4 * u), c: rgb(pick(D.colors)), grav: 0, drag: 2.2, fi: 0.06, mode: 0 });
+      k.add(P('fog'), { x: x + rr(-0.05, 0.05), y: y + 0.07, z: rr(-0.02, 0.1), vx: s * rr(D.speed) * (wide ? 1.4 : 1), vz: rr(0, 0.08), life: rr(D.life) * (wide ? 1.3 : 1), s0: D.size[0], s1: D.size[1] * rr(0.8, 1.15) * (wide ? 1.3 : 1), a: D.alpha * (0.6 + 0.4 * u), c: rgb(pick(D.colors)), grav: 0, drag: 2.2, fi: 0.06, mode: 0 });
     }
   }
   // かたい粒（小石・泥・しぶき・土）：上の面か床に落ちたら止まって薄れる（mode 2）
@@ -63,8 +63,8 @@ export function createFxMore(k) {
   function sand(pre, x0) {
     const S = k.cfg.sand, h = k.W / 2, r = Math.random();
     let x, z, vx = rr(-0.01, 0.01), vz = rr(-0.01, 0.01);
-    if (x0 !== undefined || r < 0.7) { x = x0 !== undefined ? Math.max(-h + 0.04, Math.min(h - 0.04, x0 + rr(-0.25, 0.25))) : rr(-h + 0.05, h - 0.05); z = h + 0.004; vz = rr(0.02, 0.06); }
-    else { const s = r < 0.85 ? -1 : 1; x = s * (h + 0.004); z = rr(-h + 0.1, h); vx = s * rr(0.02, 0.06); }
+    if (x0 !== undefined || r < 0.7) { x = x0 !== undefined ? Math.max(-h + 0.04, Math.min(h - 0.04, x0 + rr(-0.25, 0.25))) : rr(-h + 0.05, h - 0.05); z = h + 0.03; vz = rr(0.04, 0.09); }
+    else { const s = r < 0.85 ? -1 : 1; x = s * (h + 0.03); z = rr(-h + 0.1, h); vx = s * rr(0.04, 0.09); }
     sift(x, z, vx, vz, S, x0 !== undefined);
     if (pre) { const p = P('hard').list[P('hard').list.length - 1]; const a = rr(0, 0.5); p.age = a; p.y -= 0.6 * a; }
   }
@@ -86,6 +86,7 @@ export function createFxMore(k) {
   }
   // 再生した記録のこま（a〜b）を見る：ぬかるみのすべり・押しの土・狭小の俵
   function play(a, b, s) {
+    lastS = s;
     const kind = k.kind, f = s.rec.f, dt = s.phys.dt, c = k.cfg, y0 = k.base();
     if (kind !== 'nukarumi' && kind !== 'oshi' && kind !== 'kyosho') return;
     for (let j = Math.max(a + 1, 6); j <= b; j++) {
@@ -115,8 +116,8 @@ export function createFxMore(k) {
   function spill(x) {
     const E = k.cfg.edge, h = k.W / 2, sg = x > 0 ? 1 : -1, n = rint(E.n);
     for (let m = 0; m < n; m++) {
-      if (m % 2) sift(sg * (h + 0.004), rr(-0.1, 0.5), sg * rr(0.04, 0.12), rr(-0.02, 0.04), E);
-      else sift(x + sg * rr(0.02, h - Math.abs(x)), h + 0.004, sg * rr(0.02, 0.08), rr(0.02, 0.06), E);
+      if (m % 2) sift(sg * (h + 0.03), rr(-0.1, 0.5), sg * rr(0.05, 0.12), rr(-0.02, 0.04), E);
+      else sift(x + sg * rr(0.02, h - Math.abs(x)), h + 0.03, sg * rr(0.02, 0.08), rr(0.04, 0.09), E);
     }
   }
   // ぶつかった（重石だけ）：ふれている足もとに低い砂けむりと小石
@@ -145,14 +146,23 @@ export function createFxMore(k) {
     if (k.kind === 'omoishi') { lowDust(x, y, E.dust, 1, true); stones(x, y, E.stone); }
     else if (k.kind === 'nukarumi') mud(x, y, E);
     else if (k.kind === 'kokizami') for (let m = 0; m < E; m++) sand(false, x);
-    else if (k.kind === 'oouneri') {
-      spray(x, y, E.spray); puffAt(x, y, [c.spray.color], 0.2, 2, [1.0, 1.4]);
-      for (const p of P('wave').list) if (p.fo === undefined) p.fo = p.age;   // 波の筋は止めて薄れる
-    } else if (k.kind === 'oshi' || k.kind === 'kyosho') {
+    else if (k.kind === 'oouneri') { spray(x, y, E.spray); puffAt(x, y, [c.spray.color], 0.2, 2, [1.0, 1.4]); } else if (k.kind === 'oshi' || k.kind === 'kyosho') {
       puffAt(x, y, E.colors, E.alpha, E.dust, [1.2, 2.0]);
       const G = k.kind === 'oshi' ? c.kick : c.edge;
       for (let m = 0; m < E.grain; m++) bit(x, y + 0.02, rr(-0.05, 0.05), rr(-0.6, 0.6), rr(0.5, 1.2), rr(-0.2, 0.3), G.size, pick(G.colors), 9.8, 0.3);
     }
   }
-  return { has, reset, play, touch, land, stream, end };
+  // 決着（ついた所がなくても）：流れる物を止める。大うねりの波の筋は薄れて消える（新しく出すのは dohyofx.js の ended で止まる）
+  // ついた所のない決着（倒れた・優勢）：負けた力士の足もとで（記録の最後のこま）
+  let lastS = null;
+  function endLoser(r) {
+    const s = lastS;
+    if (!s || !r.loser) return;
+    const f = s.rec.f, o = (s.rec.n - 1) * 8, i = r.loser === 'b' ? 1 : 0, q = k.footAt(f, o, i, (i ? s.lb : s.la).outline);
+    end(q[0], q[1] - f[o + 6]);
+  }
+  function stop() {
+    if (k.kind === 'oouneri') for (const p of P('wave').list) if (p.fo === undefined) p.fo = p.age;
+  }
+  return { has, reset, play, touch, land, stream, end, endLoser, stop };
 }

@@ -79,9 +79,9 @@ export const DFX = {
   // 重石の土俵（重さ 27）：着地とぶつかりで、足もとに低い砂けむり（横に広がる・上がらない）＋小石が少しはねて、すぐ落ちる
   omoishi: {
     ride: true,
-    land: { air: 0.2, full: 0.45, gap: 0.6 },
-    dust: { n: 3, speed: [0.25, 0.6], life: [0.9, 1.4], size: [0.06, 0.34], alpha: 0.42, colors: ['#A9A49A', '#C8C1B4', '#8C877E'] },
-    stone: { n: [2, 4], up: [0.9, 1.4], side: 0.45, grav: 20, size: [0.026, 0.04], colors: ['#3A3B3D', '#77797C', '#B9B6AE'] },
+    land: { air: 0.15, full: 0.35, gap: 0.8 },
+    dust: { n: 3, speed: [0.25, 0.6], life: [0.9, 1.4], size: [0.1, 0.45], alpha: 0.8, colors: ['#E2DCCD', '#CFC8B8', '#EEE9DE'] },   // 石の灰色の上で見えるように和紙寄り
+    stone: { n: [2, 4], up: [0.9, 1.4], side: 0.45, grav: 20, size: [0.05, 0.08], colors: ['#3A3B3D', '#77797C', '#B9B6AE'] },
     hit: { gap: 0.6 },                                   // ぶつかりのくり返しは gap 秒あける
     end: { dust: 6, stone: 4 },
   },
@@ -90,35 +90,35 @@ export const DFX = {
     ride: true,
     land: { air: 0.22, full: 0.45, gap: 0.6 },
     slip: { speed: 0.3, per: 12, burst: 2, gap: 0.45 },   // 体の速さ（m/秒）が speed をこえて足が面にふれている：1m で per 粒・すべりはじめに burst 粒
-    drop: { up: [0.45, 0.95], side: 0.5, grav: 14, size: [0.022, 0.038], colors: ['#3B2A1E', '#5A4130', '#4A3526', '#A08A74'] },
+    drop: { up: [0.45, 0.95], side: 0.5, grav: 14, size: [0.05, 0.075], colors: ['#2E2016', '#4A3526', '#3B2A1E', '#C9B8A2'] },
     splash: 3,                                           // 着地の泥のはね（高いほど +2 まで）
     end: 8,
   },
   // 小刻みの土俵：上の面のふちから細かい砂がさらさらこぼれて、横の面にそって落ちる（トンには合わせない・ずっと・ごく少なく）
   kokizami: {
     ride: true,
-    sand: { rate: 3, pre: 3, grav: 2.6, drag: 1.6, size: [0.011, 0.018], alpha: 0.85, colors: ['#F0E2C4', '#E3C890', '#8A6A3E'] },
+    sand: { rate: 3, pre: 3, grav: 2.6, drag: 1.6, size: [0.045, 0.065], alpha: 0.85, colors: ['#F4EBD6', '#8A6A3E', '#5A4126'] },   // 竹の横の面の上で見える色
     end: 10,                                             // 決着で、ついた所に近いふちから砂がさらっと
   },
   // 大うねりの土俵：奥に波の筋（ゆるい弧）がゆっくり横に流れる（向きは取組ごとにくじ）・高い着地で白いしぶき
   // 筋は墨だと奥の暗い色に消えるので、青い紙と和紙のあいだの薄い色で薄く
   oouneri: {
     ride: true,
-    wave: { rate: 0.22, pre: 3, speed: [0.3, 0.5], len: [1.0, 1.5], alpha: 0.2, color: '#B7C6D2' },
-    land: { air: 0.36, full: 0.6, gap: 0.8 },
-    spray: { n: 3, up: [0.6, 1.1], side: 0.5, grav: 9.8, size: [0.018, 0.03], color: '#EEF2F4' },
+    wave: { rate: 0.22, pre: 3, speed: [0.3, 0.5], len: [1.0, 1.5], alpha: 0.26, color: '#B7C6D2' },
+    land: { air: 0.42, full: 0.7, gap: 0.9 },
+    spray: { n: 4, up: [1.0, 1.6], side: 0.5, grav: 9.8, size: [0.045, 0.065], color: '#EEF2F4' },
     end: { spray: 8, fade: 0.9 },                        // fade＝決着で波の筋が薄れて消えるまでの秒
   },
   // 押しの土俵：押しているあいだ（体がふれて足が面にある）、足のうしろに細かい土の粒が少しけずれて飛ぶ
   oshi: {
     ride: true,
-    kick: { rate: 2.5, up: [0.25, 0.7], back: [0.3, 0.8], grav: 9.8, size: [0.012, 0.022], colors: ['#4A2C1B', '#9A6A45', '#D9C7A8'] },
-    end: { dust: 6, grain: 5, colors: ['#B39477', '#9C7B5E', '#CDB79C'], alpha: 0.5 },
+    kick: { rate: 2.5, up: [0.25, 0.7], back: [0.3, 0.8], grav: 9.8, size: [0.04, 0.06], colors: ['#4A2C1B', '#9A6A45', '#D9C7A8'] },
+    end: { dust: 6, grain: 5, colors: ['#B39477', '#9C7B5E', '#CDB79C'], alpha: 0.6 },
   },
   // 狭小の土俵：足が俵にかかったとき、土俵のふちから砂がぱらっと少しこぼれる・決着で、落ちた所に砂ぼこり
   kyosho: {
     ride: true,
-    edge: { near: 0.07, gap: 0.6, n: [3, 4], grav: 2.6, drag: 1.6, size: [0.012, 0.02], colors: ['#7A5C34', '#A47F4A', '#EEE3CC'] },
-    end: { dust: 5, grain: 5, colors: ['#D8C09A', '#C2A57A', '#E8D8BC'], alpha: 0.5 },
+    edge: { near: 0.07, gap: 0.6, n: [3, 4], grav: 2.6, drag: 1.6, size: [0.045, 0.065], colors: ['#7A5C34', '#A47F4A', '#EEE3CC'] },
+    end: { dust: 5, grain: 5, colors: ['#D8C09A', '#C2A57A', '#E8D8BC'], alpha: 0.6 },
   },
 };
