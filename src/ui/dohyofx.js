@@ -3,7 +3,7 @@
 // トン（土俵の上の面の y が上がりはじめた）・ぶつかり・すべりを見つけ、演出を出す。数字は data/dohyofx.js、どの土俵かは data/dohyo.js の fx。
 // 3D の中に置く（stage3d が作る）：土俵の上の面と横の面に重ねる透明の板（霜・ひび・すべった跡を canvas に描きためる）と、
 // 粒（THREE.Points・まとめて1回で描く・深さで力士や土俵の前とうしろが正しく重なる）。粒は床と同じ座標（air を -ry ずらす＝土俵のトンでゆれない）。
-import { DFX } from '../data/dohyofx.js';
+import { DFX, DFX_LAND } from '../data/dohyofx.js';
 import { LOOK } from '../data/look.js';
 import { PHYS } from '../data/config.js';
 import { playSfx } from './sound.js';
@@ -63,11 +63,14 @@ function makePool(THREE, tex, cap) {
           if (inside) { p.vy = 0; if (p.y < ry + 0.04) p.y = ry + 0.04; }
           else if (p.y > -H + 0.06) p.vy = Math.max(p.vy - p.grav * dt, -0.3);
           else { p.y = -H + 0.06; p.vy = 0; p.vx *= 1 + 0.5 * dt; p.vz *= 1 + 0.5 * dt; }
-        } else p.vy = p.vy * k - p.grav * dt;
-        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-        if (p.mode === 2 && p.vy < 0 && ((inside && p.y < ry) || p.y < -H)) continue;   // 落ちた
+        } else if (p.mode !== 4) p.vy = p.vy * k - p.grav * dt;
+        if (p.mode !== 4) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; }
+        if (p.mode === 2 && p.vy < 0 && ((inside && p.y < ry) || p.y < -H)) {   // 落ちた：そこで止まって薄れる（パッと消さない）
+          p.y = inside ? ry : -H; p.vx = p.vy = p.vz = 0; p.mode = 4; p.out = p.age;
+        }
         const e = p.age / p.life;
         let a = p.a * Math.min(1, p.age / p.fi) * (e > 0.55 ? (1 - e) / 0.45 : 1);
+        if (p.mode === 4) { a *= 1 - (p.age - p.out) / DFX_LAND; if (a <= 0) continue; }
         if (p.mode === 3) { const s = Math.sin(p.age * p.tw + p.ph); a *= 0.2 + 0.8 * s * s * s * s; }
         const u = 1 - e;
         list[n] = p;
@@ -119,6 +122,9 @@ export function createDohyoFx(THREE) {
     air.visible = !!kind;
     if (soft) { soft.clear(); fog.clear(); hard.clear(); }
     if (!kind) return;
+    // 床は深さを書かない：床の近くのもや・砂ぼこりの下半分が床で切られて、下のふちがパツッと消えて見えていた（11/29。床は土俵ごとに作りなおす）
+    const fl = group.userData && group.userData.floor;
+    if (fl) fl.material.depthWrite = false;
     if (!soft) {
       soft = makePool(THREE, softSprite(THREE), 160);
       fog = makePool(THREE, fogSprite(THREE), 200);
@@ -285,11 +291,11 @@ export function createDohyoFx(THREE) {
     // 割れたところから砂がこぼれる（横の面は手前の面だけ）
     const D = cfg.dust;
     if (top_) {
-      for (let i = 0; i < 2; i++) grain(nx, ryNow + 0.01, ny, rr(-0.2, 0.2), rr(0.3, 0.8), rr(-0.2, 0.2));
-      puff(nx, ryNow + 0.03, ny, 0, 0.1, 0.05, 0.06, 0.22, D.alpha * 0.6, pick(D.colors), 0.9);
+      for (let i = 0; i < 2; i++) grain(nx, base() + 0.01, ny, rr(-0.2, 0.2), rr(0.3, 0.8), rr(-0.2, 0.2));
+      puff(nx, base() + 0.03, ny, 0, 0.1, 0.05, 0.06, 0.22, D.alpha * 0.6, pick(D.colors), 0.9);
     } else {
-      for (let i = 0; i < 2; i++) grain(nx, ryNow - ny, h + 0.02, rr(-0.1, 0.1), rr(0, 0.3), rr(0.1, 0.4));
-      puff(nx, ryNow - ny, h + 0.05, 0, 0.05, 0.12, 0.06, 0.22, D.alpha * 0.6, pick(D.colors), 0.9);
+      for (let i = 0; i < 2; i++) grain(nx, base() - ny, h + 0.02, rr(-0.1, 0.1), rr(0, 0.3), rr(0.1, 0.4));
+      puff(nx, base() - ny, h + 0.05, 0, 0.05, 0.12, 0.06, 0.22, D.alpha * 0.6, pick(D.colors), 0.9);
     }
   }
 
@@ -307,10 +313,10 @@ export function createDohyoFx(THREE) {
     const C = cfg.crack, G = cfg.grain, D = cfg.dust;
     baseDust(k, Math.round(D.per * k));
     if (k >= D.topK) {   // 強いトンは、上の面の手前からも砂ぼこりが立つ
-      for (let m = 0, nt = Math.round(D.top * k); m < nt; m++) puff(rr(-h + 0.1, h - 0.1), ryNow + 0.03, h - rr(0, 0.5), rr(-0.15, 0.15), rr(0.1, 0.3) * k, rr(0, 0.2), 0.08, rr(0.25, 0.4), D.alpha * 0.55, pick(D.colors), rr(0.9, 1.5), 2.5);
+      for (let m = 0, nt = Math.round(D.top * k); m < nt; m++) puff(rr(-h + 0.1, h - 0.1), base() + 0.03, h - rr(0, 0.5), rr(-0.15, 0.15), rr(0.1, 0.3) * k, rr(0, 0.2), 0.08, rr(0.25, 0.4), D.alpha * 0.55, pick(D.colors), rr(0.9, 1.5), 2.5);
     }
     for (let m = 0, ng = Math.round(G.per * k); m < ng; m++) {   // 上の面の砂がはねる（手前ほど多く）
-      grain(rr(-h + 0.05, h - 0.05), ryNow + 0.005, h - Math.pow(Math.random(), 1.5) * W, rr(-0.25, 0.25), G.up * k * rr(0.4, 1), rr(-0.25, 0.25));
+      grain(rr(-h + 0.05, h - 0.05), base() + 0.005, h - Math.pow(Math.random(), 1.5) * W, rr(-0.25, 0.25), G.up * k * rr(0.4, 1), rr(-0.25, 0.25));
     }
     if (k >= C.startK) {
       carry += C.perTap * k * k;
