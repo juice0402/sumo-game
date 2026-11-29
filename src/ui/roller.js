@@ -20,7 +20,8 @@ export function createRoller(col, onPick) {
   function fit() {
     const w = list.clientWidth;
     const n = Math.max(1, ...[...list.children].map((el) => Array.from(el.textContent).length));
-    list.style.setProperty('--fit', `${Math.min(20, Math.floor((w * 0.9) / n))}px`);
+    const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;   // 画面の倍率（#46）
+    list.style.setProperty('--fit', `${Math.min(20 * u, Math.floor((w * 0.9) / n))}px`);
   }
   function settleLater() {   // 動きが止まったら、プログラムでまわした分の「だまって」を解く
     clearTimeout(quietT);

@@ -3,6 +3,7 @@
 <!-- 字は同梱（assets/ の woff2・ネットにつながなくても同じ字）。@font-face と先読みはビルドが入れる（tools/fonts.py・docs/fonts.md） -->
 <!--FONTS-->
 <style>/*STYLE*/</style>
+<script>/* 画面の大きさで全体の倍率 --u を決める（11/29 #46）：スマホの形のまま、iPad の縦などで同じ比率で大きく。基準は 390×844・1〜1.4・帯の幅は #app と同じ min(720, 高さの76%)。CSS の px はビルドが calc(px*var(--u)) にする */(function(){function f(){var h=innerHeight,w=Math.min(720,h*.76,innerWidth),k=Math.max(1,Math.min(1.4,w/390,h/844));document.documentElement.style.setProperty("--u",k.toFixed(3))}f();addEventListener("resize",f)})();</script>
 <div id="app">
   <section id="s-title" class="screen" hidden>
     <div class="logo" id="logo">
