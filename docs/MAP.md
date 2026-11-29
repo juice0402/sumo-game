@@ -85,7 +85,7 @@
 | ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（全体の大きさ・0＝鳴らさない） |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音の大きさ（縦の切りかえ .vseg）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
-| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場・決着の演出・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
+| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場・決着の演出・巡業の土俵＝氷と激震の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
 | ui/ink.js | 墨・和紙の描きかた |
 | ui/papertex.js | 紙質と土俵のもようのタイル（paperFill・patternFill）。紙質に tex があれば Codex のテクスチャ（loadPaperTextures でタイトルの間に読む）、なければ・読む前はコードのもよう。見た目だけ |

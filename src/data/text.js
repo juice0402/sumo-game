@@ -112,6 +112,7 @@ export const T = {
   logVs: (name) => `対 ${name}`,
   logWhen: (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; },
   toChomen: '帳面へ',   // リプレイの結果のボタン
+  demoLine: '道具の取組　記録には入らない',   // 道具の「巡業の土俵」の結果のひとこと（試しだけ）
   replayLine: (when) => `帳面の取組　${when}`,   // リプレイの結果のひとこと（小判・番付は動かない）
   achGot: '手に入れた',
   achNow: (n, of) => `いま ${n}／${of}`,
