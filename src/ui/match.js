@@ -122,6 +122,14 @@ export function initSelect() {
       rec.textContent = o.rec || '';
       setN(rec);
       renderSlots(document.getElementById('sel-slots'), o.slots, { active: o.active, onPick: o.onPick, emptyOk: false });
+      this.note(o.note || '');
+    },
+    // オンライン（#33）：サーバーから届いた番付・勝敗に書きかえる／下のひとこと（つながらないときは朱で）
+    rec(text) { const el = document.getElementById('sel-rec'); el.textContent = text || ''; setN(el); },
+    note(text, warn = false) {
+      const el = document.getElementById('sel-note');
+      el.textContent = text || T.selNote;
+      el.classList.toggle('warn', !!(text && warn));
     },
   };
 }

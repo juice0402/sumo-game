@@ -4,13 +4,12 @@
 import { T } from '../data/text.js';
 import { STAGES, HONBASHO_STAGE } from '../data/stages.js';
 import { setRapier } from '../sim/battle.js';
-import { loadState, saveState, newRikishi, addRec, wipeSave } from '../game/save.js';
+import { loadState, saveState, saveData, newRikishi, addRec, wipeSave } from '../game/save.js';
 import { shikonaText, titleText, randomShikona, ownedWords } from '../game/names.js';
 import { CPU_SHAPES } from '../data/cpu-shapes.js';
-import { rankOf, rankIdx, eloDelta } from '../game/rating.js';
+import { rankOf, rankIdx } from '../game/rating.js';
 import { BANZUKE } from '../data/banzuke.js';
 import { drawStage, stagesOf, slotIndex } from '../game/jungyo.js';
-import { makeFoe } from '../game/foe.js';
 import { initCut } from './cut.js';
 import { unpackLib } from './unpack.js';
 import { initPick, drawShapeThumb } from './pick.js';
@@ -24,6 +23,7 @@ import { choose, DON_VOL } from './choose.js';
 import { kobanFor, todayKey, ownedPapers, ownedAuras, ownedDohyo, shownItems } from '../game/fukubako.js';
 import { afterBout } from '../game/titles.js';
 import { logEntry, addLog } from '../game/log.js';
+import { serverNow, refresh, syncRikishi, startBout, reportMismatch, pushSave } from '../net/api.js';
 import { initChomen } from './chomen.js';
 import { DOHYO } from '../data/dohyo.js';
 import { PAPERS, PAPER_DEFAULT } from '../data/papers.js';
@@ -187,69 +187,84 @@ function boot() {
     onHome: home,
   });
 
-  // 巡業・本場所：選出 → 取組（相手は仮の CPU・四股名と称号はランダム）
+  // 巡業・本場所：選出 → 取組。相手と勝敗はサーバーが決める（#33・本物の相手＋足りなければ CPU）。稽古は今までどおり手元の CPU
   const select = initSelect();
   let match = null;
   function openSelect(mode, fresh) {
-    const stage = mode === 'jungyo' ? drawStage(Date.now(), Math.random) : HONBASHO_STAGE;
+    // 巡業の土俵は、端末の時計でなくサーバーの時刻で抽選（サーバーも開催中か見る）
+    const stage = mode === 'jungyo' ? drawStage(serverNow(), Math.random) : HONBASHO_STAGE;
     match = { mode, stage };
     if (fresh) go('s-select'); else show('s-select');
   }
+  const recLine = (mode) => (mode === 'honbasho' ? `${T.rateLine(rankOf(state.rate).name, state.rate)}　${T.rec(state.hon)}` : T.rec(state.jun));
   onShow['s-select'] = () => {
     // 巡業は抽選ずみの土俵の箱（絵と大きさ）を、えらんでいるあいだに先に作っておく（11/28 夜 #19）
     if (match.mode === 'jungyo') loadLibs().then(() => bout.warm(-1, match.stage), () => {});
     showSelect();
+    // サーバーの番付・勝敗に書きかえ、登録の3体を送っておく（ほかの人の相手に出る）。つながらなければ下のひとことで知らせる
+    const m = match;
+    refresh(state, save).then(() => syncRikishi(state, save)).then(() => { if (match === m && cur === 's-select') select.rec(recLine(m.mode)); },
+      (e) => { if (match === m && cur === 's-select' && !stamping) select.note(T.net[e.code] || T.net.offline, true); });
   };
   const showSelect = () => select.show({
     mode: match.mode, stage: match.stage, drawn: match.mode === 'jungyo', slots: state.slots, active: state.active,
     // 勝敗とレートは部屋（ユーザー）のもの：本場所は番付・レート・本場所の勝敗、巡業は巡業の勝敗（11/26 しょーくん）
-    rec: match.mode === 'honbasho' ? `${T.rateLine(rankOf(state.rate).name, state.rate)}　${T.rec(state.hon)}` : T.rec(state.jun),
-    // 選んだ列に朱の帯をベタッと＋太鼓ドドン、朱の判子「出」をポン → ほかは下へ抜けて取組へ
+    rec: recLine(match.mode),
+    // 選んだ列に朱の帯をベタッと＋太鼓ドドン、朱の判子「出」をポン → ほかは下へ抜けて取組へ。サーバーへの問い合わせは動きと同時に
     onPick(i, btn) {
-      if (stamping) return;
+      if (stamping || !state.slots[i]) return;
       stamping = true;
       btn.classList.add('oshi');   // 朱の判子「出」（.stamp は結果の勝・負の判子と名前がかぶるので oshi）
-      choose(btn, () => loadLibs().then(() => { stamping = false; fight(i); }), state.short);
+      const m = match;
+      const ask = startBout(state, save, { mode: m.mode, slot: i, stage: m.stage });
+      ask.catch(() => {});
+      choose(btn, () => Promise.all([loadLibs(), ask]).then(([, res]) => { stamping = false; fight(i, res); }, (e) => { stamping = false; netFail(m, e); }), state.short);
     },
   });
-  function fight(i) {
+  // つながらない・版がちがう・待って など：力士選出にもどって、下のひとことで知らせる
+  function netFail(m, e) {
+    const code = (e && e.code) || 'offline';
+    if (code === 'stage' && m.mode === 'jungyo') m.stage = drawStage(serverNow(), Math.random);   // 枠が変わった → 抽選しなおす
+    show('s-select');
+    select.note(T.net[code] || T.net.offline, true);
+  }
+  function fight(i, res) {
     const me = state.slots[i];
     if (!me) return;
     state.active = i;
     save();
-    const foe = makeFoe(Math.random, state.rate);
+    // サーバーから届いた相手（人の力士か CPU・どちらも同じ形）
+    const foe = { id: 'online', pts: res.foe.pts, shikona: res.foe.name, title: res.foe.title, rate: res.foe.rate, paper: res.foe.paper, aura: res.foe.aura };
     const m = match;
+    const before = rankOf(res.rate.before);
     show('s-bout');
-    bout.start(me.shape, foe, state.seed++, {
-      mode: m.mode, stage: m.stage,
-      // 本場所はカットインに番付も（相手の番付は仮のレートから）
-      a: Object.assign(who(me), { rank: rankOf(state.rate).name }), b: Object.assign(who(foe), { rank: rankOf(foe.rate).name }),
+    bout.start(me.shape, foe, res.seed, {
+      mode: m.mode, stage: m.stage, drive: 'hop',   // オンラインはいつも「ぴょこぴょこ」（サーバーと同じ）
+      // 本場所はカットインに番付も
+      a: Object.assign(who(me), { rank: before.name }), b: Object.assign(who(foe), { rank: rankOf(foe.rate).name }),
       papers: [me.paper, foe.paper], auras: [me.aura, foe.aura],
       look: m.mode === 'honbasho' ? state.dohyo : null,   // 本場所は、えらんだ土俵スキン（見た目だけ）
       // 本場所の会場の飾り（番付が上がるほど賑やかに・11/27 しょーくん）。道具の「本場所の会場」で見る番付をかえられる
       venue: m.mode === 'honbasho' ? venueLv() : -1,
       // 決着の演出（11/27）：番付が上の相手に勝てば座布団が舞う（upset＝番付の差）。道具の「いつも見る」では勝ち負けによらず
-      cheer: { upset: rankIdx(foe.rate) - rankIdx(state.rate), test: !!state.cheerTest },
+      cheer: { upset: rankIdx(foe.rate) - rankIdx(res.rate.before), test: !!state.cheerTest },
       onResult(r, kima, info) {
-        logBout(m.mode, me, foe, this, r, kima, info);
-        addRec(me.rec, r.winner);
+        // 勝敗はサーバーが正。手元の取組とちがったら（ふつうは起きない）サーバーの勝敗で数えて、ずれを知らせる
+        if (r.winner !== res.win) reportMismatch(state, res.id, r);
+        const rr = r.winner === res.win ? r : Object.assign({}, r, { winner: res.win });
+        logBout(m.mode, me, foe, this, rr, kima, info);
+        addRec(me.rec, rr.winner);
         // 小判（巡業・本場所）：勝ち30・負け10・その日の初勝利+100（data/fukubako.js）
-        const kb = kobanFor(state, r.winner, todayKey());
+        const kb = kobanFor(state, rr.winner, todayKey());
         const kbText = '・' + T.kobanGain(kb.n, kb.first);
-        if (m.mode === 'honbasho') {
-          const before = rankOf(state.rate);
-          const d = eloDelta(state.rate, foe.rate, r.winner === 'a' ? 1 : r.winner ? 0 : 0.5);
-          state.rate += d;
-          addRec(state.hon, r.winner);
-          const titles = titlesAfter('honbasho', r, kima);
-          save();
-          const after = rankOf(state.rate);
-          const move = after.min > before.min ? '　' + T.promote(after.name) : after.min < before.min ? '　' + T.demote(after.name) : '';
-          return { text: T.rateGain(after.name, state.rate, d) + move + kbText, titles };
-        }
-        addRec(state.jun, r.winner);
-        const titles = titlesAfter('jungyo', r, kima);
+        const titles = titlesAfter(m.mode, rr, kima);
         save();
+        pushSave(state, saveData(state));   // 引き継ぎ用に預ける（5分に1回まで・届かなくてもよい）
+        if (m.mode === 'honbasho') {
+          const after = rankOf(res.rate.after), d = res.rate.after - res.rate.before;
+          const move = after.min > before.min ? '　' + T.promote(after.name) : after.min < before.min ? '　' + T.demote(after.name) : '';
+          return { text: T.rateGain(after.name, res.rate.after, d) + move + kbText, titles };
+        }
         return { text: `${STAGES[m.stage].name}　${T.mode.jungyo} ${T.rec(state.jun)}` + kbText, titles };
       },
     });

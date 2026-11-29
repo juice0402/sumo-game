@@ -8,6 +8,7 @@
 //   slots[i].paper・aura：力士ごとの紙質と気（見た目だけ）
 //   log：帳面の取組記録（最近の取組・新しい順・game/log.js。11/28〜 #28）
 //   titles：手に入れた称号（はじめから持っている TITLE_START のほか。実績と福箱・11/26〜）・streak：巡業と本場所の連勝・keikoWon：稽古で勝った CPU の形
+//   online：サーバーの部屋（{ id, key }・11/29〜 #33）。rate・hon・jun はサーバーの数字の写しになる
 import { checkShape } from '../geom/check.js';
 import { validShikona, validTitle, randomShikona, startTitle, ownedWords, isStartWord, isWord } from './names.js';
 import { RATE, BANZUKE } from '../data/banzuke.js';
@@ -66,6 +67,7 @@ export function loadState() {
     if (Number.isFinite(d.streak) && d.streak > 0) st.streak = Math.floor(d.streak);
     st.log = cleanLog(d.log);
     if (Array.isArray(d.keikoWon)) st.keikoWon = d.keikoWon.filter((id) => CPU_SHAPES.some((c) => c.id === id));
+    if (d.online && Number.isInteger(d.online.id) && typeof d.online.key === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(d.online.key)) st.online = { id: d.online.id, key: d.online.key };
   } catch (e) { /* 保存できない画面でも遊べる */ }
   // 前からいる力士の語は、持っていることにする（11/26 より前の力士の名前を、編集で元にもどせるように）
   for (const s of st.slots) if (s) for (const id of s.shikona) if (!isStartWord(id) && !st.words.includes(id)) st.words.push(id);
@@ -75,16 +77,18 @@ export function loadState() {
   return st;
 }
 
-export function saveState(st) {
+// 保存する中身（サーバーに預けるときも同じ形・net/api.js の pushSave が online を外す）
+export function saveData(st) {
   const cur = st.slots[st.active];
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({
-      shape: cur ? cur.shape : null, drive: st.drive, vol: st.vol, mute: st.vol === 0, short: st.short, unlockAll: st.unlockAll, venueView: st.venueView,
-      slots: st.slots, active: st.active, rate: st.rate, hon: st.hon, jun: st.jun, words: st.words,
-      koban: st.koban, kobanDay: st.kobanDay, items: st.items, dohyo: st.dohyo,
-      titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log,
-    }));
-  } catch (e) { /* */ }
+  return {
+    shape: cur ? cur.shape : null, drive: st.drive, vol: st.vol, mute: st.vol === 0, short: st.short, unlockAll: st.unlockAll, venueView: st.venueView,
+    slots: st.slots, active: st.active, rate: st.rate, hon: st.hon, jun: st.jun, words: st.words,
+    koban: st.koban, kobanDay: st.kobanDay, items: st.items, dohyo: st.dohyo,
+    titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log, online: st.online || null,
+  };
+}
+export function saveState(st) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData(st))); } catch (e) { /* */ }
 }
 
 // 道具の「はじめての流れを見る」（試作だけ）：いまの保存を1つだけ取っておき、まっさらな部屋から見なおす／もどす

@@ -120,6 +120,7 @@ button{font:inherit;color:inherit;cursor:pointer}
    いまの・主のものは縦の朱の筆の帯。字（Yuji Syuku の縦書き）そのものを主役にして、飾りは足さない */
 .tiny{margin:0 0 14px;text-align:center;font-size:12px;color:var(--dim)}
 .note{margin:0 0 12px;text-align:center;font-size:13px;color:var(--dim)}
+.note.warn{color:var(--shu2)}
 /* タイトル */
 #s-title{justify-content:center}
 .logo{position:relative;align-self:center;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center;margin-top:auto}

@@ -1,0 +1,15 @@
+{
+  "name": "sumo-api",
+  "private": true,
+  "type": "module",
+  "description": "PAPER SUMO のサーバー（Cloudflare Worker＋D1）。設計はネット副業プロジェクトの claude/sumo-server.md・地図は docs/server.md",
+  "scripts": {
+    "prep": "node tools/prep.mjs",
+    "dev": "node tools/prep.mjs && wrangler dev --local",
+    "test": "node tools/prep.mjs && node test/run.mjs",
+    "deploy": "node tools/prep.mjs && wrangler d1 migrations apply sumo-db --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  }
+}
