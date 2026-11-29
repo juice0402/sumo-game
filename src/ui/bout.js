@@ -160,9 +160,9 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     // リプレイ（帳面の取組記録から・#28）＝「帳面へ」だけ（小判・レート・戦績・実績は動かさない＝onResult は記録にさわらない）
     const replay = !!opt.replay;
     const keiko = !replay && (!opt.mode || opt.mode === 'keiko');
-    // オンラインの取組（相手が人か CPU・#34）：その上の列に「通報」だけ（下の「部屋へ｜次の取組」はそのまま）。帳面のリプレイからも
+    // オンラインの取組（相手が人か CPU・#34）：「通報」は左上の自分の名前の下（11/29 しょーくん）。帳面のリプレイからも
     const rep = opt.reportId != null && !!onReport;
-    btn('b-again').hidden = !keiko; btn('r-sub').hidden = !keiko && !rep;
+    btn('b-again').hidden = !keiko; btn('r-sub').hidden = !keiko;
     btn('b-foe').hidden = !keiko; btn('b-recut').hidden = !keiko; btn('b-report').hidden = !rep;
     btn('b-next').hidden = keiko || replay;
     btn('b-home').textContent = opt.homeLabel || homeLabel;
