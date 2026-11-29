@@ -2,17 +2,16 @@
 // 勝敗はゲームと同じコード（src/sim・src/geom・src/data）で決める。物理にさわる数字はここに書かない。
 import { CONFIG_VERSION, PAPER } from '../../src/data/config.js';
 import { STAGES, HONBASHO_STAGE } from '../../src/data/stages.js';
-import { CPU_SHAPES } from '../../src/data/cpu-shapes.js';
 import { PAPERS } from '../../src/data/papers.js';
 import { AURAS } from '../../src/data/auras.js';
 import { checkShape } from '../../src/geom/check.js';
-import { randomShape } from '../../src/geom/random.js';
 import { validShikona, validTitle, shikonaText } from '../../src/game/names.js';
 import { eloDelta } from '../../src/game/rating.js';
 import { stagesOf, slotIndex } from '../../src/game/jungyo.js';
 import { stageSig } from '../../src/game/log.js';
 import { makeFoe } from '../../src/game/foe.js';
 import { makeRng } from '../../src/sim/rng.js';
+import { CPU_POOL } from './cpu-pool.js';
 
 export const VER = CONFIG_VERSION;
 export { stageSig, shikonaText };
@@ -85,20 +84,18 @@ export function fightOpts(a, b, seed, stage) {
   return { a, b, seed: seed >>> 0, phys: Object.assign({ drive: 'hop' }, STAGES[stage].phys) };
 }
 
-// CPU の相手：CPU の5つの形と、決まったシードのランダムな形。人の相手と同じ形で返す（CPU だとわかる印を返さない）
-let pool = null;
-export function cpuPool() {
-  if (!pool) {
-    pool = CPU_SHAPES.map((s) => ({ id: s.id, pts: s.pts }));
-    for (let i = 0; i < 20; i++) {
-      const p = randomShape(3100 + i);
-      if (p && checkShape(p).ok) pool.push({ id: 'r' + i, pts: p });
-    }
-  }
-  return pool;
+// CPU の相手（11/29 作り直し・しょーくん「ランダムで作った CPU が即負けする」）：tools/cpu-pool.mjs が物理で強さを測って
+// すぐ負ける形を外した顔ぶれ（server/src/cpu-pool.js）。番付が上がるほど強い形が出やすい。人の相手と同じ形で返す（CPU の印なし）
+export const CPU_PICK = { base: 0.40, perRate: 0.05 / 100, min: 0.30, max: 0.85, near: 6 };   // レート1500で強さ0.40・100ごとに+0.05・近い6つからくじ
+export function cpuPool() { return CPU_POOL; }
+export function cpuTarget(myRate) {
+  return Math.max(CPU_PICK.min, Math.min(CPU_PICK.max, CPU_PICK.base + (myRate - 1500) * CPU_PICK.perRate));
 }
 export function cpuFoe(seed, myRate) {
-  const f = makeFoe(makeRng(((seed ^ 0x9e3779b9) >>> 0) || 1), myRate, cpuPool());
+  const rng = makeRng(((seed ^ 0x9e3779b9) >>> 0) || 1);
+  const t = cpuTarget(myRate);
+  const near = CPU_POOL.slice().sort((a, b) => Math.abs(a.str - t) - Math.abs(b.str - t) || a.str - b.str).slice(0, CPU_PICK.near);
+  const f = makeFoe(rng, myRate, near);
   return { pts: f.pts, name: f.shikona, title: f.title, paper: f.paper, aura: f.aura, rate: f.rate };
 }
 

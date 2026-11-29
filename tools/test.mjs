@@ -307,7 +307,16 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
   }
   // CPU の相手：同じシードなら同じ・形は点検を通る・人と同じ形（CPU の印なし）
   const c1 = S.cpuFoe(99, 1500), c2 = S.cpuFoe(99, 1500);
-  ok(JSON.stringify(c1) === JSON.stringify(c2) && checkShape(c1.pts).ok && !('id' in c1) && S.cpuPool().length > 10, 'サーバー：CPU の相手');
+  ok(JSON.stringify(c1) === JSON.stringify(c2) && checkShape(c1.pts).ok && !('id' in c1) && !('str' in c1), 'サーバー：CPU の相手（同じシードで同じ・CPU の印なし）');
+  // CPU の顔ぶれ（tools/cpu-pool.mjs が作る）：いまの物理の版で測った・形は点検を通る・弱い順・番付が上がるほど強い形
+  const { CPU_POOL, CPU_POOL_VER } = await import('../server/src/cpu-pool.js');
+  const { CONFIG_VERSION: CV } = await import('../src/data/config.js');
+  ok(CPU_POOL_VER === CV, `サーバー：CPU の顔ぶれが古い物理で測ってある（node tools/cpu-pool.mjs --write）`);
+  ok(CPU_POOL.length >= 15 && CPU_POOL.every((c, k) => checkShape(c.pts).ok && c.str >= 0.25 && (k === 0 || CPU_POOL[k - 1].str <= c.str)), 'サーバー：CPU の顔ぶれ（点検・強さ0.25以上・弱い順）');
+  const strOf = (f) => CPU_POOL.find((c) => JSON.stringify(c.pts) === JSON.stringify(f.pts)).str;
+  const avgStr = (rate) => { let t = 0; for (let k = 1; k <= 60; k++) t += strOf(S.cpuFoe(k * 7919, rate)); return t / 60; };
+  const lo = avgStr(1500), hi = avgStr(2400);
+  ok(lo < 0.5 && hi > 0.7 && hi > lo, `サーバー：番付が上がるほど CPU が強い（序ノ口 ${lo.toFixed(2)}・横綱 ${hi.toFixed(2)}）`);
   ok(S.checkRikishi({ pts: kane, name: c1.name, title: c1.title, paper: c1.paper, aura: c1.aura }) === null, 'サーバー：正しい力士を断った');
   ok(S.checkRikishi({ pts: [[0, 0], [300, 420], [300, 0], [0, 420]], name: c1.name, title: c1.title, paper: c1.paper, aura: c1.aura }) === 'shape', 'サーバー：自己交差の形を通した');
   ok(S.checkRikishi({ pts: kane, name: ['x', 'y', 'z'], title: c1.title, paper: c1.paper, aura: c1.aura }) === 'name', 'サーバー：ない語の四股名を通した');

@@ -11,6 +11,7 @@
 | server/src/index.js | 入口・API・D1 の読み書き・Cron（古い物を消す cleanup）。CORS は *（合鍵は Authorization ヘッダー） |
 | server/src/logic.js | Worker にたよらない所（決まりの数字 LIMIT・相手をさがす幅 RANGES・形のバイト列 packPts/unpackPts・力士の点検 checkRikishi・土俵 stageOk・取組の物 fightOpts・CPU の相手 cpuFoe・Elo rateAfter）。tools/test.mjs も読む |
 | server/src/admin.js | 管理ページ /admin（しょーくんだけ・合言葉＝Worker の秘密 ADMIN_KEY）：通報の一覧（形の絵・四股名・件数）→ もどす・消す・部屋ごと止める。D1 の大きさ（3GB をこえたら朱の帯） |
+| server/src/cpu-pool.js | 自動で作る（`node tools/cpu-pool.mjs --write`・手で直さない）：CPU の相手の顔ぶれ28。候補（ランダムな形・CPU の形をくずした形・左右反転）を CPU の5つの形と30番取らせて、すぐ負ける形（1.5秒より早い負けが3つ以上）と弱すぎる形（勝ち0.25未満）を外した。物理を変えたら作りなおす（tools/test.mjs が版を見る） |
 | server/src/sim.js | Worker の中の物理（import した wasm で Rapier を用意） |
 | server/tools/prep.mjs | rapier.cjs の base64 の wasm を server/gen/ の .wasm と .mjs に（Worker はバイト列から wasm を作れない）。gen/ はコミットしない |
 | server/migrations/ | D1 の表（0001_init.sql・0002_safety.sql＝通報・ブロック・引き継ぎコード） |
@@ -40,7 +41,7 @@
 | DELETE /v1/room | データを消す（その部屋の行をぜんぶ・通報の記録は形のハッシュだけ残す） |
 | /admin・/admin/api/reports・/admin/api/action | 管理ページ（x-admin-key） |
 
-相手：本場所はレート ±120 → ±250 → ±500、巡業は ±500 → だれでも。自分・止めた部屋・かくした形・最近の5番の相手は出さない。いなければ CPU（data/cpu-shapes.js＋決まったシードのランダムな形・人と同じ形で返す）。相手の部屋のレートは動かない。
+相手：本場所はレート ±120 → ±250 → ±500、巡業は ±500 → だれでも。自分・止めた部屋・かくした形・最近の5番の相手は出さない。いなければ CPU（server/src/cpu-pool.js の顔ぶれ・人と同じ形で返す）。CPU の強さは番付で変わる（レート1500で0.40・100ごとに+0.05・0.30〜0.85。近い6つからくじ＝logic.js の CPU_PICK）。相手の部屋のレートは動かない。
 
 ## 表（軽く持つ：id は数字・ハッシュは短い BLOB・日時は秒）
 rooms（合鍵のハッシュ16バイト・レート・勝敗・6秒と1日の数・止めた）／shapes（点は Int16 の BLOB・ハッシュ12バイト・かくした 1＝通報・2＝消した）／rikishi（部屋と枠）／bouts（リプレイなし・90日）／saves（gzip・1部屋1つ）／mismatches（30日）／iplog（その日だけ）／codes（1部屋1つ・ハッシュ）／reports（1つの部屋から同じ形へ1回・済んだら形のハッシュだけ）／blocks。インデックスは rooms(rate)・bouts(room, t)・合鍵とコードの UNIQUE・reports(from_room, shape) の UNIQUE だけ。Cron が毎日、90日より古い取組・30日より古いずれ・前の日の IP・使われていない形（力士・取組・通報のどれにもない）を消し、済んだ通報を形のハッシュだけにする

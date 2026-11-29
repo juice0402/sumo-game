@@ -10,6 +10,7 @@
 - 道具は試しのページだけ（11/28）：index.html は ui/toolsheet.js を ui/toolsheet-off.js に入れかえ、page.html の `<!--TOOLS-->`〜`<!--/TOOLS-->`（道具のボタンとシート）を外す。--artifact は道具つき
 - 字（11/28）：`python3 -I tools/fonts.py`（media/fonts の ttf → ゲームで使う字だけの woff2＋fonts.json）・`node tools/fontcheck.mjs`（src/ の字が入っているか）。出どころは docs/fonts.md
 - `node tools/sim-table.mjs [--seeds 6] [--drive hop|push] [--random 5] [--set key=value] [--stage id] [--stages] [--write]` → 相性表（`--write` で docs/balance.md。`--stages` で土俵ごと＝3シード×左右の表と、標準より強くなる形・弱くなる形を足す）
+- `node tools/cpu-pool.mjs [--write]` → サーバーの CPU の相手の顔ぶれを物理で測って server/src/cpu-pool.js に（11/29・すぐ負ける形を外す・約3分）。物理を変えたら作りなおす
 - `node tools/nodraw.mjs [ランダムの形の数 10] [シード 3]` → 引き分けなしの確かめ（11/29）：巡業の12の土俵で最長の時間・15秒より長い・取り直し・優勢・引き分けを数える（引き分けは0のはず）
 - `node tools/bout-sheet.mjs <左id> <右id> [シード] [出力.svg] [--set key=value]` → 1番をこま割りの絵に（物理の調整用。`rsvg-convert` で png に）
 
