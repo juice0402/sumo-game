@@ -39,6 +39,10 @@ export function unlockAudio() {
       document.addEventListener('visibilitychange', () => {
         try { const r = document.hidden ? ctx.suspend() : ctx.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 何もしない */ }
       });
+      // 電話や Siri のあと（iOS は 'interrupted'）・ほかのアプリからもどって止まったままなら、次のタップで鳴らしなおす（11/30）
+      document.addEventListener('pointerdown', () => {
+        try { if (!document.hidden && ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* 何もしない */ }
+      }, { capture: true, passive: true });
       for (const f of onReady.splice(0)) { try { f(); } catch (e) { /* 何もしない */ } }
     }
     if (ctx.state === 'suspended') {
