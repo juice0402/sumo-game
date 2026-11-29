@@ -35,7 +35,7 @@
 | data/fukubako.js | 福箱の決まりと数字（小判：勝ち30・負け10・その日の初勝利+100・箱300／段：並70・上20・特上9・極1／称号・紙質・気・土俵の段・語の段）。中身は見た目だけ・小判や箱は入れない |
 | data/papers.js | 力士の紙質（地の色・すじ・もよう・tex＝Codex のテクスチャの名前と texSpan）。PAPER_DEFAULT＝和紙 |
 | data/fukuart.js | 福箱の絵（Codex）の名前と寸法（上の面のかど・結び目・本体とふたの位置・紐と房の倍率） |
-| data/auras.js | 気（オーラ）の種類と色。AURA_DEFAULT＝なし |
+| data/auras.js | 気（オーラ）の種類と色。AURA_DEFAULT＝なし・AURA_BOUT＝取組の中だけ粒を大きく・多く・こく（種類ごとの倍率） |
 | data/look.js | 演出の数字（旋回・カメラ・紙の厚み・スロー）。物理にさわらないので CONFIG_VERSION は上げない。取り直しで止める秒 retakeHold（ui/bout.js の retakeShow・retakeGo が「取り直し」と2回目の「勝負」を出す） |
 | data/venue.js | 本場所の会場（見た目だけ）：番付ごとの数 VENUE（奥の観客 back・手前の観客 front・屋根 roof・垂れ幕 tare・提灯 lamp・懸賞旗 kensho・明かり light・金雲 kumo・紙吹雪 conf・ざわめき zawa・歓声 roar）と、置き場所・時間・色 VL（湧く・降りる・パッの秒は VL.t・ゆれ sway・ちり chiri〔chiri.from の番付から〕・金雲 kumo・紙吹雪 conf・座布団 zabuton・観客の席のくじ seatJitter・seatMid〔一番ごとに埋まる席・ずれ・絵をくじびき〕） |
 | data/kaijoart.js | 会場の Codex の絵（media/art/kaijo-*）の部品の四角と合わせる所（tools/kaijo_cut.py が書く）。ない絵はコードの切り絵 |

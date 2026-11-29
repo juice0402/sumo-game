@@ -177,7 +177,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
       for (const p of ol.outline) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
       return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, h: y1 - y0 };
     };
-    const auras = (opt.auras || []).map((id) => createAura(id));
+    const auras = (opt.auras || []).map((id) => createAura(id, { bout: true }));
     const short = !!getShort();
     stage.dfx.reset();   // 氷・激震の土俵の演出（霜・ひびを消して、はじめから）
     const orbitStart = LOOK.inkSec + LOOK.orbitDelay;
