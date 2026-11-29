@@ -9,7 +9,7 @@
 - `node tools/test.mjs` → だめな所だけ出して最後に「OK（指紋 ……）」（字の点検・index.html に道具がないかも見る）
 - 道具は試しのページだけ（11/28）：index.html は ui/toolsheet.js を ui/toolsheet-off.js に入れかえ、page.html の `<!--TOOLS-->`〜`<!--/TOOLS-->`（道具のボタンとシート）を外す。--artifact は道具つき
 - 字（11/28）：`python3 -I tools/fonts.py`（media/fonts の ttf → ゲームで使う字だけの woff2＋fonts.json）・`node tools/fontcheck.mjs`（src/ の字が入っているか）。出どころは docs/fonts.md
-- `node tools/sim-table.mjs [--seeds 6] [--drive hop|push] [--random 5] [--set key=value] [--write]` → 相性表（`--write` で docs/balance.md）
+- `node tools/sim-table.mjs [--seeds 6] [--drive hop|push] [--random 5] [--set key=value] [--stage id] [--stages] [--write]` → 相性表（`--write` で docs/balance.md。`--stages` で土俵ごと＝3シード×左右の表と、標準より強くなる形・弱くなる形を足す）
 - `node tools/bout-sheet.mjs <左id> <右id> [シード] [出力.svg] [--set key=value]` → 1番をこま割りの絵に（物理の調整用。`rsvg-convert` で png に）
 
 ## src/
@@ -19,8 +19,8 @@
 | data/cpu-shapes.js | CPU の形5つ（釣鐘・タコ・くさび・フック・振り子）＋お手本の人の形 OTEHON（CPU には入れない）。紙の座標 300×420・y 下向き・右が正面 |
 | data/text.js | 画面の文字（翻訳はここに足す）・決まり手の名前・クレジット・設定の字（vol・shortOpt・wipe）と権利表記 rights |
 | data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1）・データを消すの待ち WIPE_WAIT・帳面の取組記録の数 LOG_MAX（30） |
-| data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う） |
-| data/stages.js | 土俵の種類＝物理の上書き（標準・氷・激震）＋本場所の土俵＋土俵巡業（2時間ごと・2つ・24時間先まで）。スキンは dohyo.js、物理は ここ |
+| data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
+| data/stages.js | 土俵の種類＝物理の上書き（標準＋巡業の特殊土俵11：氷・激震・月・重石・ばね・ぬかるみ・小刻み・大うねり・押し・疾風・狭小。11/28 夜 #19）＋本場所の土俵＋土俵巡業（2時間ごと・2つ・24時間先まで）。スキンは dohyo.js、物理は ここ。狭小は ringHalf・tawara・startX も変える＝箱・輪・カメラ（stage3d の setDohyo(look, phys)・look.js の viewFollow）と見本（fuku.js の drawDohyoSwatch の3つめ）もその数で。phys だけなら CONFIG_VERSION は上げない |
 | data/shikona.js | 四股名の語（上の句・つなぎ・下の句・「id:字」）。はじめから持っている語 SHIKONA_START（かけだしの上の句5・山 川 海 里 富士・つなぎ全部）・相手に使わないなかま SHIKONA_FOE_SKIP。実在の四股名になる字は入れない（test の NG で確かめる） |
 | data/titles.js | 称号（「id:字」・27こ）と手に入れ方：はじめから TITLE_START・実績 TITLE_ACH（12こ・説明と数字 TITLE_NUM・番付 TITLE_RANK）・のこり14こは福箱（data/fukubako.js の FUKU_TIERS.title） |
 | data/banzuke.js | 番付の帯とレート（仮：1500 で序ノ口・100 ごと・2400 で横綱・Elo K=32） |
