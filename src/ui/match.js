@@ -78,7 +78,7 @@ export function initBanzuke() {
         li.append(n, m);
         ol.appendChild(li);
       }
-      document.getElementById('bz-world').textContent = T.worldLater;
+      document.getElementById('bz-world').textContent = T.honNote;
     },
   };
 }

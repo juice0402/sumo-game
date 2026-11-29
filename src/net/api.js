@@ -115,20 +115,25 @@ async function gzip(text) {
   const out = new Blob([text]).stream().pipeThrough(cs);
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
-export async function pushSave(state, data, force = false) {
-  if (!state.online || typeof CompressionStream !== 'function') return false;
-  if (!force && Date.now() - lastPush < NET.saveGap) return false;
+// 預ける形（gzip・NET.saveMax まで。入らなければ帳面の古い物から外す・それでも入らなければ null）
+async function packSave(data) {
+  if (typeof CompressionStream !== 'function') return null;
   const d = Object.assign({}, data);
   delete d.online;
   let log = Array.isArray(d.log) ? d.log.slice() : [];
-  let bin = null;
   for (;;) {
     d.log = log;
-    bin = await gzip(JSON.stringify(d));
-    if (bin.byteLength <= NET.saveMax) break;
-    if (!log.length) return false;   // 帳面を外しても入らない → 預けない
+    const bin = await gzip(JSON.stringify(d));
+    if (bin.byteLength <= NET.saveMax) return bin;
+    if (!log.length) return null;   // 帳面を外しても入らない → 預けない
     log = log.slice(0, Math.floor(log.length * 0.7));
   }
+}
+export async function pushSave(state, data, force = false) {
+  if (!state.online || typeof CompressionStream !== 'function') return false;
+  if (!force && Date.now() - lastPush < NET.saveGap) return false;
+  const bin = await packSave(data);
+  if (!bin) return false;
   lastPush = Date.now();
   try { await call('PUT', '/v1/save', { key: state.online.key, raw: bin }); return true; }
   catch (e) { return false; }
@@ -142,11 +147,12 @@ export async function report(state, save, boutId, reason) {
 export async function block(state, save, boutId) {
   return withRoom(state, save, (key) => call('POST', '/v1/block', { key, body: { bout: boutId } }));
 }
-// 引き継ぎコードを出す：先にいまの保存を預けてから（5分以内に預けていればサーバーはそれを使う）
+// 引き継ぎコードを出す：いまの保存をいっしょに送る（サーバーは5分の間をあけずに預かる）
 export async function issueCode(state, save, data) {
   await ensureRoom(state, save);
-  await pushSave(state, data, true);
-  const j = await withRoom(state, save, (key) => call('POST', '/v1/code', { key }));
+  const bin = await packSave(data);   // いまの保存をコードといっしょに送る（5分以内の変化も引き継がれる・11/29 #51）
+  const j = await withRoom(state, save, (key) => call('POST', '/v1/code', bin ? { key, raw: bin } : { key }));
+  if (bin) lastPush = Date.now();
   return j.code;
 }
 async function gunzip(buf) {

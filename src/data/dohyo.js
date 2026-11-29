@@ -55,6 +55,7 @@ export const DOHYO = {
     top: { img: 'dohyo-omoishi-top', paper: '#56585a', fiber: 0.2, ring: '#EEE9DE', ringW: 0.06, shikiri: 0.2, shikiriLen: 0.34, shikiriInk: '#EEE9DE' },
     side: { img: 'dohyo-omoishi-side', tile: true, paper: '#5b5e63', line: '#201E1B', inset: 0.05, layer: '#3e4044', text: '#EEE9DE' },
     edge: '#201E1B', floor: '#242526', bg: '#1b1c1d', tonMark: '#EEE9DE',
+    fx: 'omoishi',   // 演出：着地とぶつかりで低い砂けむり・小石がはねる（11/29 夜 #47・ひかえめに）
   },
   bane: {
     name: 'ばねの箱',
@@ -68,24 +69,28 @@ export const DOHYO = {
     top: { img: 'dohyo-nukarumi-top', paper: '#6a5040', fiber: 0.3, ring: '#EEE9DE', ringW: 0.06, shikiri: 0.2, shikiriLen: 0.34, shikiriInk: '#EEE9DE' },
     side: { img: 'dohyo-nukarumi-side', tile: true, paper: '#6b4630', line: '#201E1B', inset: 0.05, layer: '#47301f', text: '#EEE9DE' },
     edge: '#201E1B', floor: '#2a221c', bg: '#201914', tonMark: '#EEE9DE',
+    fx: 'nukarumi',   // 演出：すべると泥のしずく・着地で泥のはね（11/29 夜 #47・ひかえめに）
   },
   kokizami: {
     name: '小刻みの箱',
     top: { img: 'dohyo-kokizami-top', paper: '#DDAE68', fiber: 0.5, ring: '#201E1B', ringW: 0.055, shikiri: 0.2, shikiriLen: 0.34 },
     side: { img: 'dohyo-kokizami-side', tile: true, paper: '#a17a45', line: '#201E1B', inset: 0.05, layer: '#715329', text: '#201E1B' },
     edge: '#201E1B', floor: '#2c2519', bg: '#231d13', tonMark: '#EEE9DE',
+    fx: 'kokizami',   // 演出：ふちから砂がさらさらこぼれる（11/29 夜 #47・ひかえめに）
   },
   oouneri: {
     name: '大うねりの箱',
     top: { img: 'dohyo-oouneri-top', paper: '#5b819f', fiber: 0.3, ring: '#EEE9DE', ringW: 0.06, shikiri: 0.2, shikiriLen: 0.34, shikiriInk: '#EEE9DE' },
     side: { img: 'dohyo-oouneri-side', tile: true, paper: '#41637f', line: '#201E1B', inset: 0.05, layer: '#2c4459', text: '#EEE9DE' },
     edge: '#201E1B', floor: '#1d2329', bg: '#161b20', tonMark: '#EEE9DE',
+    fx: 'oouneri',   // 演出：奥に波の筋・高い着地で白いしぶき（11/29 夜 #47・ひかえめに）
   },
   oshi: {
     name: '押しの箱',
     top: { img: 'dohyo-oshi-top', paper: '#84482a', fiber: 0.3, ring: '#EEE9DE', ringW: 0.06, shikiri: 0.2, shikiriLen: 0.34, shikiriInk: '#EEE9DE' },
     side: { img: 'dohyo-oshi-side', tile: true, paper: '#664330', line: '#201E1B', inset: 0.05, layer: '#442b1d', text: '#EEE9DE' },
     edge: '#201E1B', floor: '#2a201b', bg: '#211814', tonMark: '#EEE9DE',
+    fx: 'oshi',   // 演出：押しているあいだ足のうしろに土の粒（11/29 夜 #47・ひかえめに）
   },
   hayate: {
     name: '疾風の箱',
@@ -100,6 +105,7 @@ export const DOHYO = {
     top: { img: 'dohyo-kyosho-top', paper: '#EFCF9E', fiber: 0.4, ring: '#201E1B', ringW: 0.06, shikiri: 0.15, shikiriLen: 0.28 },
     side: { img: 'dohyo-kyosho-side', tile: true, paper: '#d9b47c', line: '#201E1B', inset: 0.05, layer: '#a8834f', text: '#201E1B' },
     edge: '#201E1B', floor: '#2b251d', bg: '#211c16', tonMark: '#EEE9DE',
+    fx: 'kyosho',   // 演出：俵にかかると砂がぱらっとこぼれる（11/29 夜 #47・ひかえめに）
   },
 };
 

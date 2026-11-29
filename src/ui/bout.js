@@ -293,7 +293,9 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
       stage.venueTime(tt);   // 本場所の会場：懸賞旗が回る → 観客が湧く・屋根が降りる・明かりがパッ
       if (s.V) { for (const c of stage.venueCues()) if (s.vtt < c.at && tt >= c.at) playSfx(c.name, c); s.vtt = tt; }   // 幕がストン・明かりがパッの音
     } else {
-      stage.view(0, LOOK.elev, 1);
+      // 結果が出たら、少し上げて引く（土俵と力士が下へ・決まり手にかからない・11/29 夜 #48）
+      const k = s.shown ? smoother(0, LOOK.resultSec, s.t - s.shownAt) : 0;
+      stage.view(0, LOOK.elev, mix(1, s.resFar || 1, k), (s.resLift || 0) * k);
       stage.venueTime(99);   // 真横で止まったあと（旋回を飛ばしたとき・演出を短くも）は、会場ができあがった姿
     }
   }
@@ -381,6 +383,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     if (s.play && !s.ended && ton > 0.3 && s.prevTon <= 0.3) playSfx('ton', { vol: 0.22 });
     s.prevTon = ton;
     camera(s);
+    if (s.shown && s.t - s.shownAt < LOOK.resultSec + 0.05) placeKind();   // カメラが動くあいだ、決まりの文も横の面についていく
     if (s.V) venueMood(s, fdt);
     stage.dfx.tick(fdt, s);   // 氷・激震の土俵：記録のトン・ぶつかり・すべりを読んで、霜・冷気・砂ぼこり・ひび（見た目だけ）
     fx.step(fdt);
@@ -409,7 +412,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     fx.draw({ stage, P, ton: s.play ? ton : 0, mark, sweep: s.t < LOOK.inkSec ? s.t / LOOK.inkSec : null, auras: auraDraw });
     // 結果が出て、もう何も動かない（しぶき・集中線・朱の丸を描き終えた）なら、描くのを休む（電池と熱のため・11/25）。
     // 画面の大きさが変わったら起こす（下の resize）。もう一度見る・もう一番は start からまた動く
-    const idle = s.shown && !fx.busy() && s.t - s.endedAt > LOOK.ringSec + 0.1 && !s.vBusy && !stage.dfx.busy();   // 紙吹雪・座布団・冷気や砂ぼこりが舞っているあいだは描く
+    const idle = s.shown && !fx.busy() && s.t - s.endedAt > LOOK.ringSec + 0.1 && s.t - s.shownAt > LOOK.resultSec + 0.05 && !s.vBusy && !stage.dfx.busy();   // 紙吹雪・座布団・冷気や砂ぼこりが舞っているあいだは描く
     if (idle && !auraDraw) { s.sleep = true; return; }
     s.idle3d = idle;   // 気があるときは、気（2D）だけ動かしつづける
     raf = requestAnimationFrame(frame);
@@ -500,6 +503,56 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     gainEl.hidden = !s.opt.gain;
     resEl.classList.toggle('has-gain', !gainEl.hidden);   // ひとことがあるときは、決まりの文を少し上へ（2行で横の面のまん中に）
     resEl.hidden = false;
+    s.shownAt = s.t;
+    fitKima(s);
+  }
+
+  // 結果のカメラと決まり手の字の大きさ（11/29 夜 #48）：決まり手は力士にかけない・土俵の箱は下のボタンにかけない。
+  // カメラを上げる高さ（土俵が下へ）と引く倍率（小さく）をいくつかためして、決まり手のたての列に入る力士の紙のいちばん上が
+  // 決まり手の下より下に来て、箱の下がボタンより上にある、いちばん動きの小さい組をえらぶ。どれでも足りないときは字を小さく（LOOK.kimaMin まで）
+  function fitKima(s) {
+    s.resLift = 0; s.resFar = 1;
+    kimaEl.style.fontSize = '';
+    const g = gl.getBoundingClientRect();
+    if (!g.height) return;
+    const kr = kimaEl.getBoundingClientRect(), sr = stamp.getBoundingClientRect();
+    const sub = document.getElementById('r-sub'), pair = resEl.querySelector('.r-pair');
+    const btn = (sub && !sub.hidden ? sub : pair).getBoundingClientRect();
+    const floor = btn.top - g.top - 8;   // 箱の下はここより上
+    const hasK = !!kimaEl.textContent && kr.height > 0;
+    const x0 = Math.min(kr.left, sr.left) - g.left - 8, x1 = kr.right - g.left + 8, kBottom = kr.bottom - g.top + 10;
+    const P = s.phys, h = P.ringHalf, f = s.rec.f, o = (s.rec.n - 1) * 8, ry = f[o + 6], q = [0, 0];
+    const measure = (lift, far) => {
+      stage.view(0, LOOK.elev, far, lift);
+      let top = Infinity;
+      if (hasK) for (let i = 0; i < 2; i++) {
+        const x = f[o + i * 3], y = f[o + i * 3 + 1] - ry, rz = f[o + i * 3 + 2], c = Math.cos(rz), sn = Math.sin(rz);
+        for (const p of s.outlines[i]) {
+          stage.projectTo(q, x + p[0] * c - p[1] * sn, y + p[0] * sn + p[1] * c);
+          if (q[0] >= x0 && q[0] <= x1 && q[1] < top) top = q[1];
+        }
+      }
+      const box = Math.max(stage.project(-h, -P.ringDepth, h)[1], stage.project(h, -P.ringDepth, h)[1]);
+      return { lift, far, top, box };
+    };
+    const base = measure(0, 1);
+    let best = null, fallback = base;
+    for (let fi = 0; fi <= 4 && !best; fi++) {
+      for (let li = 0; li <= 5; li++) {
+        const m = measure(LOOK.resultLift * li / 5, 1 + (LOOK.resultFar - 1) * fi / 4);
+        if (m.box > Math.max(floor, base.box)) continue;   // 箱がボタンにかかる（もともとかかっているなら、それより下げない）
+        if (m.top >= kBottom) { best = m; break; }
+        if (m.top > fallback.top) fallback = m;
+      }
+    }
+    const pick = best || fallback;
+    s.resLift = pick.lift; s.resFar = pick.far;
+    if (best || !hasK || !Number.isFinite(pick.top)) return;
+    const now = parseFloat(getComputedStyle(kimaEl).fontSize);
+    const room = pick.top - (kr.top - g.top) - 10;   // 決まり手の上から、力士のいちばん上の 10px 手前まで
+    if (room >= kr.height) return;
+    const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+    kimaEl.style.fontSize = Math.max(LOOK.kimaMin * u, now * (room / kr.height)).toFixed(1) + 'px';
   }
 
   // 称号を手に入れた：結果の右に縦書きで（金の罫 → 名前を筆で → 「称号を手に入れた」）

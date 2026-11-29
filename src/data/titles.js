@@ -22,7 +22,7 @@ export const TITLE_ACH = {
   ti_tawara: '突き落としで勝つ',
   ti_kamihitoe: '踏み出しか勇み足で勝つ',
   ti_fudo: '5連勝する',
-  ti_nikoniko: '10回負ける',
+  ti_nikoniko: '5回負ける',
   ti_kenkyu: '稽古で5体みんなに勝つ',
   ti_ippitsu: '力士を3人そろえて取る',
   ti_yofukashi: '夜中（0時〜4時）に取る',
@@ -30,7 +30,8 @@ export const TITLE_ACH = {
   ti_sanyaku: '本場所で小結に上がる',
   ti_itadaki: '本場所で横綱に上がる',
 };
-// 実績の数字（連勝・負けの数は巡業と本場所だけで数える）
-export const TITLE_NUM = { streak: 5, loses: 10, nightFrom: 0, nightTo: 4 };
+// 実績の数字（連勝・負けの数は巡業と本場所だけで数える）。11/29 夜 #49 本決め：はじめの日＝はじめて勝つ・5回負ける・3人そろえる・稽古で5体／
+// 1週間＝5連勝（勝率5割でふつう約60番）・決まり手の3つ／1か月より先＝十両・小結・横綱（番付）
+export const TITLE_NUM = { streak: 5, loses: 5, nightFrom: 0, nightTo: 4 };
 // 番付で手に入る称号 → その番付（data/banzuke.js の id）
 export const TITLE_RANK = { ti_sekitori: 'juryo', ti_sanyaku: 'komusubi', ti_itadaki: 'yokozuna' };

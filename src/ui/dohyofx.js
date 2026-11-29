@@ -4,11 +4,13 @@
 // トン（土俵の上の面の y が上がりはじめた）・ぶつかり・すべりを見つけ、演出を出す。数字は data/dohyofx.js、どの土俵かは data/dohyo.js の fx。
 // 3D の中に置く（stage3d が作る）：土俵の上の面と横の面に重ねる透明の板（霜・ひび・すべった跡を canvas に描きためる）と、
 // 粒（THREE.Points・まとめて1回で描く・深さで力士や土俵の前とうしろが正しく重なる）。粒は床と同じ座標（air を -ry ずらす＝土俵のトンでゆれない）。
+// 残りの6つ（重石・ぬかるみ・小刻み・大うねり・押し・狭小）は ui/dohyofx-more.js（ここは、よぶだけ）。
 import { DFX, DFX_LAND } from '../data/dohyofx.js';
 import { LOOK } from '../data/look.js';
 import { PHYS } from '../data/config.js';
 import { playSfx } from './sound.js';
-import { makeFace, frostSegs, drawFrost, drawCrack, drawNotch, drawStar, softSprite, fogSprite, chipSprite, lineSprite } from './dohyofx-paint.js';
+import { makeFace, frostSegs, drawFrost, drawCrack, drawNotch, drawStar, softSprite, fogSprite, chipSprite, lineSprite, waveSprite } from './dohyofx-paint.js';
+import { createFxMore } from './dohyofx-more.js';
 
 const rr = (a, b) => (b === undefined ? a[0] + Math.random() * (a[1] - a[0]) : a + Math.random() * (b - a));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -73,6 +75,7 @@ function makePool(THREE, tex, cap) {
         const e = p.age / p.life;
         let a = p.a * Math.min(1, p.age / p.fi) * (e > 0.55 ? (1 - e) / 0.45 : 1);
         if (p.mode === 4) { a *= 1 - (p.age - p.out) / DFX_LAND; if (a <= 0) continue; }
+        if (p.fo !== undefined) { a *= 1 - (p.age - p.fo) / 0.9; if (a <= 0) continue; }   // 決着で止めて薄れる（大うねりの波の筋）
         if (p.mode === 3) { const s = Math.sin(p.age * p.tw + p.ph); a *= 0.2 + 0.8 * s * s * s * s; }
         const u = 1 - e;
         list[n] = p;
@@ -96,7 +99,7 @@ export function createDohyoFx(THREE) {
   const air = new THREE.Group();   // 粒（床と同じ座標）
   air.visible = false;
   const v2 = new THREE.Vector2();
-  let soft = null, fog = null, hard = null, line = null, maxPt = 0;   // 粒のたば：丸いもや・横に長いもや（冷気・床の砂ぼこり）・かけらと砂・風の筋
+  let soft = null, fog = null, hard = null, line = null, wave = null, maxPt = 0;   // 粒のたば：丸いもや・横に長いもや（冷気・床の砂ぼこり）・かけらと砂・風の筋・波の筋
   let kind = null, cfg = null, W = 2.8, H = 0.7, tawara = 1.29;
   let top = null, side = null, planes = [], res = [], rings = [];
   let fTop = [], fSide = [], iTop = 0, iSide = 0, cracks = [], carry = 0;
@@ -104,9 +107,13 @@ export function createDohyoFx(THREE) {
   let airH = [0, 0], landAt = [-1e9, -1e9], fastOn = [0, 0], lungeAt = [-1e9, -1e9], windDir = 1;   // 着地（月・ばね）と飛びこみ（疾風）
   let ride = false;   // 粒を土俵の座標で動かす（data の ride・氷）。ふだんは床の座標（土俵だけがトンと上がる）
   const base = () => (ride ? 0 : ryNow);   // 粒の座標での上の面の高さ
-  const pools = () => [soft, fog, hard, line];
+  const pools = () => [soft, fog, hard, line, wave];
 
   const add = (pool, o) => pool.add(Object.assign({ vx: 0, vy: 0, vz: 0, age: 0, grav: 0, drag: 0, fi: 0.05, mode: 0, a: 1 }, o));
+  const more = createFxMore({   // 残りの6つ（dohyofx-more.js）に、ここの中身を読ませる窓
+    get kind() { return kind; }, get cfg() { return cfg; }, get W() { return W; }, get H() { return H; }, get tawara() { return tawara; },
+    base, add: (pool, o) => add(pool, o), footAt: (f, o, i, ol) => footAt(f, o, i, ol), pool: (n) => ({ soft, fog, hard, line, wave })[n],
+  });
   const alive = () => !!kind && (pools().some((p) => p.list.length > 0) || rings.some((q) => q.on));
 
   function freeFaces() {
@@ -135,7 +142,8 @@ export function createDohyoFx(THREE) {
       fog = makePool(THREE, fogSprite(THREE), 200);
       hard = makePool(THREE, chipSprite(THREE), 260);
       line = makePool(THREE, lineSprite(THREE), 40);
-      air.add(fog.pts, soft.pts, hard.pts, line.pts);
+      wave = makePool(THREE, waveSprite(THREE), 12);
+      air.add(wave.pts, fog.pts, soft.pts, hard.pts, line.pts);
     }
     W = 2 * P.ringHalf; H = P.ringDepth; tawara = P.tawara || P.ringHalf;
     if (kind === 'bane') {   // ばね：輪（波紋）を6つ用意して使いまわす（土俵の上の面にのせる＝土俵といっしょに動く）
@@ -197,7 +205,7 @@ export function createDohyoFx(THREE) {
       windDir = Math.random() < 0.5 ? -1 : 1;   // 風の向きは取組ごとにくじ
       for (let i = 0; i < cfg.wind.pre; i++) gust(true);
       for (let i = 0; i < cfg.scrap.pre; i++) scrap(true);
-    }
+    } else if (more.has(kind)) more.reset();
   }
 
   // 月：立ちのぼる月の砂（ゆっくり・ちらつかない）
@@ -372,6 +380,7 @@ export function createDohyoFx(THREE) {
 
   // ぶつかった（氷：氷がはじける。0.35 秒より短い間のくり返しは出さない）
   function onTouch(i, s) {
+    if (more.has(kind)) { more.touch(i, s); return; }
     if (kind !== 'kori' || (i - lastTouch) * s.phys.dt < 0.35) return;
     lastTouch = i;
     const f = s.rec.f, o = i * 8, x = (f[o] + f[o + 3]) / 2, y = (f[o + 1] + f[o + 4]) / 2 + 0.45 - (ride ? f[o + 6] : 0), M = cfg.mist;
@@ -422,6 +431,7 @@ export function createDohyoFx(THREE) {
   }
   function onLand(x, y, air) {
     if (kind === 'bane') { ring(x, air, 0); return; }
+    if (more.has(kind)) { more.land(x, y, air); return; }
     const L = cfg.land, u = Math.min(1, (air - L.air) / (L.full - L.air)), n = Math.round(L.min + (L.max - L.min) * u);
     for (let m = 0; m < n; m++) {   // 月の砂：ふわっと高く舞って、ゆっくり落ちる（上の面に落ちたら薄れる）
       add(hard, { x: x + rr(-0.05, 0.05), y: y + 0.01, z: rr(-0.04, 0.06), vx: rr(-L.side, L.side), vy: rr(L.up) * (0.7 + 0.6 * u), vz: rr(-0.15, 0.25), life: 4, s0: rr(L.size), s1: rr(L.size), a: 0.95, c: rgb(pick(L.colors)), grav: L.grav, drag: 0.15, fi: 0.02, mode: 2 });
@@ -486,7 +496,8 @@ export function createDohyoFx(THREE) {
         if (f[o + 7] && !f[o - 1]) onTouch(i, s);
       }
       if (kind === 'kori' && cur > prev) slide(prev, cur, s);
-      if ((kind === 'tsuki' || kind === 'bane') && cur > prev) lands(prev, cur, s);
+      if ((cfg.land || cfg.ring) && cur > prev) lands(prev, cur, s);   // 着地：月・ばね・重石・ぬかるみ・大うねり
+      if (more.has(kind) && cur > prev) more.play(prev, cur, s);
       if (kind === 'hayate' && cur > prev) lunges(prev, cur, s);
     }
     prev = cur;
@@ -500,7 +511,7 @@ export function createDohyoFx(THREE) {
       } else if (kind === 'hayate') {
         for (mistAcc += cfg.wind.rate * dt; mistAcc >= 1; mistAcc -= 1) gust(false);
         for (dustAcc += cfg.scrap.rate * dt; dustAcc >= 1; dustAcc -= 1) scrap(false);
-      }
+      } else if (more.has(kind)) more.stream(dt);
     }
     const b0 = base();
     for (const p of pools()) p.step(dt, b0, W, H);
@@ -511,7 +522,8 @@ export function createDohyoFx(THREE) {
   function end(r) {
     if (!kind) return;
     ended = true;
-    if (!r || !r.at) return;
+    if (more.has(kind)) more.stop();
+    if (!r || !r.at) { if (r && more.has(kind)) more.endLoser(r); return; }
     const x = r.at.x, onTop = Math.abs(x) < W / 2 && r.at.y > ryNow - 0.05, y = r.at.y - (ride ? ryNow : 0);
     if (kind === 'kori') {
       const K = cfg.chip, M = cfg.mist;
@@ -528,7 +540,8 @@ export function createDohyoFx(THREE) {
       const G = cfg.wind, E = cfg.end, c = rgb(G.color);
       for (let m = 0; m < E.wind; m++) add(line, { x: x + rr(-0.2, 0.2), y: y + rr(0.05, 0.7), z: rr(-0.1, 0.3), vx: windDir * rr(1.6, 2.6), life: rr(0.7, 1.1), s0: rr(0.4, 0.7), s1: rr(0.6, 0.9), a: G.alpha * 1.4, c, drag: 0.8, fi: 0.05, mode: 0 });
       for (let m = 0; m < E.scrap; m++) scrap(false, x + rr(-0.15, 0.15), y + rr(0.05, 0.4));
-    } else {
+    } else if (more.has(kind)) more.end(x, y);
+    else {
       const D = cfg.dust, C = cfg.crack;
       for (let m = 0; m < 9; m++) puff(x, y + 0.03, rr(-0.1, 0.25), rr(-0.8, 0.8), rr(0.05, 0.4), rr(-0.2, 0.6), 0.12, rr(0.4, 0.7), D.alpha, pick(D.colors), rr(1.4, 2.4), 2);
       for (let m = 0; m < 12; m++) grain(x, y + 0.02, rr(-0.05, 0.05), rr(-0.7, 0.7), rr(0.6, 1.6), rr(-0.3, 0.3));

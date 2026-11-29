@@ -140,7 +140,18 @@ await RAPIER.init();
 setRapier(RAPIER);
 const info = { fp: fingerprint(), rapier: rapierPkg.version, three: threePkg.version, config: CONFIG_VERSION };
 
-const css = mini(fontCss + readFileSync(resolve(root, 'src/ui/style.css'), 'utf8'), 'css');
+// iPad の縦などで全体を同じ比率で大きくする（11/29 夜 #46）：style.css の px を calc(Npx*var(--u)) にする。
+// --u は page.html のはじめの小さな script が画面の大きさから決める（スマホは 1＝いまと同じ）。
+// そのままにするもの：@media の条件・/*u0*/ のある行（画面の帯の幅 #app など）・0px
+function scalePx(src) {
+  const one = (s) => s.replace(/(^|[^\w.#-])(-?)(\d*\.?\d+)px\b/g, (m, pre, sign, num) => (Number(num) === 0 ? m : `${pre}calc(${sign}${num}px*var(--u))`));
+  return src.split('\n').map((line) => {
+    if (line.includes('/*u0*/')) return line;
+    const at = line.match(/^\s*@media[^{]*\{/);
+    return at ? at[0] + one(line.slice(at[0].length)) : one(line);
+  }).join('\n');
+}
+const css = mini(fontCss + scalePx(readFileSync(resolve(root, 'src/ui/style.css'), 'utf8')), 'css');
 const pageSrc = readFileSync(resolve(root, 'src/ui/page.html'), 'utf8').replace('/*STYLE*/', () => css).replace('<!--FONTS-->', () => fontPreload);
 const TOOLS_RE = /<!--TOOLS-->[\s\S]*?<!--\/TOOLS-->\n?/g;
 const page = pageSrc.replace(TOOLS_RE, '');                                   // 遊ぶ人の index.html：道具なし
