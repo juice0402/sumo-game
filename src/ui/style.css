@@ -167,7 +167,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menu .seal svg{width:20px;height:20px}
 .menu .lbl{white-space:nowrap;letter-spacing:.32em;font-size:min(30px,calc((100cqh - 32px) / (var(--n,4) * 1.32 + .1)))}   /* どの項目も同じ大きさ（--n はいちばん長い字の数）・32px は上の印とすきま */
 #s-home .menu{height:clamp(240px,42vh,330px)}
-/* まだ力士がいない部屋：「力士をつくる」だけ朱の帯・ほかは暗く */
+/* まだ力士がいない部屋：「力士」だけ朱の帯・ほかは暗く */
 #s-home.fresh .menu>*:not(#m-rikishi){opacity:.36}
 #s-home.fresh .mine .who b{color:var(--washi2)}
 /* 四股名をさずかる */

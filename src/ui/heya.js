@@ -50,7 +50,7 @@ export function initHeya(cb) {
     // 部屋：いま選んでいる力士（称号・四股名・番付）
     home(st) {
       const s = st.slots[st.active];
-      document.getElementById('s-home').classList.toggle('fresh', !s);   // まだ力士がいない：「力士をつくる」だけ朱で
+      document.getElementById('s-home').classList.toggle('fresh', !s);   // まだ力士がいない：「力士」だけ朱で
       const el = document.getElementById('home-mine');
       const cv = mineCv;
       document.getElementById('home-koban').textContent = T.koban(st.koban);

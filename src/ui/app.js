@@ -1,6 +1,6 @@
 // はじまり：物理を用意して、画面をつなぐ
 //   タイトル → 相撲部屋 →「勝負」→ 巡業（土俵巡業の抽選）／本場所（番付）／稽古（CPU）→ 力士選出 → 取組
-//   相撲部屋 → 力士をつくる（3枠）→ 力士の編集（四股名・称号・切り直す・引退）
+//   相撲部屋 → 力士（3枠）→ 力士の編集（四股名・称号・切り直す・引退）
 import { T } from '../data/text.js';
 import { STAGES, HONBASHO_STAGE } from '../data/stages.js';
 import { setRapier } from '../sim/battle.js';
