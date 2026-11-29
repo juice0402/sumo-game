@@ -8,6 +8,7 @@
 //   （ほどくのは src/ui/unpack.js）。wasm は assets/ のファイル（fetch → arrayBuffer → WebAssembly.instantiate）
 // - ゲームのコードと CSS は esbuild で小さくする（コメント・空白・中の名前。11/27 の軽量化：コード 331KB → 166KB。esbuild は devDependencies）
 // - 効果音 media/sfx/*.mp3・絵 media/art/*.webp → assets/（ui/sound.js が fetch・ui/art.js が使うときに1枚ずつ Image）
+// - 曲 media/bgm/*.mp3 → assets/（ui/bgm.js が使うときに1曲ずつ fetch・11/30）
 // - 「指紋」の正しい値を、ここで計算して入れる（道具の画面でくらべる）
 // - 字（11/28・issue #27）：media/fonts/*.woff2（tools/fonts.py でしぼった字）を assets/ に置き、@font-face を CSS の頭に入れる（ネットの外は読まない）
 // - ライセンスの全文（設定 → 権利表記）：media/fonts の OFL・node_modules の Rapier と three の LICENSE をつないで assets/ の licenses.*.txt に
@@ -98,11 +99,16 @@ function put(name, ext, buf) {
   if (!existsSync(path)) writeFileSync(path, buf);
   return `assets/${file}`;   // index.html から相対（頭に / をつけない）
 }
-const ASSETS = { art: {}, sfx: {}, wasm: put('rapier', 'wasm', wasmBin) };
+const ASSETS = { art: {}, sfx: {}, bgm: {}, wasm: put('rapier', 'wasm', wasmBin) };
 // 効果音
 const sfxDir = resolve(root, 'media/sfx');
 if (existsSync(sfxDir)) {
   for (const f of readdirSync(sfxDir).sort()) if (f.endsWith('.mp3')) ASSETS.sfx[f.slice(0, -4)] = put(f.slice(0, -4), 'mp3', readFileSync(resolve(sfxDir, f)));
+}
+// 曲（11/30・Lyria のループ・ui/bgm.js が使うときに1曲ずつ fetch）
+const bgmDir = resolve(root, 'media/bgm');
+if (existsSync(bgmDir)) {
+  for (const f of readdirSync(bgmDir).sort()) if (f.endsWith('.mp3')) ASSETS.bgm[f.slice(0, -4)] = put(f.slice(0, -4), 'mp3', readFileSync(resolve(bgmDir, f)));
 }
 // 絵（Codex などの絵）
 const artDir = resolve(root, 'media/art');
@@ -186,4 +192,4 @@ if (ai >= 0) {   // 試しのページ：中身と、Artifact の files に渡�
 }
 let assetBytes = 0;
 for (const f of keep) assetBytes += readFileSync(resolve(outDir, f)).length;
-console.log(`index.html ${(Buffer.byteLength(html) / 1e6).toFixed(2)}MB（コード ${(Buffer.byteLength(rawBundle) / 1e3).toFixed(0)}KB → ${(Buffer.byteLength(bundle) / 1e3).toFixed(0)}KB）・モジュール ${order.length}・assets ${keep.size}こ ${(assetBytes / 1e6).toFixed(2)}MB（効果音 ${Object.keys(ASSETS.sfx).length}・絵 ${Object.keys(ASSETS.art).length}・wasm 1${gone ? `・古いもの ${gone} を消した` : ''}）・字 ${(fontBytes / 1e6).toFixed(2)}MB・指紋 ${info.fp}`);
+console.log(`index.html ${(Buffer.byteLength(html) / 1e6).toFixed(2)}MB（コード ${(Buffer.byteLength(rawBundle) / 1e3).toFixed(0)}KB → ${(Buffer.byteLength(bundle) / 1e3).toFixed(0)}KB）・モジュール ${order.length}・assets ${keep.size}こ ${(assetBytes / 1e6).toFixed(2)}MB（効果音 ${Object.keys(ASSETS.sfx).length}・曲 ${Object.keys(ASSETS.bgm).length}・絵 ${Object.keys(ASSETS.art).length}・wasm 1${gone ? `・古いもの ${gone} を消した` : ''}）・字 ${(fontBytes / 1e6).toFixed(2)}MB・指紋 ${info.fp}`);

@@ -36,6 +36,7 @@ import { loadVenueArt } from './venue.js';
 import { initTitleList } from './titlelist.js';
 import { initJungyo, initBanzuke, initSelect, initDohyoPick } from './match.js';
 import { unlockAudio, playSfx, sfxReady } from './sound.js';
+import { forScreen as bgmFor } from './bgm.js';
 import { applyButtonArt } from './btnart.js';
 
 applyButtonArt();
@@ -80,6 +81,7 @@ function enter(el) {
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   cur = id;
+  bgmFor(id);   // 画面ごとの曲（11/30 BGM・data/bgm.js の SCENE_OF）
   if (onShow[id]) onShow[id]();
   const el = document.getElementById(id);
   if (id !== 's-bout' && id !== 's-cut') enter(el);
@@ -109,6 +111,7 @@ function loadLibs() {
       try {
         const A = window.SUMO_ASSETS;
         if (A && A.sfx) { window.SUMO_SFX = { ...A.sfx }; sfxReady(); }   // assets/ の効果音（11/28〜・D）
+        if (A && A.bgm) window.SUMO_BGM = { ...A.bgm };   // 曲（11/30・使うときに1曲ずつ読む）
       } catch (e) { /* 音なしで続ける */ }
       loadPaperTextures();   // 紙質のテクスチャ（Codex の絵・タイトルの間に読む。読む前はコードのもよう）
     })

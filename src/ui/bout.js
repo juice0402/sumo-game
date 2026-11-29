@@ -9,6 +9,8 @@ import { decideKimarite } from '../data/kimarite.js';
 import { createStage } from './stage3d.js';
 import { createFx } from './fx.js';
 import { playSfx, loopSfx } from './sound.js';
+import { play as bgmPlay, duck as bgmDuck, fadeOut as bgmFade, prefetch as bgmPrefetch } from './bgm.js';
+import { BGM_BOUT } from '../data/bgm.js';
 import { VENUE, VL } from '../data/venue.js';
 import { PHYS } from '../data/config.js';
 import { DOHYO } from '../data/dohyo.js';
@@ -211,6 +213,8 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     };
     layout();
     stage.setFrame(st.rec.f, 0);
+    bgmDuck(BGM_BOUT.introDuck, BGM_BOUT.introSec);   // 旋回と名乗りのあいだは、前の曲をおさえる（11/30 BGM）
+    bgmPrefetch('tori');
     raf = requestAnimationFrame(frame);
   }
 
@@ -337,6 +341,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
       s.went = true;
       cutin.classList.add('go');
       playSfx('hyoshigi', { vol: 0.8 });
+      bgmPlay('tori', BGM_BOUT.goIn);   // 「勝負」で取組の曲（11/30 BGM）
     }
     if (s.went && s.t > s.goAt + 1.0 && !(s.cutUntil > s.t)) cutin.classList.remove('go', 'retake');
     if (!s.play) {
@@ -461,6 +466,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     fx.splash(x, y, 1.4, r.loser === 'b' ? 1 : r.loser === 'a' ? -1 : 0);
     playSfx('taiko-end', { vol: 0.9 });
     playSfx('sumi', { vol: 0.6 });
+    bgmDuck(BGM_BOUT.endDuck, BGM_BOUT.endSec);   // 決着で曲をすっと小さく（判子と歓声が主役）
     stage.dfx.end(r);   // 氷はついた所で割れる・激震は砂ぼこりとひびの星
     if (s.V) venueEnd(s, r);
   }
@@ -487,6 +493,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   function showResult() {
     const s = st;
     s.shown = true;
+    bgmFade(BGM_BOUT.resultOut);   // 結果は曲なし（次の画面でまた流れる）
     const r = s.bout.result;
     const name = (side) => (side === 'a' ? s.a.name : s.b.name);
     stamp.className = 'stamp brush ' + (r.winner === 'a' ? 'win' : r.winner === 'b' ? 'lose' : 'draw');

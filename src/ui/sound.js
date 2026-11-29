@@ -8,6 +8,11 @@ let gain = 1;   // 全体の大きさ（設定の音の大きさ・data/settings
 let loading = false;
 const bufs = {};
 const lastAt = {};
+const onReady = [];   // 音が使えるようになったら呼ぶ（BGM＝ui/bgm.js）
+
+// BGM（ui/bgm.js）が同じ ctx を使う
+export function audioCtx() { return ctx; }
+export function onAudio(fn) { if (ctx) fn(); else onReady.push(fn); }
 
 function dataToBuffer(url) {
   return fromBase64(url.slice(url.indexOf(',') + 1)).buffer;
@@ -34,6 +39,7 @@ export function unlockAudio() {
       document.addEventListener('visibilitychange', () => {
         try { const r = document.hidden ? ctx.suspend() : ctx.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 何もしない */ }
       });
+      for (const f of onReady.splice(0)) { try { f(); } catch (e) { /* 何もしない */ } }
     }
     if (ctx.state === 'suspended') {
       const r = ctx.resume();
