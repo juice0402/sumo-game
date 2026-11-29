@@ -26,7 +26,7 @@
 | kaijo-kensho | 本場所の会場（横綱）：懸賞旗を持つ呼出し4人（旗は無地の朱・藍・生成り・紫。店の名前はコードで旗のまん中に縦に書く＝旗の四角と字の色は src/data/kaijoart.js の banner・ink・`tools/kaijo_cut.py kensho`・半分の大きさ） | A | Codex・2026-11-28 | requests/sumo/kaijo-kensho.md（枝 art/sumo-kaijo-kensho） |
 | kaijo-kumo | 本場所の会場：屏風の金雲4つ（金箔の切り絵・観客のうしろを流れる・十両から／福箱の特上・極の札のうしろ・`tools/kaijo_cut.py crowd`） | A | Codex・2026-11-27 | requests/sumo/kaijo-kumo.md（枝 art/sumo-kaijo-kumo） |
 | kaijo-zabuton | 本場所の会場：舞う座布団4色（朱・紫・藍・黄・真上から・番付が上の相手に勝ったとき土俵へ飛ぶ・`tools/kaijo_cut.py crowd`） | A | Codex・2026-11-27 | requests/sumo/kaijo-zabuton.md（枝 art/sumo-kaijo-zabuton） |
-| kaijo-kin | 本場所の会場：金の飾り（しめ縄と紙垂5つ・房飾り2つ・扇・金箔の切り絵・幕の下に下がる＝小結から扇・大関で房飾り・横綱でしめ縄／`tools/kaijo_cut.py crowd … --scale 0.5` のあと、房飾りをしめ縄の四角に入らないよう 10px 下げて四角を手で合わせた＝src/data/kaijoart.js） | A | Codex・2026-11-29 | requests/sumo/kaijo-kin.md（枝 art/sumo-kaijo-kin） |
+| kaijo-kin | 本場所の会場：金の飾り（しめ縄と紙垂5つ・房飾り2つ・扇・金箔の切り絵・幕の下に下がる＝小結から房飾り・大関でしめ縄・横綱で扇／`tools/kaijo_cut.py crowd … --scale 0.5` のあと、房飾りをしめ縄の四角に入らないよう 10px 下げて四角を手で合わせた＝src/data/kaijoart.js） | A | Codex・2026-11-29 | requests/sumo/kaijo-kin.md（枝 art/sumo-kaijo-kin） |
 
 - ほかの絵（番付表の画面・筆・土俵・紙のもよう）はコードで描く C
 - 紙質13種はぜんぶ Codex のテクスチャ（読みこむ前はコードのもよう）

@@ -422,7 +422,8 @@ export function buildVenue(THREE, lv) {
         roof.add(sp);
       }
     }
-    // 金の飾り（11/29・小結から）：扇（まん中）→ 大関で房飾り（左右）→ 横綱でしめ縄（幕の下いっぱい）。幕の下に下がって、幕といっしょに降りる。
+    // 金の飾り（11/29・小結から）：房飾り（左右）→ 大関でしめ縄（幕の下いっぱい）→ 横綱で扇（縄のまん中）。幕の下に下がって、幕といっしょに降りる。
+    // 扇は縄の前にだけ置く（扇だけだと宙に浮いて見える・しょーくん「扇最後の横綱の解禁とかにしないと」）
     // 絵（kaijo-kin：しめ縄・房飾り左・右・扇）がないときは出さない。金は少しおさえる（金雲と同じ）
     const kn = V.kin ? art('kin') : null;
     if (kn) {
@@ -430,9 +431,9 @@ export function buildVenue(THREE, lv) {
         const rg = region(kn, i), h = (w * rg.h) / rg.w, m = plane(rg.t, w, h);
         m.material.userData.lit = KN.shade; m.position.set(x, y0 + top - h / 2, z); roof.add(m);
       };
-      if (V.kin >= 3) { hang(0, KN.ropeW, 0, KN.ropeUp, 0.22); kinDrop = KN.lampDrop; }   // しめ縄は扇のうしろ（扇が縄のまん中の飾りに見える）
-      hang(3, KN.fanW, 0, KN.fanUp, 0.24);
-      if (V.kin >= 2) { hang(1, KN.fusaW, -KN.fusaX, 0.02, 0.26); hang(2, KN.fusaW, KN.fusaX, 0.02, 0.26); }
+      hang(1, KN.fusaW, -KN.fusaX, 0.02, 0.26); hang(2, KN.fusaW, KN.fusaX, 0.02, 0.26);
+      if (V.kin >= 2) { hang(0, KN.ropeW, 0, KN.ropeUp, 0.22); kinDrop = KN.lampDrop; }
+      if (V.kin >= 3) hang(3, KN.fanW, 0, KN.fanUp, 0.24);   // 扇は縄の前（縄のまん中の飾りに見える）
     }
     const holder = new THREE.Group(); holder.add(roof); group.add(holder);
     drop(holder, VL.t.drop[0], VL.t.drop[1], 3);
