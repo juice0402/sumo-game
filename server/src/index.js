@@ -229,6 +229,13 @@ async function pending(env) {
 const codeHash = (c) => L.hashBytes(new TextEncoder().encode('sumo-code|' + c), 16);
 async function issueCode(req, env, now) {
   const room = await auth(req, env);
+  // いまの保存をいっしょに預ける（11/29 #51：前は「5分に1回」のせいで、5分以内に変わった小判や持ち物が引き継がれなかった）
+  const data = new Uint8Array(await req.arrayBuffer());
+  if (data.byteLength) {
+    if (data.byteLength > L.LIMIT.saveMax) fail(413, 'big');
+    if (data.byteLength < 20 || data[0] !== 0x1f || data[1] !== 0x8b) fail(400, 'gzip');
+    await env.DB.prepare('INSERT INTO saves (room, data, t) VALUES (?1, ?2, ?3) ON CONFLICT(room) DO UPDATE SET data = ?2, t = ?3').bind(room.id, data, now).run();
+  }
   const code = L.makeCode();
   await env.DB.prepare('INSERT INTO codes (room, hash, created) VALUES (?1, ?2, ?3) ON CONFLICT(room) DO UPDATE SET hash = ?2, created = ?3').bind(room.id, await codeHash(code), now).run();
   return json({ code: L.showCode(code) });

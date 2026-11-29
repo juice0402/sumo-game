@@ -186,13 +186,15 @@ try {
   // 引き継ぎコード
   const code = (await call('POST', '/v1/code', { key: A.key })).j.code;
   ok(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), 'コードの形 ' + code);
-  const code2 = (await call('POST', '/v1/code', { key: A.key })).j.code;
+  const sv2 = gzipSync(Buffer.from(JSON.stringify({ koban: 456, slots: [] })));
+  const code2 = (await call('POST', '/v1/code', { key: A.key, raw: sv2 })).j.code;
   ok((await call('POST', '/v1/transfer', { body: { code } })).status === 404, '出し直すと前のコードは使えない');
   const tr = await call('POST', '/v1/transfer', { body: { code: ' ' + code2.toLowerCase().replace(/-/g, ' ') } });
   ok(tr.status === 200 && tr.j.id === A.id && tr.j.key && tr.j.save === true, '引き継ぐ（小文字・空白でも） ' + JSON.stringify(tr.j));
   ok((await call('GET', '/v1/me', { key: A.key })).status === 401, '古い端末の合鍵は切れる');
   ok((await call('GET', '/v1/me', { key: tr.j.key })).status === 200, '新しい合鍵で入れる');
-  ok((await call('GET', '/v1/save', { key: tr.j.key })).status === 200, '預けた保存も読める');
+  const g2 = await call('GET', '/v1/save', { key: tr.j.key });
+  ok(g2.status === 200 && Buffer.compare(Buffer.from(g2.buf), sv2) === 0, 'コードといっしょに送った保存が引き継がれる（5分以内でも）');
   ok((await call('POST', '/v1/transfer', { body: { code: code2 } })).status === 404, '使ったコードは使えない');
 
   // データを消す
