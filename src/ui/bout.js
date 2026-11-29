@@ -30,7 +30,7 @@ function orbitEase(u) {
 const smoother = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * t * (t * (6 * t - 15) + 10); };
 const mix = (a, b, t) => a + (b - a) * t;
 
-export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome }) {
+export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, onReport }) {
   const gl = document.getElementById('bout-gl');
   const cv = document.getElementById('bout-cv');
   const names = document.getElementById('names');
@@ -160,7 +160,10 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome })
     // リプレイ（帳面の取組記録から・#28）＝「帳面へ」だけ（小判・レート・戦績・実績は動かさない＝onResult は記録にさわらない）
     const replay = !!opt.replay;
     const keiko = !replay && (!opt.mode || opt.mode === 'keiko');
-    btn('b-again').hidden = !keiko; btn('r-sub').hidden = !keiko;
+    // オンラインの取組（相手が人か CPU・#34）：その上の列に「通報」だけ（下の「部屋へ｜次の取組」はそのまま）。帳面のリプレイからも
+    const rep = opt.reportId != null && !!onReport;
+    btn('b-again').hidden = !keiko; btn('r-sub').hidden = !keiko && !rep;
+    btn('b-foe').hidden = !keiko; btn('b-recut').hidden = !keiko; btn('b-report').hidden = !rep;
     btn('b-next').hidden = keiko || replay;
     btn('b-home').textContent = opt.homeLabel || homeLabel;
     btn('b-home').classList.toggle('sub', !replay);
@@ -517,6 +520,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome })
   document.getElementById('b-home').addEventListener('click', () => { const h = st && st.opt.onHome; stop(); if (h) h(); else if (onHome) onHome(); });
   document.getElementById('b-foe').addEventListener('click', () => { stop(); onFoe(); });
   document.getElementById('b-recut').addEventListener('click', () => { stop(); onRecut(); });
+  document.getElementById('b-report').addEventListener('click', () => { if (st && st.opt.reportId != null && onReport) onReport(st.opt.reportId); });
   window.addEventListener('resize', () => {
     if (!st) return;
     layout();

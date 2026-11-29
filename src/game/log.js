@@ -23,7 +23,7 @@ export function stageSig(id) {
 const who = (w, pts) => ({ pts, name: String((w && w.name) || ''), sub: String((w && w.sub) || ''), rank: String((w && w.rank) || '') });
 
 // 取組が終わったときの1番。o：{ mode, stage, look, venue, upset, drive, seed, me（形）, foe（形）, a・b（{ name, sub, rank }）,
-//   papers・auras（[a, b]）, winner（'a'・'b'・''）, kind（決着の種類）, kima（決まり手）, t（日時の ms） }
+//   papers・auras（[a, b]）, winner（'a'・'b'・''）, kind（決着の種類）, kima（決まり手）, t（日時の ms）, sid（サーバーの取組の id） }
 export function logEntry(o) {
   const stage = STAGES[o.stage] ? o.stage : 'hyojun';
   return {
@@ -33,6 +33,7 @@ export function logEntry(o) {
     a: who(o.a, o.me), b: who(o.b, o.foe),
     pa: (o.papers || []).slice(0, 2).map(String), au: (o.auras || []).slice(0, 2).map(String),
     w: o.winner === 'a' || o.winner === 'b' ? o.winner : '', k: String(o.kind || ''), km: String(o.kima || ''),
+    sid: Number.isInteger(o.sid) ? o.sid : 0,   // サーバーの取組の id（オンラインの取組だけ・帳面から通報する・#34）
   };
 }
 
@@ -59,6 +60,7 @@ export function cleanLog(arr) {
       a: who(e.a, e.a.pts), b: who(e.b, e.b.pts),
       pa: Array.isArray(e.pa) ? e.pa.slice(0, 2).map(String) : [], au: Array.isArray(e.au) ? e.au.slice(0, 2).map(String) : [],
       w: e.w === 'a' || e.w === 'b' ? e.w : '', k: typeof e.k === 'string' ? e.k : '', km: typeof e.km === 'string' ? e.km : '',
+      sid: Number.isInteger(e.sid) && e.sid > 0 ? e.sid : 0,
     });
     if (out.length >= LOG_MAX) break;
   }

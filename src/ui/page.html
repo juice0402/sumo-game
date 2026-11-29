@@ -111,14 +111,14 @@
   <!-- 設定（11/28・issue #27）：音の大きさ・演出を短く・権利表記・データを消す（ui/settei.js） -->
   <section id="s-settei" class="screen v" hidden>
     <header class="bar"><button class="round back" type="button" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="brush">設定</h1></header>
-    <!-- 番付表の列（右から）：音の大きさ・演出は切りかえ（えらんだ物に朱の帯）、権利表記・データを消すは列ごと押す -->
+    <!-- 番付表の列（右から）：音の大きさ・演出は切りかえ（えらんだ物に朱の帯）、権利表記・データを消すは列ごと押す。引き継ぎは下のボタン（5列はスマホの幅に入らない） -->
     <div class="setcols frame2 cols tall">
       <div class="setcol"><small>音の大きさ</small><div class="vseg brush" id="st-vol"><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="2"></button></div></div>
       <div class="setcol"><small>演出</small><div class="vseg brush" id="st-short"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div></div>
-      <button class="modecard" id="st-rights" type="button"><b class="brush">権利表記</b><span>字・音・物理のライセンス</span></button>
+      <button class="modecard" id="st-rights" type="button"><b class="brush">権利表記</b><span>ライセンス・利用規約</span></button>
       <button class="modecard" id="st-wipe" type="button"><b class="brush"></b><span>力士・番付・小判をはじめから</span></button>
     </div>
-    <p class="note" id="st-note">消したデータはもとにもどせない</p>
+    <div class="foot"><p class="note" id="st-note">消したデータはもとにもどせない</p><footer class="actions"><button id="st-hiki" class="ghost" type="button">引き継ぎ（機種変更のとき）</button></footer></div>
   </section>
 
   <section id="s-select" class="screen v" hidden>
@@ -179,7 +179,7 @@
       <div class="kind" id="r-kind"></div>
       <div class="gain" id="r-gain" hidden></div>
       <!-- いちばん下に「部屋へ｜次の取組（稽古はもう一番）」を同じ幅で横に並べる（11/26 しょーくん）。稽古だけ、その上に相手をかえる・切り直す -->
-      <div class="row r-sub" id="r-sub"><button id="b-foe" class="ghost" type="button">相手をかえる</button><button id="b-recut" class="ghost" type="button">切り直す</button></div>
+      <div class="row r-sub" id="r-sub"><button id="b-foe" class="ghost" type="button">相手をかえる</button><button id="b-recut" class="ghost" type="button">切り直す</button><button id="b-report" class="ghost" type="button" hidden>通報</button></div>
       <div class="actions pair r-pair"><button id="b-home" class="seal sub" type="button">部屋へ</button><button id="b-again" class="seal" type="button">もう一番</button><button id="b-next" class="seal" type="button" hidden>次の取組</button></div>
     </div>
   </section>
@@ -225,7 +225,41 @@
     <div class="body">
       <div class="rtlist" id="rt-list"></div>
       <p class="rtcred" id="rt-cred"></p>
-      <button id="rt-full" class="ghost" type="button">ライセンスの全文</button>
+      <div class="rtdocs"><button id="rt-full" class="ghost" type="button">ライセンスの全文</button><a class="ghost lnk" data-link="terms" target="_blank" rel="noopener">利用規約</a><a class="ghost lnk" data-link="privacy" target="_blank" rel="noopener">プライバシーポリシー</a><a class="ghost lnk" data-link="support" target="_blank" rel="noopener">お問い合わせ</a></div>
+    </div>
+  </section>
+  <!-- 通報（#34）：取組の結果・帳面のリプレイから。通報した部屋の力士とは、もう当たらない（ブロックも） -->
+  <section id="s-report" class="sheet" hidden>
+    <header class="bar"><button id="rp-close" class="round" type="button" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush">通報</h1></header>
+    <div class="body">
+      <p>この相手の力士のどこがいやだった？　通報すると、この部屋の力士とはもう当たりません。</p>
+      <div class="rplist"><button id="rp-shape" class="ghost" type="button">形がへん</button><button id="rp-name" class="ghost" type="button">名前がへん</button><button id="rp-block" class="ghost" type="button">もう当たりたくない（ブロックだけ）</button></div>
+      <p class="rpmsg" id="rp-msg"></p>
+    </div>
+  </section>
+  <!-- 引き継ぎ（#34）：機種変更のとき。コードを出す／コードで引き継ぐ（いまの保存は上書き＝3回押す） -->
+  <section id="s-hiki" class="sheet" hidden>
+    <header class="bar"><button id="hk-close" class="round" type="button" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush">引き継ぎ</h1></header>
+    <div class="body">
+      <h2>この端末から</h2>
+      <p>コードを出して、新しい端末で入れてね。使うまでずっと使えます。出し直すと前のコードは使えなくなります。</p>
+      <button id="hk-issue" class="ghost" type="button">引き継ぎコードを出す</button>
+      <p class="hkcode" id="hk-code" hidden></p>
+      <p class="hkmsg" id="hk-imsg"></p>
+      <h2>新しい端末で</h2>
+      <p>前の端末で出したコードを入れてね。この端末の力士・番付・小判は、前の端末のものに入れかわります。</p>
+      <input id="hk-input" class="hkin" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-label="引き継ぎコード">
+      <button id="hk-go" class="ghost" type="button">引き継ぐ</button>
+      <p class="hkmsg" id="hk-gmsg"></p>
+    </div>
+  </section>
+  <!-- オンラインのはじめ（#34）：本場所・巡業にはじめて入るとき。同意するまでサーバーには何も送らない -->
+  <section id="s-agree" class="sheet" hidden>
+    <header class="bar"><button id="ag-close" class="round" type="button" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush">本場所・巡業</h1></header>
+    <div class="body">
+      <p class="agtext" id="ag-text"></p>
+      <div class="rtdocs"><a class="ghost lnk" data-link="terms" target="_blank" rel="noopener">利用規約</a><a class="ghost lnk" data-link="privacy" target="_blank" rel="noopener">プライバシーポリシー</a></div>
+      <footer class="actions pair agpair"><button id="ag-no" class="seal sub" type="button">やめる</button><button id="ag-ok" class="seal" type="button">同意して始める</button></footer>
     </div>
   </section>
   <section id="s-license" class="sheet" hidden>

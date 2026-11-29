@@ -7,7 +7,7 @@ import { PAPERS } from '../../src/data/papers.js';
 import { AURAS } from '../../src/data/auras.js';
 import { checkShape } from '../../src/geom/check.js';
 import { randomShape } from '../../src/geom/random.js';
-import { validShikona, validTitle } from '../../src/game/names.js';
+import { validShikona, validTitle, shikonaText } from '../../src/game/names.js';
 import { eloDelta } from '../../src/game/rating.js';
 import { stagesOf, slotIndex } from '../../src/game/jungyo.js';
 import { stageSig } from '../../src/game/log.js';
@@ -15,7 +15,7 @@ import { makeFoe } from '../../src/game/foe.js';
 import { makeRng } from '../../src/sim/rng.js';
 
 export const VER = CONFIG_VERSION;
-export { stageSig };
+export { stageSig, shikonaText };
 
 // 決まりの数字（11/29 作戦会議と司令塔の軽量化）
 export const LIMIT = {
@@ -28,6 +28,9 @@ export const LIMIT = {
   keepMismatch: 30 * 86400,   // ずれの知らせは30日
   recentFoes: 5,              // 最近の5番の相手は出さない
   stageGrace: 10 * 60,        // 巡業の枠が変わっても10分はその土俵で取れる（要件 8）
+  reportHide: 1,              // 通報が1つでもあった人の形は、すぐみんなに出さない（11/29 しょーくん・App Store の24時間の対応を人の手なしで）。管理ページの「もどす」まで
+  transferPerIpDay: 30,       // 引き継ぎコードをためせるのは1つの IP から1日30回まで
+  d1Warn: 3 * 1024 ** 3,      // 管理ページで目立たせる D1 の大きさ（3GB・料金の中は5GB）
 };
 // 相手をさがすレートの幅（だんだん広げる・Infinity＝だれでも）
 export const RANGES = { honbasho: [120, 250, 500], jungyo: [500, Infinity] };
@@ -113,4 +116,29 @@ export function unb64u(s) {
   const b = new Uint8Array(t.length);
   for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
   return b;
+}
+
+// 引き継ぎコード（#34）：まぎらわしい字（0 O 1 I L）を使わない31字から12字・XXXX-XXXX-XXXX
+export const CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export function makeCode(rand = (n) => crypto.getRandomValues(new Uint8Array(n))) {
+  let out = '';
+  while (out.length < 12) {
+    for (const b of rand(16)) {
+      if (b >= 248) continue;   // 31 × 8 ＝ 248：かたよりが出ないように
+      out += CODE_CHARS[b % 31];
+      if (out.length === 12) break;
+    }
+  }
+  return out;
+}
+export const showCode = (c) => `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}`;
+// 入力のゆれをなおす（小文字・ハイフン・空白・まちがえやすい字）。だめなら null
+export function normCode(s) {
+  const c = String(s || '').toUpperCase().replace(/[\s\-ー－]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  return /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/.test(c) ? c : null;
+}
+export const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+export function unhex(s) {
+  if (!/^([0-9a-f]{2}){1,32}$/.test(String(s))) return null;
+  return Uint8Array.from(String(s).match(/../g), (x) => parseInt(x, 16));
 }

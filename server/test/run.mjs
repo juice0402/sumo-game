@@ -25,7 +25,7 @@ const persist = mkdtempSync(join(tmpdir(), 'sumo-d1-'));
 const env = Object.assign({}, process.env, { WRANGLER_SEND_METRICS: 'false', CI: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
 const wr = resolve(srv, 'node_modules/.bin/wrangler');
 execFileSync(wr, ['d1', 'migrations', 'apply', 'sumo-db', '--local', '--persist-to', persist], { cwd: srv, env, stdio: 'pipe' });
-const dev = spawn(wr, ['dev', '--local', '--port', String(port), '--ip', '127.0.0.1', '--persist-to', persist, '--var', 'TEST_MODE:1', '--show-interactive-dev-session=false'], { cwd: srv, env, stdio: ['ignore', 'pipe', 'pipe'] });
+const dev = spawn(wr, ['dev', '--local', '--port', String(port), '--ip', '127.0.0.1', '--persist-to', persist, '--var', 'TEST_MODE:1', '--var', 'ADMIN_KEY:test-admin-key', '--show-interactive-dev-session=false'], { cwd: srv, env, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 dev.stdout.on('data', (d) => { log += d; });
 dev.stderr.on('data', (d) => { log += d; });
@@ -135,6 +135,72 @@ try {
   ok(counts[1] === 0 && counts[2] === 0, '取組と IP の記録が消える ' + counts);
   ok(counts[0] === 3, '使われていない形が消える（のこり＝B の2体と A の振り子・' + counts[0] + '）');
   void kanePts;
+
+  // ── #34：通報・ブロック・管理ページ・引き継ぎコード・データを消す ──
+  const sql = (cmd) => JSON.parse(execFileSync(wr, ['d1', 'execute', 'sumo-db', '--local', '--persist-to', persist, '--json', '--command', cmd], { cwd: srv, env, stdio: 'pipe' }).toString());
+  T += 92 * 86400;
+  const S = (await call('POST', '/v1/room')).j;
+  await call('PUT', '/v1/rikishi', { key: S.key, body: { slots: [mk('kusabi'), null, null] } });
+  const Rs = [];
+  for (let i = 0; i < 4; i++) Rs.push((await call('POST', '/v1/room')).j);
+  // S だけが相手に出るように、ほかの部屋を止める（止めた部屋も自分は取れる）
+  sql(`UPDATE rooms SET banned = 1 WHERE id != ${S.id}`);
+  const kusabi = JSON.stringify(mk('kusabi').pts);
+  const fightR = async (R) => { T += 10; return (await call('POST', '/v1/bout', { key: R.key, body: req(0, { rikishi: mk('kane') }) })).j; };
+  const rb = [];
+  for (let i = 0; i < 3; i++) rb.push(await fightR(Rs[i]));
+  ok(rb.every((x) => JSON.stringify(x.foe.pts) === kusabi), '通報の前：相手は S の力士');
+  ok((await call('POST', '/v1/report', { key: Rs[0].key, body: { bout: rb[0].id, reason: 'shape' } })).status === 200, '通報する');
+  ok((await call('POST', '/v1/report', { key: Rs[0].key, body: { bout: rb[0].id, reason: 'name' } })).status === 200, '同じ部屋の2回目も 200（数えない）');
+  ok((await call('POST', '/v1/report', { key: Rs[1].key, body: { bout: rb[0].id, reason: 'shape' } })).status === 404, 'ほかの部屋の取組は通報できない');
+  const h1 = sql('SELECT hidden, reports FROM shapes WHERE reports > 0')[0].results[0];
+  ok(h1.hidden === 1 && h1.reports === 1, '通報1つですぐかくれる（11/29 しょーくん） ' + JSON.stringify(h1));
+  await call('POST', '/v1/report', { key: Rs[1].key, body: { bout: rb[1].id, reason: 'shape' } });
+  await call('POST', '/v1/report', { key: Rs[2].key, body: { bout: rb[2].id, reason: 'name' } });
+  const hs = sql('SELECT hidden, reports FROM shapes WHERE reports > 0')[0].results[0];
+  ok(hs.hidden === 1 && hs.reports === 3, '別々の部屋の通報を数える ' + JSON.stringify(hs));
+  ok(JSON.stringify((await fightR(Rs[3])).foe.pts) !== kusabi, 'かくれた形は相手に出ない');
+  ok((await call('GET', '/v1/reports/pending')).j.n === 1, '新しい通報の数');
+  // 管理ページ
+  ok((await call('GET', '/admin/api/reports')).status === 403, '合言葉なしは 403');
+  const adm = (path, o = {}) => fetch(base + path, Object.assign({ headers: { 'x-admin-key': 'test-admin-key', 'content-type': 'application/json', 'x-test-now': String(T) } }, o)).then((r) => r.json());
+  const list = await adm('/admin/api/reports');
+  ok(list.reports.length === 1 && list.reports[0].n === 3 && list.reports[0].pts.length > 2 && list.reports[0].name && typeof list.d1 === 'number', '管理ページの一覧 ' + JSON.stringify(list).slice(0, 160));
+  ok((await fetch(base + '/admin')).headers.get('content-type').includes('text/html'), '管理ページの画面');
+  await adm('/admin/api/action', { method: 'POST', body: JSON.stringify({ shape: list.reports[0].shape, act: 'restore' }) });
+  ok(JSON.stringify((await fightR(Rs[3])).foe.pts) === kusabi, 'もどすと、また相手に出る');
+  ok(JSON.stringify((await fightR(Rs[0])).foe.pts) !== kusabi, '通報した部屋はブロック（もどしても当たらない）');
+  const rep = sql('SELECT count(*) AS n, sum(from_room IS NULL AND room IS NULL AND name IS NULL) AS clean FROM reports')[0].results[0];
+  ok(rep.n === 3 && rep.clean === 3, '済んだ通報は形のハッシュだけ ' + JSON.stringify(rep));
+  // ブロックだけ（CPU の取組でも同じ返事）
+  ok((await call('POST', '/v1/block', { key: Rs[3].key, body: { bout: rb[0].id } })).status === 404, 'ほかの部屋の取組はブロックできない');
+  const lastR3 = (await fightR(Rs[3]));
+  ok((await call('POST', '/v1/block', { key: Rs[3].key, body: { bout: lastR3.id } })).status === 200, 'ブロックする');
+  // 消す
+  T += 10;
+  const rb4 = await fightR(Rs[1]);
+  void rb4;
+  await adm('/admin/api/action', { method: 'POST', body: JSON.stringify({ shape: list.reports[0].shape, act: 'remove' }) });
+  ok(sql('SELECT hidden FROM shapes WHERE hash = X\'' + list.reports[0].shape + '\'')[0].results[0].hidden === 2, '消すと出なくなる');
+
+  // 引き継ぎコード
+  const code = (await call('POST', '/v1/code', { key: A.key })).j.code;
+  ok(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), 'コードの形 ' + code);
+  const code2 = (await call('POST', '/v1/code', { key: A.key })).j.code;
+  ok((await call('POST', '/v1/transfer', { body: { code } })).status === 404, '出し直すと前のコードは使えない');
+  const tr = await call('POST', '/v1/transfer', { body: { code: ' ' + code2.toLowerCase().replace(/-/g, ' ') } });
+  ok(tr.status === 200 && tr.j.id === A.id && tr.j.key && tr.j.save === true, '引き継ぐ（小文字・空白でも） ' + JSON.stringify(tr.j));
+  ok((await call('GET', '/v1/me', { key: A.key })).status === 401, '古い端末の合鍵は切れる');
+  ok((await call('GET', '/v1/me', { key: tr.j.key })).status === 200, '新しい合鍵で入れる');
+  ok((await call('GET', '/v1/save', { key: tr.j.key })).status === 200, '預けた保存も読める');
+  ok((await call('POST', '/v1/transfer', { body: { code: code2 } })).status === 404, '使ったコードは使えない');
+
+  // データを消す
+  const del = await call('DELETE', '/v1/room', { key: S.key });
+  ok(del.status === 200 && (await call('GET', '/v1/me', { key: S.key })).status === 401, 'データを消すと部屋がなくなる');
+  const leftS = sql(`SELECT (SELECT count(*) FROM rikishi WHERE room = ${S.id}) + (SELECT count(*) FROM saves WHERE room = ${S.id}) + (SELECT count(*) FROM bouts WHERE room = ${S.id} OR opp = ${S.id}) + (SELECT count(*) FROM reports WHERE room = ${S.id}) + (SELECT count(*) FROM blocks WHERE room = ${S.id} OR blocked = ${S.id}) AS n`)[0].results[0].n;
+  ok(leftS === 0, 'その部屋の行がどの表にも残らない（' + leftS + '）');
+  ok(sql('SELECT count(*) AS n FROM reports')[0].results[0].n === 3, '通報の記録（形のハッシュ）は残る');
 } catch (e) {
   fails++;
   console.log('NG', e.stack || e);

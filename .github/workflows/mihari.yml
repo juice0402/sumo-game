@@ -1,0 +1,42 @@
+# 新しい通報の見張り（11/29 司令塔・しょーくん）：3時間ごとに GET /v1/reports/pending の「数だけ」を見る。
+# ふえたら issue「【通報】新しい通報 N 件」（管理ページへのリンクだけ。形・四股名・部屋の番号は公開の issue に書かない）。
+# 0 件にもどったら（管理ページで「もどす」「消す」をしたら）その issue を閉じる。サーバーにつながらないときは何もしない
+name: mihari
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: mihari
+  cancel-in-progress: false
+jobs:
+  tsuho:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      API: https://sumo-api.juice-juice-0402.workers.dev
+    steps:
+      - name: 新しい通報の数
+        run: |
+          set -u
+          n=$(curl -fsS -m 20 "$API/v1/reports/pending" | jq -r '.n' 2>/dev/null || echo "")
+          if ! [[ "$n" =~ ^[0-9]+$ ]]; then echo "サーバーにつながらない（まだ出していないか、止まっている）"; exit 0; fi
+          echo "まだ見ていない通報：$n"
+          gh label create tsuho --color AB392F --description "新しい通報（mihari.yml）" 2>/dev/null || true
+          open=$(gh issue list --label tsuho --state open --json number,title --jq '.[0] // empty')
+          num=$(echo "$open" | jq -r '.number // empty')
+          had=$(echo "$open" | jq -r '.title // ""' | grep -oE '[0-9]+' | head -1 || true)
+          if [ "$n" -eq 0 ]; then
+            if [ -n "$num" ]; then gh issue close "$num" --comment "まだ見ていない通報が 0 件になったので閉じる"; fi
+            exit 0
+          fi
+          body=$(printf '新しい通報があります。管理ページで確かめて「もどす」「消す」「部屋ごと止める」をえらんでね。\n\n%s/admin\n\n（通報が1つでもあった形は、もうみんなに出ていません。形・四股名・部屋の番号はここには書きません）' "$API")
+          if [ -z "$num" ]; then
+            gh issue create --title "【通報】新しい通報 $n 件" --label tsuho --body "$body"
+          elif [ "${had:-0}" -lt "$n" ]; then
+            gh issue edit "$num" --title "【通報】新しい通報 $n 件"
+            gh issue comment "$num" --body "$n 件にふえた（$API/admin）"
+          fi

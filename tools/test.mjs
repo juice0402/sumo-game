@@ -318,6 +318,17 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
   const slotStart = Math.ceil(t0 / 7200) * 7200;   // 次の枠のはじめ（2時間）
   const prev = so(si((slotStart - 1) * 1000)).find((x) => !so(si(slotStart * 1000)).includes(x));
   if (prev) ok(S.stageOk('jungyo', prev, slotStart + 60) && !S.stageOk('jungyo', prev, slotStart + 11 * 60), 'サーバー：枠が変わってすぐの10分');
+  // 引き継ぎコード（#34）
+  const cd = S.makeCode();
+  ok(cd.length === 12 && [...cd].every((ch) => S.CODE_CHARS.includes(ch)) && S.normCode(' ' + S.showCode(cd).toLowerCase() + ' ') === cd && S.normCode('ABCD-EFGH-JKM') === null, 'サーバー：引き継ぎコード');
+  // 利用規約とプライバシーポリシー（docs/kobo/online.json → ios-kobo のページ）：形・ja と en・文字だけ・版はゲームの TERMS_VER と同じ
+  const { readFileSync: rf2 } = await import('node:fs');
+  const { TERMS_VER } = await import('../src/data/net.js');
+  const raw = rf2(new URL('../docs/kobo/online.json', import.meta.url), 'utf8');
+  const doc = JSON.parse(raw);
+  const okDoc = (d) => d && typeof d.intro === 'string' && Array.isArray(d.sections) && d.sections.length > 0 &&
+    d.sections.every((x) => typeof x.h === 'string' && (Array.isArray(x.p) || Array.isArray(x.li)) && [...(x.p || []), ...(x.li || [])].every((t) => typeof t === 'string' && t));
+  ok(doc.date === TERMS_VER && !/[<>]/.test(raw) && ['privacy', 'terms'].every((k) => okDoc(doc[k].ja) && okDoc(doc[k].en)), 'docs/kobo/online.json の形（ja と en・< > なし・date ＝ TERMS_VER）');
 }
 console.log(fails ? `NG ${fails}件` : `OK（指紋 ${fp}）`);
 process.exit(fails ? 1 : 0);
