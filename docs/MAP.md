@@ -25,8 +25,8 @@
 | data/cpu-shapes.js | CPU の形5つ（釣鐘・タコ・くさび・フック・振り子）＋お手本の人の形 OTEHON（CPU には入れない）。紙の座標 300×420・y 下向き・右が正面 |
 | data/text.js | 画面の文字（翻訳はここに足す）・決まり手の名前・クレジット・設定の字（vol・shortOpt・wipe）と権利表記 rights |
 | data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1）・データを消すの待ち WIPE_WAIT・帳面の取組記録の数 LOG_MAX（30） |
-| data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。fx（'kori'・'gekishin'）＝取組の演出（ui/dohyofx.js）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
-| data/dohyofx.js | 巡業の特殊土俵の演出の数字（11/29・ui/dohyofx.js が読む・見た目だけ＝CONFIG_VERSION は上げない）：ride（粒を土俵の座標で・氷も激震も）・DFX_LAND（落ちた粒が薄れる秒）／氷＝霜（張る時刻・枝の数・長さ・色）・冷気（数・大きさ・濃さ・流れ・落ち方・トンのたびの数）・氷のかけら・細氷／激震＝砂ぼこり（トンの強さに比例）・はねる砂・ひび（のびる回数・長さ・太さ・横の面の割合・枝わかれ）・低い「ゴン」／月 mote・land・end／ばね ring／疾風 wind・scrap・lunge・end。どの土俵で使うかは data/dohyo.js の fx |
+| data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'・'omoishi'・'nukarumi'・'kokizami'・'oouneri'・'oshi'・'kyosho'）＝取組の演出（ui/dohyofx.js・残りの6つは ui/dohyofx-more.js）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
+| data/dohyofx.js | 巡業の特殊土俵の演出の数字（11/29・ui/dohyofx.js が読む・見た目だけ＝CONFIG_VERSION は上げない）：ride（粒を土俵の座標で・氷も激震も）・DFX_LAND（落ちた粒が薄れる秒）／氷＝霜（張る時刻・枝の数・長さ・色）・冷気（数・大きさ・濃さ・流れ・落ち方・トンのたびの数）・氷のかけら・細氷／激震＝砂ぼこり（トンの強さに比例）・はねる砂・ひび（のびる回数・長さ・太さ・横の面の割合・枝わかれ）・低い「ゴン」／月 mote・land・end／ばね ring／疾風 wind・scrap・lunge・end／11/29 夜 #47：重石 land・dust・stone・hit・end／ぬかるみ land・slip・drop・splash・end／小刻み sand・end／大うねり wave・land・spray・end／押し kick・end／狭小 edge・end（暗い紙は和紙寄りの色をまぜる）。どの土俵で使うかは data/dohyo.js の fx |
 | data/stages.js | 土俵の種類＝物理の上書き（標準＋巡業の特殊土俵11：氷・激震・月・重石・ばね・ぬかるみ・小刻み・大うねり・押し・疾風・狭小。11/28 夜 #19）＋本場所の土俵＋土俵巡業（2時間ごと・2つ・24時間先まで）。スキンは dohyo.js、物理は ここ。狭小は ringHalf・tawara・startX も変える＝箱・輪・カメラ（stage3d の setDohyo(look, phys)・look.js の viewFollow）と見本（fuku.js の drawDohyoSwatch の3つめ）もその数で。phys だけなら CONFIG_VERSION は上げない |
 | data/shikona.js | 四股名の語（上の句・つなぎ・下の句・「id:字」）。はじめから持っている語 SHIKONA_START（かけだしの上の句5・山 川 海 里 富士・つなぎ全部）・相手に使わないなかま SHIKONA_FOE_SKIP。実在の四股名になる字は入れない（test の NG で確かめる） |
 | data/titles.js | 称号（「id:字」・27こ）と手に入れ方：はじめから TITLE_START・実績 TITLE_ACH（12こ・説明と数字 TITLE_NUM・番付 TITLE_RANK）・のこり14こは福箱（data/fukubako.js の FUKU_TIERS.title） |
@@ -79,13 +79,14 @@
 | ui/stage3d.js | 2.5D（Three.js）：紙の箱の土俵（setDohyo で切りかえ・前の床と絵は外す）・紙の力士（厚み・影）・カメラ（旋回と真横）・project（描く座標→画面） |
 | ui/venue.js | 本場所の会場の書き割り buildVenue(THREE, 番付の順)：真横のカメラから見る奥と手前だけ。旋回のあいだは土俵だけ（暗い）→ 観客が下から湧く（段ごとに1つの形・湧くあいだだけ形を書きかえる）→ 屋根と幕（小結から金の飾り：房飾り・大関でしめ縄・横綱で扇）・垂れ幕・提灯が上からストン → 明かりがパッ（time(秒) が明かりを返し、stage3d の lights が日の光とスポットを変える）・横綱は懸賞旗が旋回のあいだ回る。layout が真横の画面の上のはしに屋根と提灯を合わせる。絵は loadVenueArt（タイトルの間に読む）。空気感（11/27）：tick(秒)＝毎こま（観客のゆれ・金雲が流れる・光の中のちり・紙吹雪・座布団／動いている演出があれば true）・cheer('clash'｜'end', {win, conf, zabuton})＝沸く・reset・cues＝幕のストン・明かりのパッの音の秒（bout が鳴らす） |
 | ui/dohyofx.js | 巡業の特殊土俵の演出（11/29・氷と激震／夜に月・ばね・疾風＝ひかえめ：月＝立ちのぼる月の砂・着地（足が上の面から浮いて、またふれた）でふわっと舞う砂・決着で星くず／ばね＝着地に墨の輪〔土俵の上の面の RingGeometry を6つ使いまわす〕／疾風＝風の筋〔lineSprite〕と葉っぱ〔mode 5 ひらひら〕・飛びこみのうしろに風の筋。どれもトンでは出さない・音は足さない・霜とひびの板は氷と激震だけ）。stage3d が作る（stage.dfx）・bout が reset（start）・tick（毎こま）・end（決着）・busy（描くのを休んでよいか）をよぶ。物理にはさわらない：記録の前のこま〜今のこまを読んで、トン（上の面の y が上がりはじめ・強さ＝ふつうのトンの何倍か）・ぶつかり・すべり（足＝いちばん下の点が上の面にふれて速く動く）を見つける。土俵の面に重ねる透明の板（上の面 1024×512・横の面4つで1枚・canvas に描きためて、変わったときだけ GPU へ・1秒に15回まで）と、粒（THREE.Points の shader・丸いもや／横に長いもや／かけらの3たば・床と同じ座標＝air を -ry ずらす。data の ride（氷・激震）は土俵の座標＝トンでゆれない。落ちた砂・かけらは止まって DFX_LAND 秒で薄れる・演出のある土俵は床が深さを書かない＝床の近くのもやが切れない）。氷：霜が張る（旋回のあいだ・横の面の上のふちから羽の形）・冷気（ふちから流れて落ち、床で広がる）・すべると氷のかけら・ぶつかると氷がはじける・細氷・決着で氷のかけら（割れ・ひびは入れない＝11/29 しょーくん）。激震：トンのたびに下から砂ぼこり・上の面の砂がはねる・ひび（横の面が多め・ふちが欠ける）・強いトンで低い「ゴン」・決着で砂ぼこりとひびの星。冷気と細氷は決着で止める（消えたら描くのを休む） |
-| ui/dohyofx-paint.js | ui/dohyofx.js の描きかた：面の板 makeFace（m で描く）・霜の羽 frostSegs／drawFrost（いまは data の top・side＝0 で出さない・11/29）・ひび drawCrack（ぎざぎざ・下にだけ明るいふち）・欠け drawNotch・割れの星 drawStar・粒の絵（丸いもや・横に長いもや・かけら・風の筋 lineSprite） |
+| ui/dohyofx-more.js | 巡業の特殊土俵の演出・残りの6つ（11/29 夜 #47・ひかえめに）：ui/dohyofx.js が createFxMore(窓) で作って、reset・play（記録のこま）・touch・land（着地は dohyofx.js の lands）・stream（決着の前だけ）・end・endLoser（ついた所のない決着＝負けた力士の足もと）・stop をよぶ。重石＝着地とぶつかりで低い砂けむり（横に長いもや）＋小石がはねてすぐ落ちる／ぬかるみ＝足が面にふれたまま体が速く動く（すべる・ふんばる）と泥のしずく・着地で泥のはね／小刻み＝上の面のふちから砂がさらさら（トンに合わせない）／大うねり＝奥に波の筋（waveSprite・たば wave・向きは取組ごとにくじ・決着で止めて薄れる＝粒の fo）・高い着地で白いしぶき／押し＝体どうしがふれて足が面にあるあいだ、足のうしろに土の粒／狭小＝足が俵にかかると、ふちから砂がぱらっと。どれもトンでは出さない・音は足さない・物理にさわらない |
+| ui/dohyofx-paint.js | ui/dohyofx.js の描きかた：面の板 makeFace（m で描く）・霜の羽 frostSegs／drawFrost（いまは data の top・side＝0 で出さない・11/29）・ひび drawCrack（ぎざぎざ・下にだけ明るいふち）・欠け drawNotch・割れの星 drawStar・粒の絵（丸いもや・横に長いもや・かけら・風の筋 lineSprite・波の筋 waveSprite） |
 | ui/fx.js | 上にのせる2Dの演出：はじまりの墨の筆・墨のしぶき・集中線・トンの合図・体がついた所 |
 | ui/unpack.js | 重いもの（lib-rapier・lib-wasm・lib-three）を base64 → gzip からもどす。unpackLib(id)・gunzip（古いブラウザ用・tools/test.mjs で zlib とくらべる） |
 | ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（全体の大きさ・0＝鳴らさない） |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音の大きさ（縦の切りかえ .vseg）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
-| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
+| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
 | ui/ink.js | 墨・和紙の描きかた |
 | ui/papertex.js | 紙質と土俵のもようのタイル（paperFill・patternFill）。紙質に tex があれば Codex のテクスチャ（loadPaperTextures でタイトルの間に読む）、なければ・読む前はコードのもよう。見た目だけ |
@@ -111,6 +112,7 @@
 - index.html・assets/（ビルドが作る・中身の印つきの名前）・docs/balance.md・node_modules/・package-lock.json
 
 ## 軽さの記録（code-rules C・CPU ×4 の headless Chrome・3回の中ほど）
+- 11/29 夜 #47 残りの6つの演出（ui/dohyofx-more.js）：index.html 0.59MB のまま（絵の足しなし）。取組 9秒の JS（CPU ×4・旋回のあと9秒・4回）：重石 0.6〜1.56・ぬかるみ 0.64〜1.61・小刻み 0.56〜1.36・大うねり 0.6〜1.26・押し 0.98〜1.47・狭小 1.29〜1.44 秒（疾風 0.86〜1.2）。ばらつきは取組の長さ。演出を外して押し・ぬかるみをはかっても同じくらい（0.46〜1.54）＝演出の重さは目に見えない
 - 11/29 氷と激震の演出（ui/dohyofx.js）：index.html 0.56 → 0.58MB（絵の足しなし）。取組 9秒の JS（CPU ×4）：標準 約0.9秒・氷 約1.45秒・激震 約1.2秒。土俵を作りかえたあとの1こま目 約130 → 約210ms（氷・粒の shader と板を GPU へ送る。巡業は力士選出の warm で先にすむ）。tick は1こまふつう 3ms より短い
 - 11/29 帳面（issue #28）：index.html 0.518 → 0.532MB・assets/ 6.57 → 6.59MB（字の足し）。タイトルまで・取組の longtask は前と同じくらい（ばらつきの中）。帳面を開く longtask 1回 約80ms・四股名の語（132列）1回 約90ms・ほかの切りかえは 0。保存は30番で約26KB
 - 11/28 設定・字の同梱（issue #27）：index.html 0.52MB のまま・assets/ 5.35 → 6.57MB（字 1.21MB・ライセンス 21KB）。タイトルまで 約1.6 → 約1.1秒・物理と3Dまで 約1.8 → 約1.2秒（Google Fonts を待たない）。取組の longtask は同じくらい（headless は SwiftShader でばらつく）
