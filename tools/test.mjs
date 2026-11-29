@@ -308,6 +308,19 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
   // CPU の相手：同じシードなら同じ・形は点検を通る・人と同じ形（CPU の印なし）
   const c1 = S.cpuFoe(99, 1500), c2 = S.cpuFoe(99, 1500);
   ok(JSON.stringify(c1) === JSON.stringify(c2) && checkShape(c1.pts).ok && !('id' in c1) && !('str' in c1), 'サーバー：CPU の相手（同じシードで同じ・CPU の印なし）');
+  // CPU の見た目は番付で育つ（data/foelook.js）：序ノ口ははじめの語・新弟子・ふつうの紙が多い／横綱は手に入れた物ばかり。番付より上の称号はつけない・自分と同じ名前にしない
+  {
+    const { PAPER_DEFAULT: PD } = await import('../src/data/papers.js');
+    const { shikonaText: sht } = await import('../src/game/names.js');
+    const look = (rate) => { const o = { st: 0, sd: 0, pl: 0, bad: 0, n: 300 }; for (let k = 1; k <= o.n; k++) { const f = S.cpuFoe(k * 104729, rate); if (SHIKONA_START.includes(f.name[0])) o.st++; if (f.title === 'ti_shindeshi') o.sd++; if (f.paper === PD) o.pl++; if (!validShikona(f.name) || (rate < 1850 && ['ti_sekitori', 'ti_sanyaku', 'ti_itadaki'].includes(f.title))) o.bad++; } return o; };
+    const lo = look(1500), hi = look(2400);
+    ok(lo.bad === 0 && hi.bad === 0, 'サーバー：CPU の四股名が正しくない・番付より上の称号');
+    ok(lo.st > lo.n * 0.6 && lo.sd > lo.n * 0.6 && lo.pl > lo.n * 0.7, `サーバー：序ノ口の CPU にはじめの語・新弟子・ふつうの紙が少ない（${lo.st}・${lo.sd}・${lo.pl}/${lo.n}）`);
+    ok(hi.st === 0 && hi.sd === 0 && hi.pl < hi.n * 0.3, `サーバー：横綱の CPU にはじめの物が多い（${hi.st}・${hi.sd}・${hi.pl}/${hi.n}）`);
+    const me = ['k_korekara', 't_no', 's_yama'];
+    let same = 0; for (let k = 1; k <= 300; k++) if (sht(S.cpuFoe(k * 7, 1500, me).name) === sht(me)) same++;
+    ok(same === 0, 'サーバー：CPU が自分と同じ四股名');
+  }
   // CPU の顔ぶれ（tools/cpu-pool.mjs が作る）：いまの物理の版で測った・形は点検を通る・弱い順・番付が上がるほど強い形
   const { CPU_POOL, CPU_POOL_VER } = await import('../server/src/cpu-pool.js');
   const { CONFIG_VERSION: CV } = await import('../src/data/config.js');

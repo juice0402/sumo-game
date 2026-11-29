@@ -30,6 +30,7 @@
 | data/shikona.js | 四股名の語（上の句・つなぎ・下の句・「id:字」）。はじめから持っている語 SHIKONA_START（かけだしの上の句5・山 川 海 里 富士・つなぎ全部）・相手に使わないなかま SHIKONA_FOE_SKIP。実在の四股名になる字は入れない（test の NG で確かめる） |
 | data/titles.js | 称号（「id:字」・27こ）と手に入れ方：はじめから TITLE_START・実績 TITLE_ACH（12こ・説明と数字 TITLE_NUM・番付 TITLE_RANK）・のこり14こは福箱（data/fukubako.js の FUKU_TIERS.title） |
 | data/banzuke.js | 番付の帯とレート（仮：1500 で序ノ口・100 ごと・2400 で横綱・Elo K=32） |
+| data/foelook.js | CPU の相手の見た目の数字（番付ごと：はじめの語・新弟子の割合・ふつうの紙と気の割合・段の重み・番付の称号の段）。見た目だけ（強さは server/src/logic.js の CPU_PICK） |
 | data/fukubako.js | 福箱の決まりと数字（小判：勝ち30・負け10・その日の初勝利+100・箱300／段：並70・上20・特上9・極1／称号・紙質・気・土俵の段・語の段）。中身は見た目だけ・小判や箱は入れない |
 | data/papers.js | 力士の紙質（地の色・すじ・もよう・tex＝Codex のテクスチャの名前と texSpan）。PAPER_DEFAULT＝和紙 |
 | data/fukuart.js | 福箱の絵（Codex）の名前と寸法（上の面のかど・結び目・本体とふたの位置・紐と房の倍率） |
@@ -53,7 +54,7 @@
 | game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words) |
 | game/rating.js | 番付（rankOf・nextRank）・Elo（eloDelta）・仮の相手のレート |
 | game/jungyo.js | 土俵巡業の予定（時刻 → 枠 → 2つの土俵・世界で同じ）・取組前の抽選 |
-| game/foe.js | CPU の相手（形＋ランダムな四股名・称号・近いレート）。makeFoe(rng, レート, 形の顔ぶれ)＝サーバーの CPU も使う（11/29 から巡業・本場所の相手はサーバー） |
+| game/foe.js | CPU の相手（形＋四股名・称号・紙・気・近いレート）。見た目は相手の番付で育つ（序ノ口ははじめの語と新弟子が多い → 上がるほど手に入れた語・称号・紙・気）。makeFoe(rng, レート, 形の顔ぶれ, 自分の四股名)＝サーバーの CPU も使う（11/29 から巡業・本場所の相手はサーバー） |
 | game/titles.js | 実績の称号（11/26）：afterBout(state, { mode, winner, kima, foeId, hour }) → 新しく手に入れた称号の id（連勝 streak・稽古で勝った CPU keikoWon も数える）・ownedTitles・achProgress（帳面の実績の、いまの進み） |
 | game/fukubako.js | 福箱のしくみ：FUKU_ITEMS（出る物ぜんぶ）・fukuOdds（いまの確率・そろった段は割りなおす）・drawFuku（持っていない物だけ）・addItem・ownedPapers/Auras/Dohyo（2つめの引数で持ち物の Set を渡せる）・kobanFor（取組の小判）・shownItems（道具の「ぜんぶ持っている」＝state.unlockAll のとき、えらぶ画面だけぜんぶ持っていることに。福箱と保存は本当の持ち物） |
 | net/api.js | サーバーとのやりとり（#33・#34・くわしくは docs/server.md）：ensureRoom・refresh・syncRikishi・startBout・reportMismatch・pushSave・serverNow・report・block・issueCode・transfer・deleteRoom。つながらないときは NetError（code）→ app.js が力士選出の下のひとこと（T.net）で知らせる |
