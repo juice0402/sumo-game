@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "privacy": {
     "ja": {
-      "intro": "PAPER SUMO（仮）のオンライン対戦（本場所・巡業）を使うときだけ、次の情報をサーバーに送ります。名前・メールアドレス・住所・電話番号は集めません。広告とトラッキングはありません。",
+      "intro": "紙一重（かみひとえ）のオンライン対戦（本場所・巡業）を使うときだけ、次の情報をサーバーに送ります。名前・メールアドレス・住所・電話番号は集めません。広告とトラッキングはありません。",
       "sections": [
         {
           "h": "サーバーに送るもの",
@@ -62,7 +62,7 @@
       ]
     },
     "en": {
-      "intro": "PAPER SUMO (working title) sends the information below to our server only when you use online play (Grand Tournament and Tour). We do not collect your name, email address, postal address or phone number. There are no ads and no tracking.",
+      "intro": "KAMIHITOE sends the information below to our server only when you use online play (Grand Tournament and Tour). We do not collect your name, email address, postal address or phone number. There are no ads and no tracking.",
       "sections": [
         {
           "h": "What is sent to the server",
@@ -124,7 +124,7 @@
   },
   "terms": {
     "ja": {
-      "intro": "この利用規約は、PAPER SUMO（仮）のオンライン対戦（本場所・巡業）を使うすべての人に適用されます。はじめて本場所・巡業に入るときの「同意して始める」を押すと、同意したことになります。「設定」の「権利表記」からいつでも読めます。",
+      "intro": "この利用規約は、紙一重（かみひとえ）のオンライン対戦（本場所・巡業）を使うすべての人に適用されます。はじめて本場所・巡業に入るときの「同意して始める」を押すと、同意したことになります。「設定」の「権利表記」からいつでも読めます。",
       "sections": [
         {
           "h": "作った力士について",
@@ -181,7 +181,7 @@
       ]
     },
     "en": {
-      "intro": "These terms apply to everyone who uses online play (Grand Tournament and Tour) in PAPER SUMO (working title). You agree to them by tapping Agree and start the first time you enter the Grand Tournament or Tour. You can read them at any time from Credits in Settings.",
+      "intro": "These terms apply to everyone who uses online play (Grand Tournament and Tour) in KAMIHITOE. You agree to them by tapping Agree and start the first time you enter the Grand Tournament or Tour. You can read them at any time from Credits in Settings.",
       "sections": [
         {
           "h": "Your wrestlers",
