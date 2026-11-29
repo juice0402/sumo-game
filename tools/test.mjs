@@ -282,5 +282,42 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
   const fontRefs = [...html.matchAll(/url\("?(assets\/[^")]+\.woff2)"?\)/g)].map((m) => m[1]);
   ok(fontRefs.length === 3 && fontRefs.every((f) => ex(new URL('../' + f, import.meta.url))), 'index.html の字（assets/ の woff2）がない');
 }
+
+// サーバー（#33）：Worker にたよらない所。サーバーとゲームで同じ取組になるか（ゲームは記録つきの createBout、サーバーは runBout）
+{
+  const S = await import('../server/src/logic.js');
+  const { createBout, runBout: rb } = await import('../src/sim/battle.js');
+  const { STAGES: ST, JUNGYO: JG, HONBASHO_STAGE: HB } = await import('../src/data/stages.js');
+  const { replayBoutOpts } = await import('../src/game/log.js');
+  const { stagesOf: so, slotIndex: si } = await import('../src/game/jungyo.js');
+  const kane = CPU_SHAPES[0].pts, tako = CPU_SHAPES[1].pts;
+  ok(JSON.stringify(S.unpackPts(S.packPts(kane))) === JSON.stringify(kane), 'サーバー：形のバイト列が元にもどらない');
+  ok(S.packPts(kane).byteLength === kane.length * 4, 'サーバー：形は1点4バイト（Int16 ×2）');
+  // サーバーにわたす物は、帳面のリプレイと同じ形（動かし方は「ぴょこぴょこ」）
+  const so1 = S.fightOpts(kane, tako, 12345, 'kori' in ST ? 'kori' : JG.pool[1]);
+  const ro1 = replayBoutOpts({ a: { pts: kane }, b: { pts: tako }, seed: 12345, drive: 'hop', stage: 'kori' in ST ? 'kori' : JG.pool[1] });
+  ok(JSON.stringify(so1) === JSON.stringify(ro1), 'サーバー：取組の物が帳面のリプレイとちがう');
+  for (const [i, st] of [HB, ...JG.pool.slice(0, 4)].entries()) {
+    const o = S.fightOpts(CPU_SHAPES[i % 5].pts, CPU_SHAPES[(i + 2) % 5].pts, 777 + i, st);
+    const b = createBout(Object.assign({ record: true }, o));
+    while (!b.stepOnce()) { /* 進める */ }
+    const r1 = b.result, r2 = rb(o);
+    ok(r1.winner === r2.winner && r1.hash === r2.hash, `サーバー：記録つきとサーバーの取組がちがう（${st}）`);
+    b.free();
+  }
+  // CPU の相手：同じシードなら同じ・形は点検を通る・人と同じ形（CPU の印なし）
+  const c1 = S.cpuFoe(99, 1500), c2 = S.cpuFoe(99, 1500);
+  ok(JSON.stringify(c1) === JSON.stringify(c2) && checkShape(c1.pts).ok && !('id' in c1) && S.cpuPool().length > 10, 'サーバー：CPU の相手');
+  ok(S.checkRikishi({ pts: kane, name: c1.name, title: c1.title, paper: c1.paper, aura: c1.aura }) === null, 'サーバー：正しい力士を断った');
+  ok(S.checkRikishi({ pts: [[0, 0], [300, 420], [300, 0], [0, 420]], name: c1.name, title: c1.title, paper: c1.paper, aura: c1.aura }) === 'shape', 'サーバー：自己交差の形を通した');
+  ok(S.checkRikishi({ pts: kane, name: ['x', 'y', 'z'], title: c1.title, paper: c1.paper, aura: c1.aura }) === 'name', 'サーバー：ない語の四股名を通した');
+  // 土俵：本場所は標準だけ・巡業は開催中（枠が変わってすぐは前の枠も）
+  const t0 = 1_800_000_000, idx = si(t0 * 1000);
+  ok(S.stageOk('honbasho', HB, t0) && !S.stageOk('honbasho', JG.pool.find((x) => x !== HB), t0), 'サーバー：本場所の土俵');
+  ok(so(idx).every((x) => S.stageOk('jungyo', x, t0)), 'サーバー：開催中の巡業の土俵を断った');
+  const slotStart = Math.ceil(t0 / 7200) * 7200;   // 次の枠のはじめ（2時間）
+  const prev = so(si((slotStart - 1) * 1000)).find((x) => !so(si(slotStart * 1000)).includes(x));
+  if (prev) ok(S.stageOk('jungyo', prev, slotStart + 60) && !S.stageOk('jungyo', prev, slotStart + 11 * 60), 'サーバー：枠が変わってすぐの10分');
+}
 console.log(fails ? `NG ${fails}件` : `OK（指紋 ${fp}）`);
 process.exit(fails ? 1 : 0);

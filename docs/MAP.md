@@ -13,6 +13,9 @@
 - `node tools/nodraw.mjs [ランダムの形の数 10] [シード 3]` → 引き分けなしの確かめ（11/29）：巡業の12の土俵で最長の時間・15秒より長い・取り直し・優勢・引き分けを数える（引き分けは0のはず）
 - `node tools/bout-sheet.mjs <左id> <右id> [シード] [出力.svg] [--set key=value]` → 1番をこま割りの絵に（物理の調整用。`rsvg-convert` で png に）
 
+## server/（本物の対戦相手・11/29 #33）
+- Cloudflare Worker＋D1。地図と API は docs/server.md。巡業・本場所の相手と勝敗はサーバーが決める（app.js の openSelect → onPick で startBout → fight）。稽古は手元の CPU のまま
+
 ## src/
 | ファイル | 役目 |
 |---|---|
@@ -48,9 +51,11 @@
 | game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words) |
 | game/rating.js | 番付（rankOf・nextRank）・Elo（eloDelta）・仮の相手のレート |
 | game/jungyo.js | 土俵巡業の予定（時刻 → 枠 → 2つの土俵・世界で同じ）・取組前の抽選 |
-| game/foe.js | 巡業・本場所の仮の相手（CPU の形＋ランダムな四股名・称号・近いレート） |
+| game/foe.js | CPU の相手（形＋ランダムな四股名・称号・近いレート）。makeFoe(rng, レート, 形の顔ぶれ)＝サーバーの CPU も使う（11/29 から巡業・本場所の相手はサーバー） |
 | game/titles.js | 実績の称号（11/26）：afterBout(state, { mode, winner, kima, foeId, hour }) → 新しく手に入れた称号の id（連勝 streak・稽古で勝った CPU keikoWon も数える）・ownedTitles・achProgress（帳面の実績の、いまの進み） |
 | game/fukubako.js | 福箱のしくみ：FUKU_ITEMS（出る物ぜんぶ）・fukuOdds（いまの確率・そろった段は割りなおす）・drawFuku（持っていない物だけ）・addItem・ownedPapers/Auras/Dohyo（2つめの引数で持ち物の Set を渡せる）・kobanFor（取組の小判）・shownItems（道具の「ぜんぶ持っている」＝state.unlockAll のとき、えらぶ画面だけぜんぶ持っていることに。福箱と保存は本当の持ち物） |
+| net/api.js | サーバーとのやりとり（#33・くわしくは docs/server.md）：ensureRoom・refresh・syncRikishi・startBout・reportMismatch・pushSave・serverNow。つながらないときは NetError（code）→ app.js が力士選出の下のひとこと（T.net）で知らせる |
+| data/net.js | サーバーの場所 API_BASE（ページの ?api= で変えられる）・待つ長さ・預ける保存の上限 |
 | ui/app.js | はじまり（物理の用意・画面のつなぎ・もどる）：タイトル → 相撲部屋 →「勝負」→ 巡業／本場所／稽古 → 力士選出 → 取組。はじめての流れ（startIntro）：空の部屋 → お手本つきで切る → 初土俵（釣鐘・戦績に数えない）→ 四股名をさずかる（s-meimei）→ 部屋 |
 | ui/heya.js | タイトル・相撲部屋（小判・メニュー：勝負・力士をつくる・福箱・帳面・設定。番付は 勝負 → 本場所 の中）・勝負（巡業／本場所／稽古）。土俵巡業の予定は 勝負 → 巡業 で見る。部屋の自作力士がときどきぴょこっと跳ねる（hopLater・たまに2回）。まわりに気（auraPreview） |
 | ui/choose.js | えらんだ瞬間の動き（部屋と勝負のメニュー）：朱の筆の帯をベタッと＋太鼓「ドドン」（taiko を2回）→ ほかの列は下へ抜けて消える → 次の画面。もとにもどすのは app.js の enter（reset）。演出を短く・動きを減らす設定では短く |

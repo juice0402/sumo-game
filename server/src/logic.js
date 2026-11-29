@@ -1,0 +1,116 @@
+// サーバーの中身のうち、Worker にたよらない所（node の tools/test.mjs と server/test からも読む）。
+// 勝敗はゲームと同じコード（src/sim・src/geom・src/data）で決める。物理にさわる数字はここに書かない。
+import { CONFIG_VERSION, PAPER } from '../../src/data/config.js';
+import { STAGES, HONBASHO_STAGE } from '../../src/data/stages.js';
+import { CPU_SHAPES } from '../../src/data/cpu-shapes.js';
+import { PAPERS } from '../../src/data/papers.js';
+import { AURAS } from '../../src/data/auras.js';
+import { checkShape } from '../../src/geom/check.js';
+import { randomShape } from '../../src/geom/random.js';
+import { validShikona, validTitle } from '../../src/game/names.js';
+import { eloDelta } from '../../src/game/rating.js';
+import { stagesOf, slotIndex } from '../../src/game/jungyo.js';
+import { stageSig } from '../../src/game/log.js';
+import { makeFoe } from '../../src/game/foe.js';
+import { makeRng } from '../../src/sim/rng.js';
+
+export const VER = CONFIG_VERSION;
+export { stageSig };
+
+// 決まりの数字（11/29 作戦会議と司令塔の軽量化）
+export const LIMIT = {
+  boutGap: 6,                 // 1つの部屋から取組は6秒に1回まで
+  boutsPerDay: 600,           // 1日600番まで
+  roomsPerIpDay: 20,          // 部屋を作るのは1つの IP から1日20まで
+  saveMax: 32768,             // 預ける保存（gzip）は32KBまで
+  saveGap: 300,               // 預けるのは5分に1回まで
+  keepBouts: 90 * 86400,      // 取組は90日
+  keepMismatch: 30 * 86400,   // ずれの知らせは30日
+  recentFoes: 5,              // 最近の5番の相手は出さない
+  stageGrace: 10 * 60,        // 巡業の枠が変わっても10分はその土俵で取れる（要件 8）
+};
+// 相手をさがすレートの幅（だんだん広げる・Infinity＝だれでも）
+export const RANGES = { honbasho: [120, 250, 500], jungyo: [500, Infinity] };
+
+// 形の点 ⇄ Int16 のバイト列（x,y の順・リトルエンディアン）
+export function packPts(pts) {
+  const b = new Uint8Array(pts.length * 4), v = new DataView(b.buffer);
+  pts.forEach((p, i) => { v.setInt16(i * 4, p[0], true); v.setInt16(i * 4 + 2, p[1], true); });
+  return b;
+}
+export function unpackPts(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), out = [];
+  for (let i = 0; i + 3 < b.byteLength; i += 4) out.push([v.getInt16(i, true), v.getInt16(i + 2, true)]);
+  return out;
+}
+export async function hashBytes(bytes, n) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)).slice(0, n);
+}
+export const shapeHash = (packed) => hashBytes(packed, 12);
+
+// 送られてきた形が、そもそも点の並びとして正しいか（点検 checkShape の前に）
+export function okPts(p) {
+  return Array.isArray(p) && p.length >= 3 && p.length <= 200 && p.every((q) => Array.isArray(q) && q.length === 2 &&
+    Number.isInteger(q[0]) && Number.isInteger(q[1]) && q[0] >= -20 && q[0] <= PAPER.w + 20 && q[1] >= -20 && q[1] <= PAPER.h + 20);
+}
+
+// 力士（{ pts, name:[上・つなぎ・下], title, paper, aura }）の点検：だめなら理由、よければ null
+export function checkRikishi(r) {
+  if (!r || typeof r !== 'object' || !okPts(r.pts)) return 'pts';
+  if (!checkShape(r.pts).ok) return 'shape';
+  if (!validShikona(r.name)) return 'name';
+  if (!validTitle(r.title)) return 'title';
+  if (!PAPERS[r.paper]) return 'paper';
+  if (!AURAS[r.aura]) return 'aura';
+  return null;
+}
+export const nameStr = (ids) => ids.join(',');
+export const nameIds = (s) => String(s).split(',');
+
+// 土俵：本場所は標準だけ。巡業は、いま開催中の2つ（枠が変わったすぐあとは前の枠の土俵も）
+export function stageOk(mode, stage, nowSec) {
+  if (mode === 'honbasho') return stage === HONBASHO_STAGE;
+  if (mode !== 'jungyo' || !STAGES[stage]) return false;
+  const i = slotIndex(nowSec * 1000);
+  if (stagesOf(i).includes(stage)) return true;
+  return slotIndex((nowSec - LIMIT.stageGrace) * 1000) === i - 1 && stagesOf(i - 1).includes(stage);
+}
+
+// createBout・runBout にわたす物（ゲームの ui/bout.js と同じ形・動かし方はいつも「ぴょこぴょこ」）
+export function fightOpts(a, b, seed, stage) {
+  return { a, b, seed: seed >>> 0, phys: Object.assign({ drive: 'hop' }, STAGES[stage].phys) };
+}
+
+// CPU の相手：CPU の5つの形と、決まったシードのランダムな形。人の相手と同じ形で返す（CPU だとわかる印を返さない）
+let pool = null;
+export function cpuPool() {
+  if (!pool) {
+    pool = CPU_SHAPES.map((s) => ({ id: s.id, pts: s.pts }));
+    for (let i = 0; i < 20; i++) {
+      const p = randomShape(3100 + i);
+      if (p && checkShape(p).ok) pool.push({ id: 'r' + i, pts: p });
+    }
+  }
+  return pool;
+}
+export function cpuFoe(seed, myRate) {
+  const f = makeFoe(makeRng(((seed ^ 0x9e3779b9) >>> 0) || 1), myRate, cpuPool());
+  return { pts: f.pts, name: f.shikona, title: f.title, paper: f.paper, aura: f.aura, rate: f.rate };
+}
+
+export function rateAfter(me, foe, win) { return me + eloDelta(me, foe, win ? 1 : 0); }
+export function jstDay(sec) { return Math.floor((sec + 9 * 3600) / 86400); }
+
+// base64url（合鍵・コード）
+export function b64u(bytes) {
+  let s = '';
+  for (const x of bytes) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function unb64u(s) {
+  const t = atob(String(s).replace(/-/g, '+').replace(/_/g, '/'));
+  const b = new Uint8Array(t.length);
+  for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+  return b;
+}

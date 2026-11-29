@@ -14,8 +14,9 @@ function cosmetic(kind, plain, pPlain, rng) {
   return list[Math.floor(rng() * list.length)];
 }
 
-export function makeFoe(rng, myRate) {
-  const s = CPU_SHAPES[Math.floor(rng() * CPU_SHAPES.length)];
+// shapes：形の顔ぶれ（ゲームは CPU の5つ・サーバーはそれにランダムな形を足した物＝server/src/logic.js の cpuPool）
+export function makeFoe(rng, myRate, shapes = CPU_SHAPES) {
+  const s = shapes[Math.floor(rng() * shapes.length)];
   return { id: s.id, pts: s.pts, shikona: randomShikona(rng), title: randomTitle(rng), rate: foeRate(myRate, rng),
     paper: cosmetic('paper', PAPER_DEFAULT, 0.5, rng), aura: cosmetic('aura', AURA_DEFAULT, 0.55, rng) };
 }

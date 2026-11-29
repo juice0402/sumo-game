@@ -1,0 +1,62 @@
+# サーバー（server/・Cloudflare Worker「sumo-api」＋D1「sumo-db」）を出す。
+# main にマージしたあと、サーバーと勝敗にかかわるコードが変わったときだけ。秘密がないときは何もしない（飛ばす）
+name: server
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'src/sim/**'
+      - 'src/geom/**'
+      - 'src/data/**'
+      - 'src/game/**'
+      - 'package-lock.json'
+      - '.github/workflows/server.yml'
+  workflow_dispatch:
+concurrency:
+  group: server-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: 秘密があるか
+        id: has
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "秘密がないので飛ばす"; fi
+      - uses: actions/checkout@v4
+        if: steps.has.outputs.ok == '1'
+      - uses: actions/setup-node@v4
+        if: steps.has.outputs.ok == '1'
+        with:
+          node-version: 22
+      - name: 用意（物理の Rapier と wrangler）
+        if: steps.has.outputs.ok == '1'
+        run: |
+          npm ci --no-audit --no-fund
+          cd server && npm ci --no-audit --no-fund && node tools/prep.mjs
+      - name: テスト（ゲームとサーバーで同じ取組になるか・手元の D1）
+        if: steps.has.outputs.ok == '1'
+        run: |
+          node tools/test.mjs
+          cd server && node test/run.mjs
+      - name: 表を作る・直す（D1 の migrations）
+        if: steps.has.outputs.ok == '1'
+        working-directory: server
+        run: npx wrangler d1 migrations apply sumo-db --remote
+      - name: 出す
+        if: steps.has.outputs.ok == '1'
+        working-directory: server
+        run: npx wrangler deploy
+      - name: 出たか（/v1/health）
+        if: steps.has.outputs.ok == '1'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS https://sumo-api.juice-juice-0402.workers.dev/v1/health; then exit 0; fi
+            sleep 10
+          done
+          exit 1

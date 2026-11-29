@@ -1,0 +1,16 @@
+# PAPER SUMO のサーバー（設計はネット副業プロジェクトの claude/sumo-server.md・地図は docs/server.md）
+# 出すのは main にマージしたあと（.github/workflows/server.yml）。夜の作業はリモートの D1 とアカウントをさわらない（手元の --local だけ）
+name = "sumo-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sumo-db"
+database_id = "0de8d154-2e68-44ac-a222-62bf8b6c7429"
+migrations_dir = "migrations"
+
+# 古い物を消す（毎日1回・日本の 4:17）。Claude の予約タスクにはしない（11/29 司令塔）
+[triggers]
+crons = ["17 19 * * *"]
