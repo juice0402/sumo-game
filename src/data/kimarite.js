@@ -19,7 +19,8 @@ function lowestY(lo, tx, ty, rot) {
 // bout: createBout(…, record:true) を最後まで進めたもの。la・lb: toLocal(me, 1, phys)・toLocal(foe, -1, phys)
 export function decideKimarite(bout, la, lb) {
   const r = bout.result, rec = bout.rec;
-  if (r.kind === 'both') return 'dotai';
+  if (r.kind === 'both') return 'dotai';   // v6 まで（いまは同体なら取り直し）
+  if (r.kind === 'yusei') return 'yusei';
   if (r.kind === 'time' || !r.loser || !rec || rec.n < 2) return 'hikiwake';
   const K = KIMARITE;
   const f = rec.f, last = rec.n - 1;

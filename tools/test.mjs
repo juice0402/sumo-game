@@ -79,8 +79,21 @@ for (const sa of CPU_SHAPES) for (const sb of CPU_SHAPES) for (const seed of [1,
   while (!bout.stepOnce()) { /* 進める */ }
   const k = decideKimarite(bout, toLocal(sa.pts, 1, bout.phys), toLocal(sb.pts, -1, bout.phys));
   ok(!!T.kimarite[k], `決まり手が不正: ${k}（${sa.id} 対 ${sb.id} シード ${seed}）`);
+  ok(!!bout.result.winner && k !== 'hikiwake' && k !== 'dotai', `引き分けになった: ${sa.id} 対 ${sb.id} シード ${seed}`);
   kcount[k] = (kcount[k] || 0) + 1;
   bout.free();
+}
+// 引き分けなし（11/29）：同じ形どうし（まったく同じ動きになりやすい）でも勝ち負けがつく。同体は取り直し
+{
+  for (const sa of CPU_SHAPES) for (const seed of [1, 2, 3]) {
+    const r = runBout({ a: sa.pts, b: sa.pts, seed });
+    ok(!!r.winner, `同じ形どうしで勝ち負けがつかない: ${sa.id} シード ${seed}`);
+  }
+  // 同体 → 取り直しになる組（11/29 に探した）：釣鐘どうし シード7・タコ 対 フック シード37
+  for (const [x, y, seed] of [[0, 0, 7], [1, 3, 37]]) {
+    const r = runBout({ a: CPU_SHAPES[x].pts, b: CPU_SHAPES[y].pts, seed });
+    ok(r.retakes.length > 0 && !!r.winner && r.kind !== 'yusei', `取り直しになって勝ち負けがつく組で、そうならない: ${CPU_SHAPES[x].id} 対 ${CPU_SHAPES[y].id} シード ${seed}`);
+  }
 }
 console.log('決まり手：' + Object.entries(kcount).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${T.kimarite[k] || k} ${n}`).join('・'));
 

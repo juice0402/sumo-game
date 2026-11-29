@@ -31,8 +31,11 @@ export const T = {
     out: (who) => `${who}が土俵の外へ`,
     time: () => '時間切れ',
     both: () => '同体',
+    yusei: (who) => `${who}が土俵のはしに寄っていた`,
   },
-  kimarite: { oshidashi: '押し出し', tsukidashi: '突き出し', isamiashi: '勇み足', fumidashi: '踏み出し', tsukiotoshi: '突き落とし', oshitaoshi: '押し倒し', koshikudake: '腰砕け', dotai: '同体', hikiwake: '引き分け' },
+  retake: '取り直し',   // 同体のとき（11/29）
+  retakeSub: '同体',
+  kimarite: { oshidashi: '押し出し', tsukidashi: '突き出し', isamiashi: '勇み足', fumidashi: '踏み出し', tsukiotoshi: '突き落とし', oshitaoshi: '押し倒し', koshikudake: '腰砕け', dotai: '同体', hikiwake: '引き分け', yusei: '優勢' },
   credits: ['効果音：Wyzowl SFX Kit（CC0）・Python で作った音', '"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0'],
   noWasm: 'この画面では物理が動きませんでした。別のブラウザで開いてみてね。',
   venueView: (name) => `会場：${name || '番付どおり'}`,   // 道具の「本場所の会場」（試しだけ）
