@@ -129,7 +129,7 @@ async function startBout(req, env, now) {
   let foe = await findFoe(env, claim, mode);
   const stmts = [...mine.stmts];
   if (!foe) {
-    const c = L.cpuFoe(seed, claim.rate);
+    const c = L.cpuFoe(seed, claim.rate, b.rikishi.name);
     const s = await putShape(env, c.pts, now);
     foe = Object.assign({ room: null, hash: s.hash }, c);
     stmts.push(s.stmt);

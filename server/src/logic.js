@@ -91,11 +91,12 @@ export function cpuPool() { return CPU_POOL; }
 export function cpuTarget(myRate) {
   return Math.max(CPU_PICK.min, Math.min(CPU_PICK.max, CPU_PICK.base + (myRate - 1500) * CPU_PICK.perRate));
 }
-export function cpuFoe(seed, myRate) {
+// avoid：取る人の四股名（CPU を同じ名前にしない）。見た目は相手の番付で育つ（src/data/foelook.js）
+export function cpuFoe(seed, myRate, avoid = null) {
   const rng = makeRng(((seed ^ 0x9e3779b9) >>> 0) || 1);
   const t = cpuTarget(myRate);
   const near = CPU_POOL.slice().sort((a, b) => Math.abs(a.str - t) - Math.abs(b.str - t) || a.str - b.str).slice(0, CPU_PICK.near);
-  const f = makeFoe(rng, myRate, near);
+  const f = makeFoe(rng, myRate, near, avoid);
   return { pts: f.pts, name: f.shikona, title: f.title, paper: f.paper, aura: f.aura, rate: f.rate };
 }
 
