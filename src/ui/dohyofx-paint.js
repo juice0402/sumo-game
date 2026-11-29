@@ -200,6 +200,20 @@ export function lineSprite(THREE) {
   return spriteTex(THREE, c);
 }
 
+// 波の筋（大うねり・11/29 夜 #47）：ゆるい弧の細い線（まん中が少し上・両はしは細く消える）
+export function waveSprite(THREE) {
+  const N = 128, c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d'), x0 = 4, x1 = N - 4, n = 32;
+  const yc = (t) => N / 2 + 9 - 18 * Math.sin(Math.PI * t), w = (t) => 2.2 * Math.pow(Math.sin(Math.PI * t), 0.8);
+  g.beginPath();
+  for (let i = 0; i <= n; i++) { const t = i / n; g.lineTo(x0 + (x1 - x0) * t, yc(t) - w(t)); }
+  for (let i = n; i >= 0; i--) { const t = i / n; g.lineTo(x0 + (x1 - x0) * t, yc(t) + w(t) * 0.7); }
+  g.closePath();
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.fill();
+  return spriteTex(THREE, c);
+}
+
 function spriteTex(THREE, c) {   // 色の変換はしない（粒の shader は色をそのまま書く）
   return new THREE.CanvasTexture(c);
 }

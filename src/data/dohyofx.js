@@ -1,5 +1,5 @@
 // 巡業の特殊土俵の演出の数字（ui/dohyofx.js が読む・見た目だけ＝物理にさわらない・変えても CONFIG_VERSION は上げない）
-// どの土俵でこれを使うかは data/dohyo.js の fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'）。大きさと速さは m・秒。色は '#rrggbb'
+// どの土俵でこれを使うかは data/dohyo.js の fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'＋夜 #47 の 'omoishi'・'nukarumi'・'kokizami'・'oouneri'・'oshi'・'kyosho'＝ui/dohyofx-more.js）。大きさと速さは m・秒。色は '#rrggbb'
 // land＝砂・かけらが落ちてから消えるまでの秒（パッと消さずに薄れる・11/29）
 export const DFX_LAND = 0.45;
 export const DFX = {
@@ -72,5 +72,53 @@ export const DFX = {
     scrap: { rate: 0.45, speed: [1.3, 2.1], size: [0.07, 0.11], colors: ['#B9C79A', '#9FB07A', '#E9E4D6'], pre: 1 },
     lunge: { speed: 0.9, gap: 0.5, n: 2, alpha: 0.3 },   // 体の速さ（m/秒）がこれをこえたら、うしろに風の筋
     end: { wind: 4, scrap: 3 },
+  },
+  // 11/29 夜 #47：残りの6つ（ui/dohyofx-more.js が出す・どれも数は少なく薄く・トンでは出さない・音は足さない・決着で1回だけ少し強く）
+  // land＝着地（足が上の面から air より高く浮いて、またふれた・gap 秒あける）。full で数がいちばん多い
+  // 暗い紙（重石・ぬかるみ・押し）は、粒が見えるように和紙寄りの薄い色を少しまぜる
+  // 重石の土俵（重さ 27）：着地とぶつかりで、足もとに低い砂けむり（横に広がる・上がらない）＋小石が少しはねて、すぐ落ちる
+  omoishi: {
+    ride: true,
+    land: { air: 0.2, full: 0.45, gap: 0.6 },
+    dust: { n: 3, speed: [0.25, 0.6], life: [0.9, 1.4], size: [0.06, 0.34], alpha: 0.42, colors: ['#A9A49A', '#C8C1B4', '#8C877E'] },
+    stone: { n: [2, 4], up: [0.9, 1.4], side: 0.45, grav: 20, size: [0.026, 0.04], colors: ['#3A3B3D', '#77797C', '#B9B6AE'] },
+    hit: { gap: 0.6 },                                   // ぶつかりのくり返しは gap 秒あける
+    end: { dust: 6, stone: 4 },
+  },
+  // ぬかるみの土俵：足がすべる・ふんばるときに泥のしずく（重く落ちる）・着地で泥のはね・決着で泥のしぶき（面にしみは残さない）
+  nukarumi: {
+    ride: true,
+    land: { air: 0.22, full: 0.45, gap: 0.6 },
+    slip: { speed: 0.3, per: 12, burst: 2, gap: 0.45 },   // 体の速さ（m/秒）が speed をこえて足が面にふれている：1m で per 粒・すべりはじめに burst 粒
+    drop: { up: [0.45, 0.95], side: 0.5, grav: 14, size: [0.022, 0.038], colors: ['#3B2A1E', '#5A4130', '#4A3526', '#A08A74'] },
+    splash: 3,                                           // 着地の泥のはね（高いほど +2 まで）
+    end: 8,
+  },
+  // 小刻みの土俵：上の面のふちから細かい砂がさらさらこぼれて、横の面にそって落ちる（トンには合わせない・ずっと・ごく少なく）
+  kokizami: {
+    ride: true,
+    sand: { rate: 3, pre: 3, grav: 2.6, drag: 1.6, size: [0.011, 0.018], alpha: 0.85, colors: ['#F0E2C4', '#E3C890', '#8A6A3E'] },
+    end: 10,                                             // 決着で、ついた所に近いふちから砂がさらっと
+  },
+  // 大うねりの土俵：奥に波の筋（ゆるい弧）がゆっくり横に流れる（向きは取組ごとにくじ）・高い着地で白いしぶき
+  // 筋は墨だと奥の暗い色に消えるので、青い紙と和紙のあいだの薄い色で薄く
+  oouneri: {
+    ride: true,
+    wave: { rate: 0.22, pre: 3, speed: [0.3, 0.5], len: [1.0, 1.5], alpha: 0.2, color: '#B7C6D2' },
+    land: { air: 0.36, full: 0.6, gap: 0.8 },
+    spray: { n: 3, up: [0.6, 1.1], side: 0.5, grav: 9.8, size: [0.018, 0.03], color: '#EEF2F4' },
+    end: { spray: 8, fade: 0.9 },                        // fade＝決着で波の筋が薄れて消えるまでの秒
+  },
+  // 押しの土俵：押しているあいだ（体がふれて足が面にある）、足のうしろに細かい土の粒が少しけずれて飛ぶ
+  oshi: {
+    ride: true,
+    kick: { rate: 2.5, up: [0.25, 0.7], back: [0.3, 0.8], grav: 9.8, size: [0.012, 0.022], colors: ['#4A2C1B', '#9A6A45', '#D9C7A8'] },
+    end: { dust: 6, grain: 5, colors: ['#B39477', '#9C7B5E', '#CDB79C'], alpha: 0.5 },
+  },
+  // 狭小の土俵：足が俵にかかったとき、土俵のふちから砂がぱらっと少しこぼれる・決着で、落ちた所に砂ぼこり
+  kyosho: {
+    ride: true,
+    edge: { near: 0.07, gap: 0.6, n: [3, 4], grav: 2.6, drag: 1.6, size: [0.012, 0.02], colors: ['#7A5C34', '#A47F4A', '#EEE3CC'] },
+    end: { dust: 5, grain: 5, colors: ['#D8C09A', '#C2A57A', '#E8D8BC'], alpha: 0.5 },
   },
 };
