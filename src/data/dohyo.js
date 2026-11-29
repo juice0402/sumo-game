@@ -31,6 +31,7 @@ export const DOHYO = {
     top: { img: 'dohyo-kori-top', paper: '#E4EBEB', fiber: 0.3, ring: '#201E1B', ringW: 0.05, shikiri: 0.2, shikiriLen: 0.34 },
     side: { img: 'dohyo-kori-side', tile: true, paper: '#b4c2c4', line: '#201E1B', inset: 0.05, layer: '#7a8d91', text: '#201E1B' },
     edge: '#201E1B', floor: '#242a2d', bg: '#1b2023', tonMark: '#E4EBEB',
+    fx: 'kori',   // 演出（ui/dohyofx.js・数字は data/dohyofx.js）：霜が張る・冷気・すべると氷がけずれる・細氷
   },
   // 激震の土俵（data/stages.js の gekishin）：朱の輪・焼けた色の厚紙
   gekishin: {
@@ -38,6 +39,7 @@ export const DOHYO = {
     top: { img: 'dohyo-gekishin-top', paper: '#E9E0CD', fiber: 0.65, ring: '#AB392F', ringW: 0.07, shikiri: 0.2, shikiriLen: 0.34 },
     side: { img: 'dohyo-gekishin-side', tile: true, paper: '#bba887', line: '#201E1B', inset: 0.05, layer: '#7c6a4b', text: '#201E1B' },
     edge: '#201E1B', floor: '#2e2620', bg: '#221b17', tonMark: '#EEE9DE',
+    fx: 'gekishin',   // 演出：トンのたびに砂ぼこり・はねる砂・強くなるほどひび
   },
   // 11/28 夜 #19：巡業の特殊土俵9つ（data/stages.js の tsuki〜kyosho）。絵は Codex（media/art/dohyo-<キー>-top・-side）。
   // 色（paper など）は絵を読む前・絵がないときの代わりで、絵となじむくすんだ色。暗い絵の上は輪と仕切り線を和紙の色に

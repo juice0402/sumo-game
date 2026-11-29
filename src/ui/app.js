@@ -134,7 +134,7 @@ function boot() {
   const nMax = Math.max(...lbls.map((el) => Array.from(el.textContent).length));
   for (const el of lbls) el.style.setProperty('--n', String(nMax));
   // 道具（試しのページだけ・index.html では toolsheet-off.js＝なし）。試しだけの切りかえを先に決めるので、はじめに
-  const tools = initToolSheet({ state, save, activeSlot, loadLibs, home, repaintHome: () => heya.home(state) });
+  const tools = initToolSheet({ state, save, activeSlot, loadLibs, home, repaintHome: () => heya.home(state), demo: (id) => demoBout(id) });
   let editSlot = 0, bzTitle = '番付', stamping = false;
   const venueLv = () => (state.venueView != null ? state.venueView : rankIdx(state.rate));   // 本場所の会場の番付（道具で見る番付をかえられる）
   // 切る：どの枠を切るか・切ったあとどこへ行くか
@@ -320,6 +320,17 @@ function boot() {
       onResult: () => ({ text: T.replayLine(T.logWhen(e.t)) }),
       onHome() { show('s-chomen'); },
     });
+  }
+  // 道具の「巡業の土俵」（試しだけ・11/29）：いまの力士と CPU 1体を、その土俵で（記録・小判・番付にはさわらない）
+  function demoBout(id) {
+    const me = activeSlot(), foe = CPU_SHAPES[Math.floor(Math.random() * CPU_SHAPES.length)];
+    Promise.all([loadLibs(), loadDohyoTextures([STAGES[id].look])]).then(() => {
+      show('s-bout');
+      bout.start(me ? me.shape : CPU_SHAPES[0].pts, foe, (Math.random() * 1e9) >>> 0, {
+        mode: 'jungyo', stage: id, replay: true, a: me ? who(me) : { name: T.you }, b: { name: foe.name },
+        papers: me ? [me.paper] : [], auras: me ? [me.aura] : [], onResult: () => ({ text: T.demoLine }), onHome() { home(); },
+      });
+    }, () => {});
   }
   onShow['s-chomen'] = () => chomen.show();
 

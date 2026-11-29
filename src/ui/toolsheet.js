@@ -7,7 +7,7 @@ import { initTools } from './tools.js';
 
 export const HAS_TOOLS = true;
 
-// c：{ state, save, activeSlot, loadLibs, home, repaintHome }。もどり値 { close, reset }
+// c：{ state, save, activeSlot, loadLibs, home, repaintHome, demo(土俵の id) }。もどり値 { close, reset }
 export function initToolSheet(c) {
   const { state, save } = c;
   const tools = initTools({ getShape: () => (c.activeSlot() ? c.activeSlot().shape : null), getDrive: () => state.drive });
@@ -27,6 +27,7 @@ export function initToolSheet(c) {
     tools.close();
     c.home();
   });
+  for (const b of document.querySelectorAll('[data-demo]')) b.addEventListener('click', () => { tools.close(); c.demo(b.dataset.demo); });   // 巡業の土俵の演出を見る（11/29）
   document.getElementById('b-koban').addEventListener('click', () => { state.koban += 1000; save(); c.repaintHome(); });   // 福箱をためす（試作だけ）
   document.getElementById('b-tools').addEventListener('click', () => { paintStash(); c.loadLibs().then(() => tools.open()); });
   const toggle = (id, key) => {
