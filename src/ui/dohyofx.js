@@ -173,7 +173,7 @@ export function createDohyoFx(THREE) {
     }
   }
 
-  // 霜の枝：上の面の4つのふち（手前を多め＝真横から見える）・横の面の上のふち（多め）と下のふちと角から
+  // 霜の枝：上の面の4つのふち（手前を多め＝真横から見える）・横の面の上のふち（多め）と下のふちと角から（数は data の top・side・いまはどちらも 0＝霜は出さない）
   function makeFrost() {
     const F = cfg.frost, rnd = Math.random, h = W / 2, sT = [], sS = [];
     for (let i = 0; i < F.top; i++) {
