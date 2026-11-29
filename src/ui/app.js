@@ -322,12 +322,15 @@ function boot() {
     });
   }
   // 道具の「巡業の土俵」（試しだけ・11/29）：いまの力士と CPU 1体を、その土俵で（記録・小判・番付にはさわらない）
+  // id：巡業の土俵／'kaijo'＝本場所の会場を見る（道具の「会場」の番付・番付どおりのときは横綱・決着の演出も）
   function demoBout(id) {
     const me = activeSlot(), foe = CPU_SHAPES[Math.floor(Math.random() * CPU_SHAPES.length)];
-    Promise.all([loadLibs(), loadDohyoTextures([STAGES[id].look])]).then(() => {
+    const kaijo = id === 'kaijo', st = kaijo ? 'hyojun' : id;
+    Promise.all([loadLibs(), loadDohyoTextures([STAGES[st].look]), kaijo ? loadVenueArt() : null]).then(() => {
       show('s-bout');
       bout.start(me ? me.shape : CPU_SHAPES[0].pts, foe, (Math.random() * 1e9) >>> 0, {
-        mode: 'jungyo', stage: id, replay: true, a: me ? who(me) : { name: T.you }, b: { name: foe.name },
+        mode: 'jungyo', stage: st, replay: true, a: me ? who(me) : { name: T.you }, b: { name: foe.name },
+        venue: kaijo ? (state.venueView != null ? state.venueView : BANZUKE.length - 1) : -1, cheer: { test: kaijo },
         papers: me ? [me.paper] : [], auras: me ? [me.aura] : [], onResult: () => ({ text: T.demoLine }), onHome() { home(); },
       });
     }, () => {});

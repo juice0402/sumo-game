@@ -37,7 +37,7 @@
 | data/fukuart.js | 福箱の絵（Codex）の名前と寸法（上の面のかど・結び目・本体とふたの位置・紐と房の倍率） |
 | data/auras.js | 気（オーラ）の種類と色。AURA_DEFAULT＝なし・AURA_BOUT＝取組の中だけ粒を大きく・多く・こく（種類ごとの倍率） |
 | data/look.js | 演出の数字（旋回・カメラ・紙の厚み・スロー）。物理にさわらないので CONFIG_VERSION は上げない。取り直しで止める秒 retakeHold（ui/bout.js の retakeShow・retakeGo が「取り直し」と2回目の「勝負」を出す） |
-| data/venue.js | 本場所の会場（見た目だけ）：番付ごとの数 VENUE（奥の観客 back・手前の観客 front・屋根 roof・垂れ幕 tare・提灯 lamp・懸賞旗 kensho・明かり light・金雲 kumo・紙吹雪 conf・ざわめき zawa・歓声 roar）と、置き場所・時間・色 VL（湧く・降りる・パッの秒は VL.t・ゆれ sway・ちり chiri〔chiri.from の番付から〕・金雲 kumo・紙吹雪 conf・座布団 zabuton・観客の席のくじ seatJitter・seatMid〔一番ごとに埋まる席・ずれ・絵をくじびき〕） |
+| data/venue.js | 本場所の会場（見た目だけ）：番付ごとの数 VENUE（奥の観客 back・手前の観客 front・屋根 roof・垂れ幕 tare・提灯 lamp・懸賞旗 kensho・明かり light・金雲 kumo・金の飾り kin・紙吹雪 conf・ざわめき zawa・歓声 roar）と、置き場所・時間・色 VL（湧く・降りる・パッの秒は VL.t・ゆれ sway・ちり chiri〔chiri.from の番付から〕・金雲 kumo・金の飾り kin・紙吹雪 conf・座布団 zabuton・観客の席のくじ seatJitter・seatMid〔一番ごとに埋まる席・ずれ・絵をくじびき〕） |
 | data/kaijoart.js | 会場の Codex の絵（media/art/kaijo-*）の部品の四角と合わせる所（tools/kaijo_cut.py が書く）。ない絵はコードの切り絵 |
 | data/kimarite.js | 決まり手（取組の記録から決める・見た目だけ）。数字は KIMARITE |
 | geom/poly.js | 多角形の基本（面積・自己交差・帯で切る・反転） |
@@ -77,7 +77,7 @@
 | ui/pick.js | 稽古：相手をえらぶ画面（CPU 5体・全員と取る ●○） |
 | ui/bout.js | 取組の画面（記録を再生）：墨 → 旋回 → 真横 → 勝負 → 取組 → 決まり手。タップで旋回を飛ばす。start(…, opt) の opt で土俵・名前・結果のひとこと（番付の増減）・動かし方 drive・リプレイ replay（「帳面へ」homeLabel・onHome だけ）。onResult(結果, 決まり手, { seed, drive })＝3つめは帳面の取組記録に入れる物。巡業は旋回のあいだに土俵の名前を右に縦書きで（#stagename・snAt〜snOutAt）。本場所は旋回のはじめに対戦のカットイン（#vs・vsAt〜vsEnd・長さは look.js の vsSec／演出を短くでは vsShortSec ぶん「勝負」をおくらせる・タップで消える・東西の名前は vsFit で斜めの切れ目にかからない大きさに）。onResult が { text, titles } を返したら、称号を結果の右に縦書きで（#r-title）。結果の決まり手は画面のどまんなか・勝敗の判子はそのすぐ左（.verdict は3列の grid）。結果のボタンはいちばん下に「部屋へ｜次の取組（稽古はもう一番）」を同じ幅で横に（.r-pair・初土俵は部屋へを visibility で隠して場所は残す）・稽古だけその上に相手をかえる・切り直す（#r-sub） |
 | ui/stage3d.js | 2.5D（Three.js）：紙の箱の土俵（setDohyo で切りかえ・前の床と絵は外す）・紙の力士（厚み・影）・カメラ（旋回と真横）・project（描く座標→画面） |
-| ui/venue.js | 本場所の会場の書き割り buildVenue(THREE, 番付の順)：真横のカメラから見る奥と手前だけ。旋回のあいだは土俵だけ（暗い）→ 観客が下から湧く（段ごとに1つの形・湧くあいだだけ形を書きかえる）→ 屋根と幕・垂れ幕・提灯が上からストン → 明かりがパッ（time(秒) が明かりを返し、stage3d の lights が日の光とスポットを変える）・横綱は懸賞旗が旋回のあいだ回る。layout が真横の画面の上のはしに屋根と提灯を合わせる。絵は loadVenueArt（タイトルの間に読む）。空気感（11/27）：tick(秒)＝毎こま（観客のゆれ・金雲が流れる・光の中のちり・紙吹雪・座布団／動いている演出があれば true）・cheer('clash'｜'end', {win, conf, zabuton})＝沸く・reset・cues＝幕のストン・明かりのパッの音の秒（bout が鳴らす） |
+| ui/venue.js | 本場所の会場の書き割り buildVenue(THREE, 番付の順)：真横のカメラから見る奥と手前だけ。旋回のあいだは土俵だけ（暗い）→ 観客が下から湧く（段ごとに1つの形・湧くあいだだけ形を書きかえる）→ 屋根と幕（小結から金の飾り：扇・大関で房飾り・横綱でしめ縄）・垂れ幕・提灯が上からストン → 明かりがパッ（time(秒) が明かりを返し、stage3d の lights が日の光とスポットを変える）・横綱は懸賞旗が旋回のあいだ回る。layout が真横の画面の上のはしに屋根と提灯を合わせる。絵は loadVenueArt（タイトルの間に読む）。空気感（11/27）：tick(秒)＝毎こま（観客のゆれ・金雲が流れる・光の中のちり・紙吹雪・座布団／動いている演出があれば true）・cheer('clash'｜'end', {win, conf, zabuton})＝沸く・reset・cues＝幕のストン・明かりのパッの音の秒（bout が鳴らす） |
 | ui/dohyofx.js | 巡業の特殊土俵の演出（11/29・氷と激震／夜に月・ばね・疾風＝ひかえめ：月＝立ちのぼる月の砂・着地（足が上の面から浮いて、またふれた）でふわっと舞う砂・決着で星くず／ばね＝着地に墨の輪〔土俵の上の面の RingGeometry を6つ使いまわす〕／疾風＝風の筋〔lineSprite〕と葉っぱ〔mode 5 ひらひら〕・飛びこみのうしろに風の筋。どれもトンでは出さない・音は足さない・霜とひびの板は氷と激震だけ）。stage3d が作る（stage.dfx）・bout が reset（start）・tick（毎こま）・end（決着）・busy（描くのを休んでよいか）をよぶ。物理にはさわらない：記録の前のこま〜今のこまを読んで、トン（上の面の y が上がりはじめ・強さ＝ふつうのトンの何倍か）・ぶつかり・すべり（足＝いちばん下の点が上の面にふれて速く動く）を見つける。土俵の面に重ねる透明の板（上の面 1024×512・横の面4つで1枚・canvas に描きためて、変わったときだけ GPU へ・1秒に15回まで）と、粒（THREE.Points の shader・丸いもや／横に長いもや／かけらの3たば・床と同じ座標＝air を -ry ずらす。data の ride（氷・激震）は土俵の座標＝トンでゆれない。落ちた砂・かけらは止まって DFX_LAND 秒で薄れる・演出のある土俵は床が深さを書かない＝床の近くのもやが切れない）。氷：霜が張る（旋回のあいだ・横の面の上のふちから羽の形）・冷気（ふちから流れて落ち、床で広がる）・すべると氷のかけら・ぶつかると氷がはじける・細氷・決着で氷のかけら（割れ・ひびは入れない＝11/29 しょーくん）。激震：トンのたびに下から砂ぼこり・上の面の砂がはねる・ひび（横の面が多め・ふちが欠ける）・強いトンで低い「ゴン」・決着で砂ぼこりとひびの星。冷気と細氷は決着で止める（消えたら描くのを休む） |
 | ui/dohyofx-paint.js | ui/dohyofx.js の描きかた：面の板 makeFace（m で描く）・霜の羽 frostSegs／drawFrost（いまは data の top・side＝0 で出さない・11/29）・ひび drawCrack（ぎざぎざ・下にだけ明るいふち）・欠け drawNotch・割れの星 drawStar・粒の絵（丸いもや・横に長いもや・かけら・風の筋 lineSprite） |
 | ui/fx.js | 上にのせる2Dの演出：はじまりの墨の筆・墨のしぶき・集中線・トンの合図・体がついた所 |
@@ -85,7 +85,7 @@
 | ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（全体の大きさ・0＝鳴らさない） |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音の大きさ（縦の切りかえ .vseg）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
-| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場・決着の演出・巡業の土俵＝氷と激震の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
+| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
 | ui/ink.js | 墨・和紙の描きかた |
 | ui/papertex.js | 紙質と土俵のもようのタイル（paperFill・patternFill）。紙質に tex があれば Codex のテクスチャ（loadPaperTextures でタイトルの間に読む）、なければ・読む前はコードのもよう。見た目だけ |
