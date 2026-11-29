@@ -37,6 +37,7 @@ function sprite(ctx, im, x, y, hh, rot = 0, sx = 1) {   // まん中 (x, y)・�
   ctx.restore();
 }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const soft = () => (R() + R() + R()) / 3 - 0.5;   // -0.5〜0.5・まん中ほど多い（はしがくっきり四角にならない）
 
 // 種類ごとの出る数（1秒）と、うしろに回る割合
 // 光る物（火の粉・稲妻・金の粉ときらめき）は、明るい紙の上に重ねると穴のように見えるので、いつも力士のうしろ
@@ -53,18 +54,20 @@ export function createAura(id, opt = {}) {
   let acc = R(), boltIn = 0.4 + R() * 0.4, off = null;
 
   function spawn() {
-    const k = A.kind, side = R() < 0.5 ? -1 : 1;
+    const k = A.kind, side = R() < 0.5 ? -1 : 1, sx = soft(), dome = Math.abs(sx) * 0.7;   // sx・dome：花びら・紙・金箔の出る所（はしほど低く＝上のふちが山なり）
     const p = { t: 0, ph: R() * 6.28, f1: 1.2 + R() * 1.6, f2: 0.6 + R() * 1.2, s: 0.75 + R() * 0.55, pick: R(), back: R() < backRate, vu: 0, vv: 0 };
-    if (k === 'wisp') Object.assign(p, { u: side * (0.15 + R() * 0.25), v: -0.15 + R() * 0.35, vu: side * 0.04, vv: -(0.2 + R() * 0.14), life: 2 + R() * 0.8, rot: (R() - 0.5) * 0.5, vr: (R() - 0.5) * 0.3, puff: R() < 0.25 });   // 肩やわきから立ちのぼる（ふわっとした湯気は4つに1つ）
-    else if (k === 'petal') Object.assign(p, { u: (R() - 0.5) * 1.5, v: -0.95 + R() * 0.35, vu: 0.04 + R() * 0.05, vv: 0.24 + R() * 0.08, life: 3.8 + R() * 0.8, rot: R() * 6.28, amp: 0.08 + R() * 0.07 });   // 上から力士の足もとまで
-    else if (k === 'confetti') Object.assign(p, { u: (R() - 0.5) * 1.5, v: -0.95 + R() * 0.3, vu: (R() - 0.5) * 0.08, vv: 0.3 + R() * 0.1, life: 3.4 + R() * 0.6, rot: R() * 6.28, amp: 0.05 + R() * 0.05, c: A.colors[Math.floor(R() * A.colors.length)] });
+    // 湯気・煙：肩やわきから立ちのぼる。もくもく（ki-steam）を主に、縦の「〜」（fx-wisp）は3つに1つ（11/29 しょーくん「縦の〜が多すぎて違和感」）
+    if (k === 'wisp') Object.assign(p, { u: side * (0.15 + R() * 0.25), v: -0.15 + R() * 0.35, vu: side * 0.04, vv: -(0.2 + R() * 0.14), life: 2 + R() * 0.8, rot: (R() - 0.5) * 0.5, vr: (R() - 0.5) * 0.3, puff: R() < 0.68 });
+    // 花びら・紙：出る所はまん中ほど多く、はしはまばら（soft）。出る高さ・流れ・消える高さもばらばら＝範囲の四角が見えない（11/29 しょーくん「範囲の四角を感じる」）
+    else if (k === 'petal') Object.assign(p, { u: sx * 2.6, v: -1.02 + dome + R() * 0.5, vu: (R() - 0.3) * 0.1, vv: 0.21 + R() * 0.11, life: 2.4 + R() * 2.4, rot: R() * 6.28, amp: 0.08 + R() * 0.07 });   // 上から力士の足もとまで
+    else if (k === 'confetti') Object.assign(p, { u: sx * 2.6, v: -1.02 + dome + R() * 0.5, vu: (R() - 0.5) * 0.12, vv: 0.26 + R() * 0.14, life: 2.2 + R() * 2.2, rot: R() * 6.28, amp: 0.05 + R() * 0.05, c: A.colors[Math.floor(R() * A.colors.length)] });
     else if (k === 'spark') Object.assign(p, { u: side * (0.15 + OUT + R() * 0.4), v: 0.25 + R() * 0.25, vu: side * (0.02 + R() * 0.1), vv: -(0.55 + R() * 0.45), life: 0.7 + R() * 0.6, big: R() < 0.3 });
     else if (k === 'bolt') Object.assign(p, { u: side * (0.2 + OUT + R() * 0.35), v: -0.6 + R() * 1.05, vv: -0.05, life: 0.25 + R() * 0.15, tiny: true });   // 体のふちのパチッ（体のうしろで消えないよう、ふちより外へ）
     else if (k === 'wind') Object.assign(p, { dir: side, hv: -0.45 + R() * 0.8, arc: (R() - 0.5) * 0.16, life: 0.55 + R() * 0.3 });   // 横からの突風（左右どちらから来るか・高さ・ゆるい弧）
     else if (k === 'gold') {
       const q = R();
       // 11/27 しょーくん「金の気をもっと見えるように」：数を多く・粒を大きく・またたいても消えきらない・きらっは体のうしろにかくれない所へ
-      if (q < 0.24) Object.assign(p, { leaf: true, u: (R() - 0.5) * 1.4, v: -0.95 + R() * 0.3, vu: 0.03, vv: 0.16 + R() * 0.05, life: 3.4, rot: R() * 6.28, amp: 0.07 });   // 金箔：前もうしろもひらひら
+      if (q < 0.24) Object.assign(p, { leaf: true, u: sx * 2.4, v: -1.02 + dome + R() * 0.45, vu: (R() - 0.4) * 0.07, vv: 0.15 + R() * 0.07, life: 2.6 + R() * 1.8, rot: R() * 6.28, amp: 0.07 });   // 金箔：前もうしろもひらひら（出る所は花びらと同じく、はしがまばら）
       else if (q < 0.42) Object.assign(p, { star: true, back: true, u: side * (0.24 + R() * 0.42), v: -0.95 + R() * 1.25, life: 0.6 });   // きらっ（体のふちの外・頭の上も）
       else Object.assign(p, { back: true, u: side * (0.22 + R() * 0.45), v: -0.5 + R() * 0.95, vu: side * 0.025, vv: -(0.12 + R() * 0.1), life: 2 + R() * 0.8 });   // 金の粉（またたきながら立ちのぼる）
     }
@@ -88,7 +91,8 @@ export function createAura(id, opt = {}) {
   function drawOne(ctx, p, cx, cy, h, alpha) {
     const k = A.kind, age = p.t / p.life, hs = h * SZ;   // hs：粒の大きさのもと（取組の中は大きく）
     // ふわっと出てすっと消える（落ちてくる花びら・紙・金箔は、足もとまで見えるよう消えはじめをおそく）
-    const fade = p.amp ? smooth(0, 0.08, age) * (1 - smooth(0.85, 1, age)) : smooth(0, 0.18, age) * (1 - smooth(0.6, 1, age));
+    // 花びら・紙・金箔は、ふわっと出て（上のふちがくっきりしない）、消える高さはばらばら
+    const fade = p.amp ? smooth(0, 0.16, age) * (1 - smooth(0.7, 1, age)) : smooth(0, 0.18, age) * (1 - smooth(0.6, 1, age));
     ctx.globalAlpha = alpha * fade;
     if (p.boltPts) {   // 2度光る（ピカッ → 消えかけて → もう一度）
       const a = age < 0.12 ? 1 : age < 0.22 ? 0.25 : age < 0.4 ? 0.9 : (0.9 * (1 - age)) / 0.6;
@@ -194,7 +198,7 @@ export function createAura(id, opt = {}) {
       if (!KI) { drawPlain(ctx, cx, cy, h, alpha); ctx.restore(); return; }
       const backs = parts.filter(isBack);
       if (backs.length && mask) {   // うしろの粒は、べつの紙に描いて力士の形で切りぬいてから重ねる
-        const m = ctx.getTransform(), k = m.a || 1, S = Math.ceil(h * 2.8), ox = cx - S / 2, oy = cy - S / 2, P = Math.ceil(S * k);
+        const m = ctx.getTransform(), k = m.a || 1, S = Math.ceil(h * 3.4), ox = cx - S / 2, oy = cy - S / 2, P = Math.ceil(S * k);
         if (!off) off = document.createElement('canvas');
         if (off.width < P) { off.width = P; off.height = P; }
         const o = off.getContext('2d');
