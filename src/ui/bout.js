@@ -373,7 +373,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
       const mx = (f[o] + f[o + 3]) / 2, my = (f[o + 1] + f[o + 4]) / 2 - ry + 0.45;
       fx.splash(mx, my, s.firstHit ? 1 : 0.3);
       if (s.firstHit) {
-        fx.burst(mx, my, 1); s.hold = LOOK.hitStop; playSfx('taiko', { vol: 0.85 });
+        fx.burst(mx, my, 1); s.hold = LOOK.hitStop; playSfx('taiko', { vol: 0.5 });   // 11/30 しょーくん「大きくてびっくり」→ 0.85 から下げた
         if (s.V) {   // 会場がどよめいて、観客がはねる
           stage.venueCheer('clash');
           playSfx('doyo', { vol: Math.min(0.72, 0.3 + s.V.zawa * 1.5) });   // 上の番付でも大きくなりすぎない（11/29 夜・横綱で 0.81 → 0.72）
@@ -464,7 +464,9 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const x = r.loser ? f[o + i * 3] : (f[o] + f[o + 3]) / 2;
     const y = Math.max(0.15, (r.loser ? f[o + i * 3 + 1] : f[o + 1]) - ry + 0.3);
     fx.splash(x, y, 1.4, r.loser === 'b' ? 1 : r.loser === 'a' ? -1 : 0);
-    playSfx('taiko-end', { vol: 0.9 });
+    // 決着の太鼓は「ドドン」の2つ打ち（朱の丸と同時・激突の1つ打ちと聞き分ける・11/30 しょーくん）
+    playSfx('taiko-end', { vol: 0.55, rate: 1.12 });
+    setTimeout(() => { if (st === s) playSfx('taiko-end', { vol: 0.9 }); }, 150);
     playSfx('sumi', { vol: 0.6 });
     bgmDuck(BGM_BOUT.endDuck, BGM_BOUT.endSec);   // 決着で曲をすっと小さく（判子と歓声が主役）
     stage.dfx.end(r);   // 氷はついた所で割れる・激震は砂ぼこりとひびの星
