@@ -2,7 +2,7 @@
   "name": "sumo-api",
   "private": true,
   "type": "module",
-  "description": "PAPER SUMO のサーバー（Cloudflare Worker＋D1）。設計はネット副業プロジェクトの claude/sumo-server.md・地図は docs/server.md",
+  "description": "紙一重（KAMIHITOE）のサーバー（Cloudflare Worker＋D1）。設計はネット副業プロジェクトの claude/sumo-server.md・地図は docs/server.md",
   "scripts": {
     "prep": "node tools/prep.mjs",
     "dev": "node tools/prep.mjs && wrangler dev --local",

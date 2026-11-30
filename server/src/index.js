@@ -1,4 +1,4 @@
-// PAPER SUMO のサーバー（Cloudflare Worker＋D1「sumo-db」）。API の一覧と表は docs/server.md
+// 紙一重（KAMIHITOE）のサーバー（Cloudflare Worker＋D1「sumo-db」）。API の一覧と表は docs/server.md
 // 勝敗は「勝負」を押した時点でここで決める（ゲームと同じ物理・途中で閉じても負けは消えない）
 import { initSim, runBout } from './sim.js';
 import * as L from './logic.js';
