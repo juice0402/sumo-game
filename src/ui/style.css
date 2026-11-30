@@ -95,6 +95,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stamp.lose{border:2px solid var(--washi2);color:var(--washi2)}
 .stamp.draw{border:2px solid var(--kin);color:var(--kin)}
 .kimarite{writing-mode:vertical-rl;font-size:clamp(58px,16vw,100px);line-height:1.04;color:var(--washi);text-shadow:4px 4px 0 var(--sumi),-1px -1px 0 var(--sumi);clip-path:inset(0 0 100% 0);animation:brush .5s cubic-bezier(.3,.7,.3,1) forwards}
+#s-bout.kaijo .kimarite{text-shadow:4px 4px 0 var(--sumi),-1px -1px 0 var(--sumi),0 0 10px rgba(32,30,27,.9),0 0 22px rgba(32,30,27,.7)}   /* 本場所の会場（幕・提灯・観客）の上でも決まり手が読めるように、まわりに墨のにじみ（11/30 ダブルチェック） */
+#s-bout.kaijo .names span,#s-bout.kaijo .ttl-gain{text-shadow:2px 2px 0 var(--sumi),0 0 8px rgba(32,30,27,.9),0 0 16px rgba(32,30,27,.6)}
 @keyframes brush{to{clip-path:inset(0 0 -2% 0)}}
 @keyframes stamp{0%{opacity:0;transform:scale(1.8) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}
 .result .kind{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);width:max-content;margin:0;text-align:center;font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif;font-size:18px;line-height:1.3;color:var(--sumi);pointer-events:none;opacity:0;animation:kindin .45s .5s forwards}
@@ -438,6 +440,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fkreveal{position:absolute;inset:0;display:grid;place-items:center;z-index:2;--cardh:min(84cqh,440px)}
 .fkback-cv{z-index:0}
 .fkfront-cv{z-index:3}
+#fk-hero>canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}   /* 煙・金雲・紙吹雪が画面の左右で四角く切れないよう、はしで溶かす（11/30 ダブルチェック） */
 /* 舞い上がる（うすい→こい）は外の箱、くるっと裏返るのは中の札（うすさの動きと3Dを同じ要素にすると、裏表がつぶれる） */
 .fkcardw{position:relative;height:var(--cardh);width:calc(var(--cardh) * .44);perspective:900px}
 .fkcard{position:absolute;inset:0;transform-style:preserve-3d;--ink:#201E1B;--rule:#201E1B;--stamp:#201E1B;--tint:rgba(32,30,27,0)}

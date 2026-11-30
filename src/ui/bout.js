@@ -101,7 +101,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   function layout() {
     if (stage) stage.resize();
     fx.resize();
-    if (st && st.shown) placeKind();
+    if (st && st.shown) { placeKind(); evenBands(); }
   }
 
   // 決着の説明は、紙の箱の横の面（手前）のまん中に墨で書く
@@ -118,6 +118,13 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     gainEl.style.left = c[0] + 'px';
     gainEl.style.top = c[1] + 'px';
     gainEl.style.color = kindEl.style.color;
+  }
+  // 和紙の帯が2本（決まりの文とひとこと）のときは、帯の幅をそろえる（11/30 ダブルチェック「巡業の結果の帯の幅がちがう」）
+  function evenBands() {
+    kindEl.style.minWidth = gainEl.style.minWidth = '';
+    if (!kindEl.classList.contains('band') || gainEl.hidden || !gainEl.textContent) return;
+    const w = Math.max(kindEl.offsetWidth, gainEl.offsetWidth);
+    kindEl.style.minWidth = gainEl.style.minWidth = w + 'px';
   }
 
   // opt：{ mode（keiko・jungyo・honbasho）, stage（data/stages.js の id）, a・b（{ name, sub, rank }）,
@@ -213,6 +220,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     };
     layout();
     stage.setFrame(st.rec.f, 0);
+    document.getElementById('s-bout').classList.toggle('kaijo', !!st.V);   // 本場所の会場：にぎやかな絵の上の字に墨のにじみ（11/30 ダブルチェック）
     bgmDuck(BGM_BOUT.introDuck, BGM_BOUT.introSec);   // 旋回と名乗りのあいだは、前の曲をおさえる（11/30 BGM）
     bgmPrefetch('tori');
     raf = requestAnimationFrame(frame);
@@ -388,6 +396,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     if (s.play && !s.ended && ton > 0.3 && s.prevTon <= 0.3) playSfx('ton', { vol: 0.22 });
     s.prevTon = ton;
     camera(s);
+    if (s.sn && s.snIn && !s.snOut && s.t >= s.snAt + LOOK.snMin && snHit(s)) { s.snOut = true; sname.classList.add('out'); }   // 名乗りに力士がかかりはじめたら早めに引く（11/30 ダブルチェック）
     if (s.shown && s.t - s.shownAt < LOOK.resultSec + 0.05) placeKind();   // カメラが動くあいだ、決まりの文も横の面についていく
     if (s.V) venueMood(s, fdt);
     stage.dfx.tick(fdt, s);   // 氷・激震の土俵：記録のトン・ぶつかり・すべりを読んで、霜・冷気・砂ぼこり・ひび（見た目だけ）
@@ -412,9 +421,10 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
       }
     }
     const r = s.bout.result;
+    // トンの線は決着で消す（土俵が上がったところで記録が終わると、結果の画面に線が止まって残った・11/30 ダブルチェック）
     // 朱の丸：体がついた所・俵の外にふれた所（どこで負けたかが見えるように）
     const mark = s.ended && (r.kind === 'touch' || r.kind === 'out') && r.at ? { x: r.at.x, y: r.at.y - ry, t: s.t - s.endedAt } : null;
-    fx.draw({ stage, P, ton: s.play ? ton : 0, mark, sweep: s.t < LOOK.inkSec ? s.t / LOOK.inkSec : null, auras: auraDraw });
+    fx.draw({ stage, P, ton: s.play && !s.ended ? ton : 0, mark, sweep: s.t < LOOK.inkSec ? s.t / LOOK.inkSec : null, auras: auraDraw });
     // 結果が出て、もう何も動かない（しぶき・集中線・朱の丸を描き終えた）なら、描くのを休む（電池と熱のため・11/25）。
     // 画面の大きさが変わったら起こす（下の resize）。もう一度見る・もう一番は start からまた動く
     const idle = s.shown && !fx.busy() && s.t - s.endedAt > LOOK.ringSec + 0.1 && s.t - s.shownAt > LOOK.resultSec + 0.05 && !s.vBusy && !stage.dfx.busy();   // 紙吹雪・座布団・冷気や砂ぼこりが舞っているあいだは描く
@@ -451,6 +461,24 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     s.cutUntil = s.t + 1.0;
     playSfx('hyoshigi', { vol: 0.8 });
     s.hold = LOOK.goLead;
+  }
+
+  // 特殊土俵の名乗り（右の縦書きと金の罫）に、力士の形がかかるか（カメラが降りてくると、横長の画面ほど早くかかる）。見た目だけ
+  function snHit(s) {
+    if (!s.snBox) {
+      const g = gl.getBoundingClientRect(), r = sname.getBoundingClientRect();
+      if (!r.width || !g.height) return false;
+      s.snBox = [r.left - g.left - 6, r.right - g.left + 6, r.bottom - g.top + 6];
+    }
+    const [x0, x1, yb] = s.snBox, f = s.rec.f, o = Math.floor(s.idx) * 8, ry = f[o + 6], q = [0, 0];
+    for (let i = 0; i < 2; i++) {
+      const x = f[o + i * 3], y = f[o + i * 3 + 1] - ry, rz = f[o + i * 3 + 2], c = Math.cos(rz), sn = Math.sin(rz);
+      for (const p of s.outlines[i]) {
+        stage.projectTo(q, x + p[0] * c - p[1] * sn, y + p[0] * sn + p[1] * c);
+        if (q[0] >= x0 && q[0] <= x1 && q[1] <= yb) return true;
+      }
+    }
+    return false;
   }
 
   // 決着の瞬間：負けた方に大きな墨・太鼓
@@ -512,6 +540,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     gainEl.hidden = !s.opt.gain;
     resEl.classList.toggle('has-gain', !gainEl.hidden);   // ひとことがあるときは、決まりの文を少し上へ（2行で横の面のまん中に）
     resEl.hidden = false;
+    evenBands();
     s.shownAt = s.t;
     fitKima(s);
   }
@@ -541,6 +570,8 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
           if (q[0] >= x0 && q[0] <= x1 && q[1] < top) top = q[1];
         }
       }
+      // 土俵の上の面（奥のへり）も、決まり手をかけない物に入れる（ふたりとも外へ飛んで列があいたとき、字が土俵に重ならないように・11/30 ダブルチェック）
+      if (hasK) for (let k = 0; k <= 8; k++) { const p = stage.project(-h + (2 * h * k) / 8, 0, -h); if (p[0] >= x0 && p[0] <= x1 && p[1] < top) top = p[1]; }
       const box = Math.max(stage.project(-h, -P.ringDepth, h)[1], stage.project(h, -P.ringDepth, h)[1]);
       return { lift, far, top, box };
     };
