@@ -2,7 +2,7 @@
 // 通報の一覧（形の絵・四股名・件数・日時）→「もどす」「消す」「部屋ごと止める」。D1 の大きさ（3GB をこえたら朱の帯）
 export const ADMIN_HTML = `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>PAPER SUMO 管理</title>
+<meta name="robots" content="noindex"><title>紙一重 管理</title>
 <style>
 :root{--sumi:#201E1B;--washi:#EEE9DE;--washi2:#cfc8b8;--dim:#9c9587;--shu:#AB392F;--kin:#B79A53;--line:#4a4640}
 *{box-sizing:border-box}body{margin:0;background:var(--sumi);color:var(--washi);font:14px/1.6 system-ui,sans-serif;padding:16px;max-width:760px;margin:0 auto}
@@ -18,7 +18,7 @@ button.shu{color:var(--washi);background:var(--shu);border:0;border-radius:3px}b
 .tag{font-size:11px;color:var(--kin);border:1px solid var(--kin);padding:0 4px;margin-left:6px}
 .msg{color:var(--kin);min-height:1.6em}
 </style></head><body>
-<h1>PAPER SUMO 管理<small>通報とデータの大きさ</small></h1>
+<h1>紙一重 管理<small>通報とデータの大きさ</small></h1>
 <div class="box" id="login"><p>合言葉（Cloudflare の Worker「sumo-api」の秘密 ADMIN_KEY）</p><input id="key" type="password" autocomplete="current-password"><p><button class="shu" id="go">見る</button></p></div>
 <div id="main" hidden>
   <p class="size" id="size"></p>

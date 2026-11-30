@@ -1,4 +1,4 @@
-# PAPER SUMO のサーバー（設計はネット副業プロジェクトの claude/sumo-server.md・地図は docs/server.md）
+# 紙一重（KAMIHITOE）のサーバー（設計はネット副業プロジェクトの claude/sumo-server.md・地図は docs/server.md）
 # 出すのは main にマージしたあと（.github/workflows/server.yml）。夜の作業はリモートの D1 とアカウントをさわらない（手元の --local だけ）
 name = "sumo-api"
 main = "src/index.js"
