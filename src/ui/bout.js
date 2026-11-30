@@ -110,14 +110,34 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const c = stage.project(0, -P.ringDepth / 2, h), l = stage.project(-h, 0, h), r = stage.project(h, 0, h);
     kindEl.style.left = c[0] + 'px';
     kindEl.style.top = c[1] + 'px';
-    kindEl.style.maxWidth = Math.max(120, (r[0] - l[0]) * 0.86) + 'px';
+    const maxW = Math.max(120, (r[0] - l[0]) * 0.86);
+    kindEl.style.maxWidth = maxW + 'px';
     const look = stage.look(), onImg = !!look.side.img;   // 絵の横の面（スキン・特殊土俵）は、字のうしろに和紙の帯（11/28 しょーくん「氷の土俵とか特殊土俵の場合、リザルトの文字が見ずらい」）
     kindEl.classList.toggle('band', onImg); gainEl.classList.toggle('band', onImg);
     kindEl.style.color = onImg ? '' : look.side.text || '';
+    fitKind(maxW);
     // 番付・戦績のひとことは、決まりの文のすぐ下に（同じ土俵の横の面・同じ色。11/26 しょーくん「土俵の線とかぶって見づらい」）
     gainEl.style.left = c[0] + 'px';
     gainEl.style.top = c[1] + 'px';
     gainEl.style.color = kindEl.style.color;
+  }
+  // 決まりの文は1行に（11/30 しょーくん「変な改行」＝「…についい／た」の2行で上の行が横の面からはみ出た）。
+  // 横の面の幅に入らないときは字を小さく（LOOK.kindMinPx まで）。それでも入らないときだけ2行（行の長さをそろえる）。
+  // 字の幅は結果が出たときに1回だけはかり（measureKind）、カメラが動くあいだは計算だけ（毎こまのはかり直しはしない）
+  function measureKind(s) {
+    kindEl.style.fontSize = ''; kindEl.style.maxWidth = 'none'; kindEl.style.minWidth = '';
+    kindEl.classList.remove('wrap', 'band');
+    const px = parseFloat(getComputedStyle(kindEl).fontSize), w = kindEl.offsetWidth;
+    kindEl.classList.add('band');
+    s.kindFit = { px, w, pad: kindEl.offsetWidth - w, size: px };
+  }
+  function fitKind(maxW) {
+    const k = st && st.kindFit;
+    if (!k || !k.w) return;
+    const room = maxW - (kindEl.classList.contains('band') ? k.pad : 0);
+    const want = Math.min(k.px, Math.floor(k.px * room / k.w * 10) / 10), size = Math.max(LOOK.kindMinPx, want);
+    if (size !== k.size) { kindEl.style.fontSize = size < k.px ? size + 'px' : ''; k.size = size; }
+    kindEl.classList.toggle('wrap', want < LOOK.kindMinPx);
   }
   // 和紙の帯が2本（決まりの文とひとこと）のときは、帯の幅をそろえる（11/30 ダブルチェック「巡業の結果の帯の幅がちがう」）
   function evenBands() {
@@ -208,7 +228,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     }
     st = {
       vs, vsAt, vsOutAt: vsAt + vsLen - (short ? 0.14 : 0.22), vsEnd: vsAt + vsLen, vsIn: false, vsOut: false, vsGone: false,
-      sn, snAt: orbitStart + (short ? 0 : 0.35), snOutAt: short ? goAt + LOOK.goLead + 1.2 : orbitEnd - 0.45, snIn: false, snOut: false,
+      sn, snAt: orbitStart + (short ? 0 : LOOK.snDelay), snOutAt: short ? goAt + LOOK.goLead + 1.2 : orbitEnd - 0.45, snIn: false, snOut: false,
       me, foe, seed, drive, opt, a, b, bout, phys: bout.phys, rec: bout.rec, la, lb, short,
       auras: auras.some(Boolean) ? auras : null, boxes: [boxOf(la), boxOf(lb)], outlines: [la.outline, lb.outline], idle3d: false,
       orbitStart, orbitEnd, goAt, playAt: goAt + LOOK.goLead,
@@ -540,6 +560,8 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     gainEl.hidden = !s.opt.gain;
     resEl.classList.toggle('has-gain', !gainEl.hidden);   // ひとことがあるときは、決まりの文を少し上へ（2行で横の面のまん中に）
     resEl.hidden = false;
+    measureKind(s);
+    placeKind();   // はかった字の幅で、1行に入る大きさに
     evenBands();
     s.shownAt = s.t;
     fitKima(s);
