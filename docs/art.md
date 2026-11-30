@@ -27,6 +27,8 @@
 | kaijo-kumo | 本場所の会場：屏風の金雲4つ（金箔の切り絵・観客のうしろを流れる・十両から／福箱の特上・極の札のうしろ・`tools/kaijo_cut.py crowd`） | A | Codex・2026-11-27 | requests/sumo/kaijo-kumo.md（枝 art/sumo-kaijo-kumo） |
 | kaijo-zabuton | 本場所の会場：舞う座布団4色（朱・紫・藍・黄・真上から・番付が上の相手に勝ったとき土俵へ飛ぶ・`tools/kaijo_cut.py crowd`） | A | Codex・2026-11-27 | requests/sumo/kaijo-zabuton.md（枝 art/sumo-kaijo-zabuton） |
 | kaijo-kin | 本場所の会場：金の飾り（しめ縄と紙垂5つ・房飾り2つ・扇・金箔の切り絵・幕の下に下がる＝小結から房飾り・大関でしめ縄・横綱で扇／`tools/kaijo_cut.py crowd … --scale 0.5` のあと、房飾りをしめ縄の四角に入らないよう 10px 下げて四角を手で合わせた＝src/data/kaijoart.js） | A | Codex・2026-11-29 | requests/sumo/kaijo-kin.md（枝 art/sumo-kaijo-kin） |
+| docs/kobo/icon.png | App Store のアプリのアイコン：墨の地に朱の丸・ぶつかる紙の力士2人（11/30 しょーくんが案 A・B・C から A。まわしがふんどしに見えた → app-icon-2 で本物のまわしに直し、色は紺が黒の地に見づらいのでコードで朱にぬりかえ〔しょーくん「赤にしよう」〕・角の丸みで足先が切れないよう 93% に小さくしてまわりを地の色でうめた）。ゲームの中では使わない | A＋C（ぬりかえ） | Codex・2026-11-30 | requests/sumo/app-icon.md → app-icon-2.md |
+| docs/kobo/achievements/sumo_<id>.png（12こ） | Game Center の実績のバッジ：丸い判子の切り絵（はじめの日＝朱・1週間＝藍・腕しだい＝金・字なし）。3×2 に切って緑を抜き、墨 #201E1B の 1024 の四角のまん中に 80%。関取は前かけの丸い花が菊の紋に見えたので描きなおし。ゲームの中では使わない | A | Codex・2026-11-30 | requests/sumo/gc-badge-1.md・gc-badge-2.md・gc-badge-sekitori.md |
 
 - ほかの絵（番付表の画面・筆・土俵・紙のもよう）はコードで描く C
 - 紙質13種はぜんぶ Codex のテクスチャ（読みこむ前はコードのもよう）
