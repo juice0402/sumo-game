@@ -1,0 +1,105 @@
+{
+  "leaderboard": {
+    "id": "sumo_best",
+    "name": {"ja": "番付の点", "en-US": "Rank Points"},
+    "suffix": {"ja": "点", "en-US": " pts"}
+  },
+  "achievements": [
+    {
+      "id": "sumo_shinsei",
+      "points": 10,
+      "hidden": false,
+      "image": "achievements/sumo_shinsei.png",
+      "ja": {"name": "期待の新星", "before": "はじめて勝つ", "after": "はじめて勝った"},
+      "en-US": {"name": "Rising Star", "before": "Win your first bout", "after": "Won your first bout"}
+    },
+    {
+      "id": "sumo_nikoniko",
+      "points": 10,
+      "hidden": false,
+      "image": "achievements/sumo_nikoniko.png",
+      "ja": {"name": "負けてもにこにこ", "before": "5回負ける", "after": "5回負けた"},
+      "en-US": {"name": "Smile Anyway", "before": "Lose 5 bouts", "after": "Lost 5 bouts"}
+    },
+    {
+      "id": "sumo_ippitsu",
+      "points": 10,
+      "hidden": false,
+      "image": "achievements/sumo_ippitsu.png",
+      "ja": {"name": "一筆入魂", "before": "力士を3人そろえて取る", "after": "力士を3人そろえて取った"},
+      "en-US": {"name": "Full Stable", "before": "Wrestle with 3 wrestlers in your stable", "after": "Wrestled with 3 wrestlers in your stable"}
+    },
+    {
+      "id": "sumo_kenkyu",
+      "points": 25,
+      "hidden": false,
+      "image": "achievements/sumo_kenkyu.png",
+      "ja": {"name": "研究熱心", "before": "稽古で5体みんなに勝つ", "after": "稽古で5体みんなに勝った"},
+      "en-US": {"name": "Eager Student", "before": "Beat all 5 practice partners", "after": "Beat all 5 practice partners"}
+    },
+    {
+      "id": "sumo_oshi",
+      "points": 25,
+      "hidden": false,
+      "image": "achievements/sumo_oshi.png",
+      "ja": {"name": "押しの一手", "before": "押し出しで勝つ", "after": "押し出しで勝った"},
+      "en-US": {"name": "Push Out", "before": "Win by push out", "after": "Won by push out"}
+    },
+    {
+      "id": "sumo_tawara",
+      "points": 25,
+      "hidden": false,
+      "image": "achievements/sumo_tawara.png",
+      "ja": {"name": "土俵際の粘り", "before": "突き落としで勝つ", "after": "突き落としで勝った"},
+      "en-US": {"name": "Edge Survivor", "before": "Win by thrust down", "after": "Won by thrust down"}
+    },
+    {
+      "id": "sumo_kamihitoe",
+      "points": 25,
+      "hidden": false,
+      "image": "achievements/sumo_kamihitoe.png",
+      "ja": {"name": "紙一重", "before": "踏み出しか勇み足で勝つ", "after": "踏み出しか勇み足で勝った"},
+      "en-US": {"name": "By a Paper's Width", "before": "Win when your rival steps out", "after": "Won when your rival stepped out"}
+    },
+    {
+      "id": "sumo_yofukashi",
+      "points": 25,
+      "hidden": false,
+      "image": "achievements/sumo_yofukashi.png",
+      "ja": {"name": "夜ふかし力士", "before": "夜中（0時〜4時）に取る", "after": "夜中に取った"},
+      "en-US": {"name": "Night Owl", "before": "Wrestle between midnight and 4 a.m.", "after": "Wrestled after midnight"}
+    },
+    {
+      "id": "sumo_fudo",
+      "points": 50,
+      "hidden": false,
+      "image": "achievements/sumo_fudo.png",
+      "ja": {"name": "不動の構え", "before": "5連勝する", "after": "5連勝した"},
+      "en-US": {"name": "Immovable", "before": "Win 5 bouts in a row", "after": "Won 5 bouts in a row"}
+    },
+    {
+      "id": "sumo_sekitori",
+      "points": 50,
+      "hidden": false,
+      "image": "achievements/sumo_sekitori.png",
+      "ja": {"name": "関取", "before": "本場所で十両に上がる", "after": "本場所で十両に上がった"},
+      "en-US": {"name": "Sekitori", "before": "Reach Juryo in ranked bouts", "after": "Reached Juryo in ranked bouts"}
+    },
+    {
+      "id": "sumo_sanyaku",
+      "points": 50,
+      "hidden": false,
+      "image": "achievements/sumo_sanyaku.png",
+      "ja": {"name": "三役", "before": "本場所で小結に上がる", "after": "本場所で小結に上がった"},
+      "en-US": {"name": "Sanyaku", "before": "Reach Komusubi in ranked bouts", "after": "Reached Komusubi in ranked bouts"}
+    },
+    {
+      "id": "sumo_itadaki",
+      "points": 100,
+      "hidden": false,
+      "image": "achievements/sumo_itadaki.png",
+      "ja": {"name": "紙の頂", "before": "本場所で横綱に上がる", "after": "本場所で横綱に上がった"},
+      "en-US": {"name": "Paper Summit", "before": "Reach Yokozuna in ranked bouts", "after": "Reached Yokozuna in ranked bouts"}
+    }
+  ]
+}

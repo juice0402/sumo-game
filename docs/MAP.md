@@ -42,6 +42,7 @@
 | data/venue.js | 本場所の会場（見た目だけ）：番付ごとの数 VENUE（奥の観客 back・手前の観客 front・屋根 roof・垂れ幕 tare・提灯 lamp・懸賞旗 kensho・明かり light・金雲 kumo・金の飾り kin・紙吹雪 conf・ざわめき zawa・歓声 roar）と、置き場所・時間・色 VL（湧く・降りる・パッの秒は VL.t・ゆれ sway・ちり chiri〔chiri.from の番付から〕・金雲 kumo・金の飾り kin・紙吹雪 conf・座布団 zabuton・観客の席のくじ seatJitter・seatMid〔一番ごとに埋まる席・ずれ・絵をくじびき〕） |
 | data/kaijoart.js | 会場の Codex の絵（media/art/kaijo-*）の部品の四角と合わせる所（tools/kaijo_cut.py が書く）。ない絵はコードの切り絵 |
 | data/kimarite.js | 決まり手（取組の記録から決める・見た目だけ）。数字は KIMARITE |
+| data/shots.js | App Store のスクショの場面の数字（11/30 #64）：見本の部屋 SHOT_SAVE（力士3人・関脇）・相手 SHOT_FOE・場面ごとの止める秒と取組の種 SHOT_SCENES（お手本 対 釣鐘・種30＝押し出しで勝つ）・種 SHOT_SEED・作りものの時計の1こま SHOT_STEP |
 | geom/poly.js | 多角形の基本（面積・自己交差・帯で切る・反転） |
 | geom/stroke.js | 指の線 → 整数の輪郭（等間隔→なめらか→間引く→整数） |
 | geom/check.js | 形の点検（自己交差・小ささ・上中下の面積・足もとの幅・凸に分けられるか） |
@@ -52,7 +53,7 @@
 | sim/table.js | 相性表の集計 |
 | sim/bench.js | 指紋用の決まった3番 |
 | sim/rng.js | シードつき乱数・FNV-1a |
-| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・log〔帳面の取組記録・game/log.js・#28〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
+| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：best＝本場所のレートのいちばん高かった数（#64・Game Center）・音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・log〔帳面の取組記録・game/log.js・#28〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
 | game/log.js | 帳面の取組記録（#28）：logEntry（リプレイに要る物ぜんぶ＝両方の形・紙質・気・四股名・称号・番付・土俵の id・シード・動かし方・CONFIG_VERSION・土俵の物理の印 sp・結果と決まり手・日時）・addLog（新しい順・LOG_MAX まで）・cleanLog（読みこみ）・canReplay（版と土俵の物理が今と同じ）・replayBoutOpts（createBout にわたす物＝bout.js と tools/test.mjs で同じ） |
 | game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words) |
 | game/rating.js | 番付（rankOf・nextRank）・Elo（eloDelta）・仮の相手のレート |
@@ -60,6 +61,7 @@
 | game/foe.js | CPU の相手（形＋四股名・称号・紙・気・近いレート）。見た目は相手の番付で育つ（序ノ口ははじめの語と新弟子が多い → 上がるほど手に入れた語・称号・紙・気）。makeFoe(rng, レート, 形の顔ぶれ, 自分の四股名)＝サーバーの CPU も使う（11/29 から巡業・本場所の相手はサーバー） |
 | game/titles.js | 実績の称号（11/26）：afterBout(state, { mode, winner, kima, foeId, hour }) → 新しく手に入れた称号の id（連勝 streak・稽古で勝った CPU keikoWon も数える）・ownedTitles・achProgress（帳面の実績の、いまの進み） |
 | game/fukubako.js | 福箱のしくみ：FUKU_ITEMS（出る物ぜんぶ）・fukuOdds（いまの確率・そろった段は割りなおす）・drawFuku（持っていない物だけ）・addItem・ownedPapers/Auras/Dohyo（2つめの引数で持ち物の Set を渡せる）・kobanFor（取組の小判）・shownItems（道具の「ぜんぶ持っている」＝state.unlockAll のとき、えらぶ画面だけぜんぶ持っていることに。福箱と保存は本当の持ち物） |
+| game/gamecenter.js | Game Center（11/30 #64・アプリだけ＝window.APP_* があるときだけ）：gcTitles（実績の称号を手に入れた瞬間＝ti_ → sumo_）・gcHonbasho（本場所のあと・保存の best＝いちばん高かったレート → APP_SCORE）・initGameCenter（開いたときと app-gamecenter で、持っている実績と最高記録を送りなおす）。ID と名前は docs/kobo/gamecenter.json（バッジ docs/kobo/achievements/） |
 | net/api.js | サーバーとのやりとり（#33・#34・くわしくは docs/server.md）：ensureRoom・refresh・syncRikishi・startBout・reportMismatch・pushSave・serverNow・report・block・issueCode・transfer・deleteRoom。つながらないときは NetError（code）→ app.js が力士選出の下のひとこと（T.net）で知らせる |
 | data/net.js | サーバーの場所 API_BASE（ページの ?api= で変えられる）・待つ長さ・預ける保存の上限 |
 | ui/app.js | はじまり（物理の用意・画面のつなぎ・もどる）：タイトル → 相撲部屋 →「勝負」→ 巡業／本場所／稽古 → 力士選出 → 取組。はじめての流れ（startIntro）：空の部屋 → お手本つきで切る → 初土俵（釣鐘・戦績に数えない）→ 四股名をさずかる（s-meimei）→ 部屋 |
@@ -93,6 +95,7 @@
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
 | ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
+| ui/shots.js | App Store のスクショの場面（11/30 #64）：navigator.webdriver のときだけ `location.hash='shot=<名前>'`（読みこみと hashchange）で title・cut・bout（氷の土俵の激突）・kaijo（本場所の会場の明かり）・result（押し出し・昇進・称号）。場面のあいだ（window.__sumoShot）は保存・サーバー・称号・Game Center なし。Math.random を種で固定し、performance.now と requestAnimationFrame を作りものの時計（1こま50ms）にして決まった秒で止める＝何回撮っても同じ絵。`bout:7.4:9` のように秒と種をかえて調整 |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
 | ui/ink.js | 墨・和紙の描きかた |
 | ui/papertex.js | 紙質と土俵のもようのタイル（paperFill・patternFill）。紙質に tex があれば Codex のテクスチャ（loadPaperTextures でタイトルの間に読む）、なければ・読む前はコードのもよう。見た目だけ |

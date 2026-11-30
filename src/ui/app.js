@@ -22,6 +22,7 @@ import { renderSlots, initEdit, fitText, headText, setN } from './roster.js';
 import { choose, DON_VOL } from './choose.js';
 import { kobanFor, todayKey, ownedPapers, ownedAuras, ownedDohyo, shownItems } from '../game/fukubako.js';
 import { afterBout } from '../game/titles.js';
+import { initGameCenter, gcTitles, gcHonbasho } from '../game/gamecenter.js';
 import { logEntry, addLog } from '../game/log.js';
 import { serverNow, refresh, syncRikishi, startBout, reportMismatch, pushSave, issueCode, transfer, deleteRoom } from '../net/api.js';
 import { LINKS, TERMS_VER } from '../data/net.js';
@@ -38,6 +39,7 @@ import { initJungyo, initBanzuke, initSelect, initDohyoPick } from './match.js';
 import { unlockAudio, playSfx, sfxReady } from './sound.js';
 import { forScreen as bgmFor } from './bgm.js';
 import { applyButtonArt } from './btnart.js';
+import { initShots } from './shots.js';
 
 applyButtonArt();
 // 字は同梱（assets/ の woff2・ビルドが @font-face を入れる）。canvas に書く字（切る画面・会場）のために先に読んでおく
@@ -46,12 +48,15 @@ try { if (document.fonts) for (const f of ['16px "Yuji Syuku"', '500 16px "Zen K
 const state = loadState();
 state.seed = (Date.now() % 9973) + 1;
 const save = () => saveState(state);
+initGameCenter(state);   // 開いたときに、持っている実績と最高記録を Game Center へ送りなおす（アプリだけ）
 const activeSlot = () => state.slots[state.active];
 const hasRikishi = () => state.slots.some(Boolean);
 const who = (s) => ({ name: shikonaText(s.shikona), sub: titleText(s.title) });
 // 取組のあと：実績の称号（11/26 しょーくん「C」）。新しく手に入れた称号の字を返す
 function titlesAfter(mode, r, kima, foeId) {
-  return afterBout(state, { mode, winner: r.winner, kima, foeId, hour: new Date().getHours() }).map(titleText);
+  const got = afterBout(state, { mode, winner: r.winner, kima, foeId, hour: new Date().getHours() });
+  gcTitles(got);   // Game Center の実績（アプリだけ・11/30 #64）
+  return got.map(titleText);
 }
 
 // 帳面の取組記録（#28）：終わった取組を、リプレイに要る物といっしょに残す。opt は bout.start にわたした物・info は { seed, drive }
@@ -277,6 +282,7 @@ function boot() {
         const kb = kobanFor(state, rr.winner, todayKey());
         const kbText = '・' + T.kobanGain(kb.n, kb.first);
         const titles = titlesAfter(m.mode, rr, kima);
+        if (m.mode === 'honbasho') gcHonbasho(state, res.rate.before, res.rate.after);   // Game Center のランキング（いちばん高かったレート＝保存の best・アプリだけ）
         save();
         pushSave(state, saveData(state));   // 引き継ぎ用に預ける（5分に1回まで・届かなくてもよい）
         if (m.mode === 'honbasho') {
@@ -486,6 +492,8 @@ function boot() {
   show('s-title');
   // 物理と3Dを読んだら、少し待ってから3Dを先に用意する（はじめての取組がカクッとしない・11/27）
   loadLibs().then(() => setTimeout(() => bout.warm(), 300), () => {});
+  // App Store のスクショの場面（自動のためしのときだけ・#shot=<名前>・11/30 #64）
+  initShots({ state, show, cut, bout, loadLibs, loadDohyoTextures, loadVenueArt });
 }
 
 boot();

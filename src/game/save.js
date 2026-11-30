@@ -10,6 +10,7 @@
 //   titles：手に入れた称号（はじめから持っている TITLE_START のほか。実績と福箱・11/26〜）・streak：巡業と本場所の連勝・keikoWon：稽古で勝った CPU の形
 //   online：サーバーの部屋（{ id, key }・11/29〜 #33）。rate・hon・jun はサーバーの数字の写しになる
 //   agree：同意した利用規約の版（本場所・巡業のはじめの「同意して始める」・#34）
+//   best：本場所のレートのいちばん高かった数（Game Center のランキング・11/30 #64。前からいる人は rate から＝game/gamecenter.js）
 import { checkShape } from '../geom/check.js';
 import { validShikona, validTitle, randomShikona, startTitle, ownedWords, isStartWord, isWord } from './names.js';
 import { RATE, BANZUKE } from '../data/banzuke.js';
@@ -44,7 +45,7 @@ function cleanSlot(s) {
 }
 
 export function loadState() {
-  const st = { drive: 'hop', vol: VOL_DEFAULT, bgm: VOL_DEFAULT, short: false, unlockAll: true, venueView: null, slots: [null, null, null], active: 0, rate: RATE.start, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
+  const st = { drive: 'hop', vol: VOL_DEFAULT, bgm: VOL_DEFAULT, short: false, unlockAll: true, venueView: null, slots: [null, null, null], active: 0, rate: RATE.start, best: 0, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     if (d.drive === 'push' || d.drive === 'hop') st.drive = d.drive;
@@ -59,6 +60,7 @@ export function loadState() {
     else if (d.shape && checkShape(d.shape).ok) st.slots[0] = newRikishi(d.shape);   // 試作①②の形 → 1枠目へ
     if (Number.isInteger(d.active) && d.active >= 0 && d.active < SLOT_COUNT) st.active = d.active;
     if (Number.isFinite(d.rate)) st.rate = Math.round(d.rate);
+    if (Number.isFinite(d.best) && d.best > 0) st.best = Math.round(d.best);
     st.hon = rec(d.hon);
     st.jun = rec(d.jun);
     if (Array.isArray(d.words)) st.words = d.words.filter((id) => isWord(id) && !isStartWord(id));
@@ -86,19 +88,20 @@ export function saveData(st) {
   const cur = st.slots[st.active];
   return {
     shape: cur ? cur.shape : null, drive: st.drive, vol: st.vol, bgm: st.bgm, mute: st.vol === 0, short: st.short, unlockAll: st.unlockAll, venueView: st.venueView,
-    slots: st.slots, active: st.active, rate: st.rate, hon: st.hon, jun: st.jun, words: st.words,
+    slots: st.slots, active: st.active, rate: st.rate, best: st.best || 0, hon: st.hon, jun: st.jun, words: st.words,
     koban: st.koban, kobanDay: st.kobanDay, items: st.items, dohyo: st.dohyo,
     titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log, online: st.online || null, agree: st.agree || null,
   };
 }
 export function saveState(st) {
+  if (typeof window !== 'undefined' && window.__sumoShot) return;   // スクショの場面（ui/shots.js）のあいだは保存しない
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData(st))); } catch (e) { /* */ }
 }
 
 // 道具の「はじめての流れを見る」（試作だけ）：いまの保存を1つだけ取っておき、まっさらな部屋から見なおす／もどす
 const STASH_KEY = SAVE_KEY + '-bak';
 export function freshProgress() {
-  return { slots: [null, null, null], active: 0, rate: RATE.start, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
+  return { slots: [null, null, null], active: 0, rate: RATE.start, best: 0, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
 }
 export function hasStash() {
   try { return !!localStorage.getItem(STASH_KEY); } catch (e) { return false; }
