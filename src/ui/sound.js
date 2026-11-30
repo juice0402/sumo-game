@@ -1,5 +1,6 @@
 // 効果音（Web Audio）。window.SUMO_SFX = { "<名前>": "assets/<名前>.<印>.mp3" }（app.js が SUMO_ASSETS.sfx から入れる・前の data: も読める）。
 import { fromBase64 } from './unpack.js';
+import { AUDIO_WAKE } from '../data/settings.js';
 const MIN_GAP = 0.04; // 同じ音は40ms以内なら鳴らさない
 let ctx = null;
 let master = null;
@@ -25,6 +26,33 @@ function decode(buf) {
   });
 }
 
+// ほかのアプリへ行ったとき・もどったとき（12/1 しょーくん「プライバシーポリシーから戻ってきたとき BGM が再開されない」）。
+// 前は、もどった瞬間の1回だけ鳴らしなおしていた → iOS はアプリが前に出きる前だとそれが通らず、次のタップまで無音のままだった
+let wakeTimers = [], kicking = false;
+function resumeNow() {
+  try { if (ctx && !document.hidden && ctx.state !== 'running' && ctx.state !== 'closed') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* 何もしない */ }
+}
+// 鳴っているはずなのに時間が進まない（音の出口が止まったまま）なら、止めてから鳴らしなおす
+function stallCheck() {
+  if (!ctx || document.hidden || ctx.state !== 'running' || kicking) return;
+  const t0 = ctx.currentTime;
+  setTimeout(() => {
+    if (!ctx || document.hidden || ctx.state !== 'running' || kicking || ctx.currentTime !== t0) return;
+    kicking = true;
+    const done = () => { kicking = false; resumeNow(); };
+    try { ctx.suspend().then(done, done); } catch (e) { kicking = false; }
+  }, 500);
+}
+function sleepAudio() {
+  for (const t of wakeTimers) clearTimeout(t);
+  wakeTimers = [];
+  try { const r = ctx.suspend(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 何もしない */ }
+}
+function wake() {
+  for (const t of wakeTimers) clearTimeout(t);
+  wakeTimers = AUDIO_WAKE.retry.map((ms) => setTimeout(resumeNow, ms)).concat(AUDIO_WAKE.check.map((ms) => setTimeout(stallCheck, ms)));
+}
+
 // 最初のタップで呼ぶ
 export function unlockAudio() {
   try {
@@ -35,14 +63,15 @@ export function unlockAudio() {
       master = ctx.createGain();
       master.gain.value = gain;
       master.connect(ctx.destination);
-      // ほかのアプリへ行ったら音を止める（会場のざわめきが鳴りつづけないように・11/27）
-      document.addEventListener('visibilitychange', () => {
-        try { const r = document.hidden ? ctx.suspend() : ctx.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 何もしない */ }
-      });
-      // 電話や Siri のあと（iOS は 'interrupted'）・ほかのアプリからもどって止まったままなら、次のタップで鳴らしなおす（11/30）
-      document.addEventListener('pointerdown', () => {
-        try { if (!document.hidden && ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* 何もしない */ }
-      }, { capture: true, passive: true });
+      // ほかのアプリへ行ったら音を止める（会場のざわめきが鳴りつづけないように・11/27）。もどったら何回かためして鳴らしなおす（12/1）
+      const away = () => { if (document.hidden) sleepAudio(); else wake(); };
+      document.addEventListener('visibilitychange', away);
+      window.addEventListener('pageshow', away);
+      window.addEventListener('focus', away);
+      // 見えているのに止まった（電話や Siri・iOS は 'interrupted'）ら、同じように何回かためす
+      ctx.addEventListener('statechange', () => { if (!kicking && !document.hidden && ctx.state !== 'running' && ctx.state !== 'closed') wake(); });
+      // それでも止まったままなら、次のタップで鳴らしなおす（11/30。iOS のブラウザはタップの中でないと通らないことがある → 指をはなしたとき・click・キーでも）
+      for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, resumeNow, { capture: true, passive: true });
       for (const f of onReady.splice(0)) { try { f(); } catch (e) { /* 何もしない */ } }
     }
     if (ctx.state === 'suspended') {
