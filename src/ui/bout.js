@@ -421,9 +421,10 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
       }
     }
     const r = s.bout.result;
+    // トンの線は決着で消す（土俵が上がったところで記録が終わると、結果の画面に線が止まって残った・11/30 ダブルチェック）
     // 朱の丸：体がついた所・俵の外にふれた所（どこで負けたかが見えるように）
     const mark = s.ended && (r.kind === 'touch' || r.kind === 'out') && r.at ? { x: r.at.x, y: r.at.y - ry, t: s.t - s.endedAt } : null;
-    fx.draw({ stage, P, ton: s.play ? ton : 0, mark, sweep: s.t < LOOK.inkSec ? s.t / LOOK.inkSec : null, auras: auraDraw });
+    fx.draw({ stage, P, ton: s.play && !s.ended ? ton : 0, mark, sweep: s.t < LOOK.inkSec ? s.t / LOOK.inkSec : null, auras: auraDraw });
     // 結果が出て、もう何も動かない（しぶき・集中線・朱の丸を描き終えた）なら、描くのを休む（電池と熱のため・11/25）。
     // 画面の大きさが変わったら起こす（下の resize）。もう一度見る・もう一番は start からまた動く
     const idle = s.shown && !fx.busy() && s.t - s.endedAt > LOOK.ringSec + 0.1 && s.t - s.shownAt > LOOK.resultSec + 0.05 && !s.vBusy && !stage.dfx.busy();   // 紙吹雪・座布団・冷気や砂ぼこりが舞っているあいだは描く
