@@ -22,6 +22,8 @@ export function choose(btn, then, short) {
   const list = btn.parentElement, items = [...list.children], k = items.indexOf(btn);
   const done = () => {
     busy = false;
+    // 動きのあいだに「もどる」などで画面を出ていたら、次の画面へは行かない（11/30 連打のデバッグ：もどったのに稽古へ行っていた）
+    if (list.closest('.screen').hidden) { reset(list); return; }
     then();
     if (!list.closest('.screen').hidden) reset(list);   // 画面が変わらなかったら、すぐもとへ
   };

@@ -3,6 +3,7 @@ import { T } from '../data/text.js';
 import { SHIKONA } from '../data/shikona.js';
 import { TITLES } from '../data/titles.js';
 import { shikonaText, titleText, wordText } from '../game/names.js';
+import { CONFIRM_GAP } from '../data/settings.js';
 import { PAPERS } from '../data/papers.js';
 import { AURAS } from '../data/auras.js';
 import { drawShapeThumb, thumbAuraBox } from './pick.js';
@@ -166,6 +167,7 @@ export function initEdit(cb) {
   let armed = 0;
   function disarm() { armed = 0; retire.textContent = T.retire; retire.setAttribute('aria-pressed', 'false'); }
   retire.addEventListener('click', () => {
+    if (armed && performance.now() - armed < CONFIRM_GAP * 1000) return;   // 2回めは少しあけてから（連打で引退しない・11/30）
     if (armed && performance.now() - armed < 4000) { disarm(); cb.onRetire(idx); return; }
     armed = performance.now();
     retire.textContent = T.retireAgain;

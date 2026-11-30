@@ -1,6 +1,6 @@
 // 設定（11/28・issue #27）：音の大きさ（3段）・演出を短く・権利表記（全文は別のシート・利用規約などはリンク）・引き継ぎ（#34）・データを消す（2回たしかめる）
 import { T } from '../data/text.js';
-import { VOL, WIPE_WAIT } from '../data/settings.js';
+import { VOL, WIPE_WAIT, CONFIRM_GAP } from '../data/settings.js';
 import { setVolume, playSfx } from './sound.js';
 import { setMusicVolume } from './bgm.js';
 
@@ -39,14 +39,18 @@ export function initSettei(c) {
   // 権利表記とデータを消すの字の大きさは、いちばん長い字に合わせてそろえる（押して字が変わっても大きさは同じ）
   const nMax = Math.max(...T.wipe.map((w) => Array.from(w).length), Array.from($('st-rights').querySelector('b').textContent).length);
   for (const b of [wipeName, $('st-rights').querySelector('b')]) b.style.setProperty('--n', String(nMax));
-  let step = 0, timer = 0;
+  let step = 0, timer = 0, stepAt = 0;
+  // たしかめの次の1回は CONFIRM_GAP 秒あけてから（連打で「データを消す」を通らない・11/30）
+  const tooSoon = (at) => performance.now() - at < CONFIRM_GAP * 1000;
   const paintWipe = () => {
     wipeName.textContent = T.wipe[step];
     wipeBtn.classList.toggle('on', step > 0);   // たしかめ中は列ごと朱
   };
   const resetWipe = () => { clearTimeout(timer); step = 0; paintWipe(); };
   wipeBtn.addEventListener('click', () => {
+    if (step > 0 && tooSoon(stepAt)) return;
     clearTimeout(timer);
+    stepAt = performance.now();
     if (step < T.wipe.length - 1) {
       step++;
       paintWipe();
@@ -63,7 +67,7 @@ export function initSettei(c) {
   // 引き継ぎ（#34）：コードを出す／コードで引き継ぐ（押すたびに「いまの保存が入れかわる」→「もう一度で引き継ぐ」→ 引き継ぐ）
   const hiki = $('s-hiki'), hkCode = $('hk-code'), hkIn = $('hk-input'), hkGo = $('hk-go');
   const hmsg = (id, t, warn = false) => { const el = $(id); el.textContent = t || ''; el.classList.toggle('warn', warn); };
-  let hkStep = 0, hkTimer = 0, hkBusy = false;
+  let hkStep = 0, hkTimer = 0, hkBusy = false, hkAt = 0;
   const paintGo = () => { hkGo.textContent = T.hiki.go[hkStep]; hkGo.classList.toggle('on', hkStep > 0); };
   const resetGo = () => { clearTimeout(hkTimer); hkStep = 0; paintGo(); };
   $('st-hiki').addEventListener('click', () => { resetGo(); hmsg('hk-imsg', ''); hmsg('hk-gmsg', ''); hiki.hidden = false; });
@@ -79,6 +83,8 @@ export function initSettei(c) {
     if (hkBusy) return;
     const code = String(hkIn.value || '').toUpperCase().replace(/[\s\-ー－]/g, '');
     if (!/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/.test(code)) { resetGo(); hmsg('hk-gmsg', T.hiki.badCode, true); return; }
+    if (hkStep > 0 && tooSoon(hkAt)) return;
+    hkAt = performance.now();
     clearTimeout(hkTimer);
     if (hkStep < T.hiki.go.length - 1) { hkStep++; paintGo(); hkTimer = setTimeout(resetGo, WIPE_WAIT * 1000); return; }
     resetGo();
