@@ -9,5 +9,6 @@
 - 見た目：墨 #201E1B・和紙 #EEE9DE・朱 #AB392F・金 #B79A53。AI っぽい飾り（グラデーション・光る輪・絵文字）は入れない
 - 絵・音・福箱にさわるときは、ネット副業プロジェクトの claude/game-art-rule.md。福箱まわりの絵は Codex（media/art/・一覧 docs/art.md）、ほかはコードで描く
 - いまの状態・次はネット副業プロジェクトの claude/sumo-now.md（区切りごとにこれだけ書きかえる）。決まりは claude/sumo-game-idea.md（要件の全文は claude/sumo-youken.md）
+- ゲーム工房に新しい版を出すときは RELEASES.md のいちばん上に版を足す（main にマージで .github/workflows/release.yml がタグと Releases を作る → 司令塔が「工房もマージして」のあと取りこむ。index.html と assets/ の両方が写る）
 - サーバー（server/）を直したら `cd server && npm test` も（手元の D1 だけ・リモートは main へのマージで出る）
 - 返事はいつも日本語
