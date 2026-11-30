@@ -26,7 +26,7 @@
 | （小判・福箱・実績の数字） | data/fukubako.js の KOBAN・RARITY と data/titles.js の TITLE_NUM。なぜその数字か・1日／1週間／1か月で何がそろうかは docs/economy.md（11/29 #49） |
 | data/text.js | 画面の文字（翻訳はここに足す）・決まり手の名前・クレジット・設定の字（vol・shortOpt・wipe）と権利表記 rights |
 | data/bgm.js | BGM の数字（11/30）：場面ごとの大きさ vol と shuffle（取組・福箱は毎回ランダム・ほかは日ごとに2本を交代して、もどったら続きから）・画面 → 場面 SCENE_OF（s-bout は入れない）・切りかえ BGM_FADE・取組の流れ BGM_BOUT（旋回と名乗りで前の曲をおさえる → 「勝負」で取組の曲 → 決着で小さく → 結果で消す）。曲の一覧は data/bgm-tracks.js（tools/bgm_import.py が作る・手で直さない） |
-| data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1＝曲と効果音の両方）・データを消すの待ち WIPE_WAIT・帳面の取組記録の数 LOG_MAX（30） |
+| data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1＝曲と効果音の両方）・データを消すの待ち WIPE_WAIT・たしかめの次の1回をあける CONFIRM_GAP（データを消す・引退・引き継ぐ）・連打の守り TAP_GUARD（ui/tapguard.js）・帳面の取組記録の数 LOG_MAX（30） |
 | data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'・'omoishi'・'nukarumi'・'kokizami'・'oouneri'・'oshi'・'kyosho'）＝取組の演出（ui/dohyofx.js・残りの6つは ui/dohyofx-more.js）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
 | data/dohyofx.js | 巡業の特殊土俵の演出の数字（11/29・ui/dohyofx.js が読む・見た目だけ＝CONFIG_VERSION は上げない）：ride（粒を土俵の座標で・氷も激震も）・DFX_LAND（落ちた粒が薄れる秒）／氷＝霜（張る時刻・枝の数・長さ・色）・冷気（数・大きさ・濃さ・流れ・落ち方・トンのたびの数）・氷のかけら・細氷／激震＝砂ぼこり（トンの強さに比例）・はねる砂・ひび（のびる回数・長さ・太さ・横の面の割合・枝わかれ）・低い「ゴン」／月 mote・land・end／ばね ring／疾風 wind・scrap・lunge・end／11/29 夜 #47：重石 land・dust・stone・hit・end／ぬかるみ land・slip・drop・splash・end／小刻み sand・end／大うねり wave・land・spray・end／押し kick・end／狭小 edge・end（暗い紙は和紙寄りの色をまぜる）。どの土俵で使うかは data/dohyo.js の fx |
 | data/stages.js | 土俵の種類＝物理の上書き（標準＋巡業の特殊土俵11：氷・激震・月・重石・ばね・ぬかるみ・小刻み・大うねり・押し・疾風・狭小。11/28 夜 #19）＋本場所の土俵＋土俵巡業（2時間ごと・2つ・24時間先まで）。スキンは dohyo.js、物理は ここ。狭小は ringHalf・tawara・startX も変える＝箱・輪・カメラ（stage3d の setDohyo(look, phys)・look.js の viewFollow）と見本（fuku.js の drawDohyoSwatch の3つめ）もその数で。phys だけなら CONFIG_VERSION は上げない |
@@ -66,6 +66,7 @@
 | data/net.js | サーバーの場所 API_BASE（ページの ?api= で変えられる）・待つ長さ・預ける保存の上限 |
 | ui/app.js | はじまり（物理の用意・画面のつなぎ・もどる）：タイトル → 相撲部屋 →「勝負」→ 巡業／本場所／稽古 → 力士選出 → 取組。はじめての流れ（startIntro）：空の部屋 → お手本つきで切る → 初土俵（釣鐘・戦績に数えない）→ 四股名をさずかる（s-meimei）→ 部屋 |
 | ui/heya.js | タイトル・相撲部屋（小判・メニュー：勝負・力士・福箱・帳面・設定。番付は 勝負 → 本場所 の中）・勝負（巡業／本場所／稽古）。土俵巡業の予定は 勝負 → 巡業 で見る。部屋の自作力士がときどきぴょこっと跳ねる（hopLater・たまに2回）。まわりに気（auraPreview） |
+| ui/tapguard.js | 連打の守り（11/30）：画面・シート・取組の結果 #result・福箱の中身 #fk-reveal が出た／消えた瞬間から、人のタップ（click）をしばらく受けない（連打が続くあいだはのばす・出てから max まで）＝連打で次の画面の同じ所のボタンを押さない。app.js の boot が initTapGuard。なぞる・旋回を飛ばす（pointerdown）とコードからの click はそのまま |
 | ui/choose.js | えらんだ瞬間の動き（部屋と勝負のメニュー）：朱の筆の帯をベタッと＋太鼓「ドドン」（taiko を2回）→ ほかの列は下へ抜けて消える → 次の画面。もとにもどすのは app.js の enter（reset）。演出を短く・動きを減らす設定では短く |
 | ui/roster.js | 部屋の力士（3枠のカード renderSlots）・力士の編集（ページは「名前」＝上の句・つなぎ・下の句／「称号」＝称号と「称号の手に入れ方」／「見た目」。くるくるで選ぶ・まわすと名前がそのまま変わる・保存は止まって0.3秒後・おまかせはスロットのようにまわる・切り直す・引退は2回押す）。見た目＝紙質と気のくるくる（持っている物だけ）。編集の名前は字の大きさを変えない（paintEdName・--n は ED_NAME_COL＝いちばん長い「上の句＋つなぎ」と「下の句」の長いほう）。1列で入らないときだけ2列に（はかるのは ResizeObserver で見えたとき・折る所は edNameBreak＝2列の長さが近いほう）・名前は上ぞろえ |
 | （縦の字の大きさ） | 番付表の縦の字は、入れ物（見出し h1・主役 .hero・列 .cols>*・土俵巡業の札 に container-type:size）の高さ 100cqh と字の数 --n から大きさを決める＝どの画面の高さでも1列に収まる。字を入れるときは roster.js の fitText・setN・headText（見出し）で --n を。ならんだ物（力士の札・福箱の帯・取組の上の名前・カットインの東西・くるくるの列）は、いちばん長いものに合わせて同じ大きさ（roster.js の sameSize など・11/26「統一感」） |

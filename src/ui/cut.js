@@ -306,11 +306,13 @@ export function initCut({ onDecide }) {
   window.addEventListener('resize', () => { lay = null; draw(); });
 
   return {
-    // opt.demo：はじめての人にお手本を見せる
+    // opt.demo：はじめての人にお手本を見せる。opt.again：切り直し＝前の形は見せるだけで、決定は描きなおしてから
+    // （11/30 連打のデバッグ：決定と編集の「切り直す」が同じ所にあり、連打で 決定 ⇄ 切り直す を行き来していた）
     show(pts, opt = {}) {
       lay = null;
       demo = null;
       if (pts) setOutline(pts, false); else clear();
+      if (pts && opt.again) { okBtn.disabled = true; setHint(T.cutHint); }
       if (!pts && opt.demo) { demo = { t0: performance.now(), path: demoPath() }; setHint(T.cutDemo); requestAnimationFrame(demoTick); }
       draw();
     },

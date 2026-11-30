@@ -28,6 +28,7 @@ import { serverNow, refresh, syncRikishi, startBout, reportMismatch, pushSave, i
 import { LINKS, TERMS_VER } from '../data/net.js';
 import { initReport } from './report.js';
 import { initChomen } from './chomen.js';
+import { initTapGuard } from './tapguard.js';
 import { DOHYO } from '../data/dohyo.js';
 import { PAPERS, PAPER_DEFAULT } from '../data/papers.js';
 import { AURAS, AURA_DEFAULT } from '../data/auras.js';
@@ -146,22 +147,28 @@ function boot() {
   let editSlot = 0, bzTitle = T.bzTitle, stamping = false;
   const venueLv = () => (state.venueView != null ? state.venueView : rankIdx(state.rate));   // 本場所の会場の番付（道具で見る番付をかえられる）
   // 切る：どの枠を切るか・切ったあとどこへ行くか
-  let cutSlot = 0, afterCut = null;
+  let cutSlot = 0, afterCut = null, deciding = false;
   function cutFor(i, then, opt) {
     cutSlot = i;
     afterCut = then;
+    deciding = false;
     go('s-cut');
-    cut.show(state.slots[i] ? state.slots[i].shape : null, opt);
+    const old = state.slots[i] ? state.slots[i].shape : null;
+    cut.show(old, Object.assign({ again: !!old }, opt));   // 切り直しは、描きなおすまで決定を押せない
   }
   const cut = initCut({
     onDecide(pts) {
+      // 決定は1回だけ（11/30 連打のデバッグ）：物理を読みこみ中に連打すると、次へ進む（初土俵・もどる）が何回も走っていた
+      if (deciding) return;
+      deciding = true;
       playSfx('kami', { vol: 0.8 });
       const s = state.slots[cutSlot];
       const isNew = !s;
       if (s) s.shape = pts; else state.slots[cutSlot] = newRikishi(pts, ownedWords(state.words));
       state.active = cutSlot;
       save();
-      loadLibs().then(() => afterCut(isNew));
+      // 読みこみを待つあいだに「もどる」で出ていたら、次へは進まない（形は保存ずみ）
+      loadLibs().then(() => { deciding = false; if (cur === 's-cut') afterCut(isNew); }, () => { deciding = false; });
     },
   });
   document.getElementById('b-cutback').addEventListener('click', back);
@@ -486,6 +493,8 @@ function boot() {
   });
 
   for (const b of document.querySelectorAll('.back')) b.addEventListener('click', back);
+  // 連打の守り（11/30）：画面・シート・取組の結果・福箱の中身が出た／消えた瞬間は、しばらくタップを受けない（ui/tapguard.js）
+  initTapGuard([...document.querySelectorAll('.screen, .sheet'), document.getElementById('result'), document.getElementById('fk-reveal')]);
 
   // 音は最初のタップのあとでないと鳴らせない
   document.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
