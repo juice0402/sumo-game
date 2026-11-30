@@ -8,7 +8,7 @@ import { AURAS, AURA_BOUT } from '../data/auras.js';
 import { artImages } from './art.js';
 
 const MAX = 110;
-const R = Math.random;   // 見た目だけなので Math.random でよい
+const R = () => Math.random();   // 見た目だけなので Math.random でよい（呼ぶときに見る＝スクショの場面で種を固定できる・11/30 #64）
 const KI_IDS = ['ki-petal1', 'ki-petal2', 'ki-petal3', 'ki-conf-shu', 'ki-conf-ai', 'ki-conf-kin', 'ki-conf-midori', 'ki-conf-kinari',
   'ki-ember1', 'ki-ember2', 'ki-bolt1', 'ki-bolt2', 'ki-wind1', 'ki-wind2', 'ki-steam', 'fx-wisp', 'fx-leaf1', 'fx-leaf2', 'fx-glint'];
 const CONF = ['ki-conf-shu', 'ki-conf-ai', 'ki-conf-kin', 'ki-conf-midori', 'ki-conf-kinari'];   // data/auras.js の紙吹雪の colors と同じ順
