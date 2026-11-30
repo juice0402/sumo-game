@@ -101,7 +101,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   function layout() {
     if (stage) stage.resize();
     fx.resize();
-    if (st && st.shown) placeKind();
+    if (st && st.shown) { placeKind(); evenBands(); }
   }
 
   // 決着の説明は、紙の箱の横の面（手前）のまん中に墨で書く
@@ -118,6 +118,13 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     gainEl.style.left = c[0] + 'px';
     gainEl.style.top = c[1] + 'px';
     gainEl.style.color = kindEl.style.color;
+  }
+  // 和紙の帯が2本（決まりの文とひとこと）のときは、帯の幅をそろえる（11/30 ダブルチェック「巡業の結果の帯の幅がちがう」）
+  function evenBands() {
+    kindEl.style.minWidth = gainEl.style.minWidth = '';
+    if (!kindEl.classList.contains('band') || gainEl.hidden || !gainEl.textContent) return;
+    const w = Math.max(kindEl.offsetWidth, gainEl.offsetWidth);
+    kindEl.style.minWidth = gainEl.style.minWidth = w + 'px';
   }
 
   // opt：{ mode（keiko・jungyo・honbasho）, stage（data/stages.js の id）, a・b（{ name, sub, rank }）,
@@ -512,6 +519,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     gainEl.hidden = !s.opt.gain;
     resEl.classList.toggle('has-gain', !gainEl.hidden);   // ひとことがあるときは、決まりの文を少し上へ（2行で横の面のまん中に）
     resEl.hidden = false;
+    evenBands();
     s.shownAt = s.t;
     fitKima(s);
   }

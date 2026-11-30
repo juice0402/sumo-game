@@ -193,10 +193,28 @@ export function createFukuBox(cv) {
   const mouth = (L) => [L.bw / 2, (A.bodyTop + 150) * L.s];
 
   // 光の筋（箱の中から立ちのぼる・重ねると明るくなる）
+  // 光の柱の絵は下のはしが平らに切れている（箱の口でかくれる前提）。札が出て箱が消えると角が見えるので、口より下（絵の下 14%）を溶かした写しを1回だけ作る（11/30）
+  let rayFaded = null;
+  function rayImg() {
+    if (rayFaded) return rayFaded;
+    const im = imgs['fx-ray'];
+    try {
+      const c = document.createElement('canvas');
+      c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d');
+      g.drawImage(im, 0, 0);
+      g.globalCompositeOperation = 'destination-in';
+      const gr = g.createLinearGradient(0, 0, 0, c.height);
+      gr.addColorStop(0, '#000'); gr.addColorStop(0.86, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+      rayFaded = c;
+    } catch (e) { rayFaded = im; }
+    return rayFaded;
+  }
   function ray(ctx, L, st) {
     const P = st.P, t = st.t, a = span(t, P.l0 + 60, P.l0 + 380) * (1 - span(t, P.end + 80, P.end + 700));
     if (a <= 0) return;
-    const im = imgs['fx-ray'], [mx, my] = mouth(L);
+    const im = rayImg(), [mx, my] = mouth(L);
     const h = L.bh * 1.3, w = ((h * im.width) / im.height) * (1 + 0.04 * Math.sin(t / 85));
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';

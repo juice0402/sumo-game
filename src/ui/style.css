@@ -438,6 +438,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fkreveal{position:absolute;inset:0;display:grid;place-items:center;z-index:2;--cardh:min(84cqh,440px)}
 .fkback-cv{z-index:0}
 .fkfront-cv{z-index:3}
+#fk-hero>canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}   /* 煙・金雲・紙吹雪が画面の左右で四角く切れないよう、はしで溶かす（11/30 ダブルチェック） */
 /* 舞い上がる（うすい→こい）は外の箱、くるっと裏返るのは中の札（うすさの動きと3Dを同じ要素にすると、裏表がつぶれる） */
 .fkcardw{position:relative;height:var(--cardh);width:calc(var(--cardh) * .44);perspective:900px}
 .fkcard{position:absolute;inset:0;transform-style:preserve-3d;--ink:#201E1B;--rule:#201E1B;--stamp:#201E1B;--tint:rgba(32,30,27,0)}
