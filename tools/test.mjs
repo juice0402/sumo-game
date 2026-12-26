@@ -387,6 +387,36 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
   for (const f of ['data/text.js', ...files]) for (const m of stripComments(read(f)).matchAll(/(?<![\w.$])t\((?:[^'()]*\?\s*)?'([^']+)'(?:\s*:\s*'([^']+)')?/g)) {
     for (const k of [m[1], m[2]]) if (k) { used.add(k); ok(k in ja, `${f} のキーが ja.json にない: ${k}`); }
   }
+  // 名前のデータ（data/*.js の id → 名前のキー）：id の全部にあって、余りがない
+  const [Dt, Ds, Dp, Da, Db, Dc, Df, Dw] = await Promise.all(['titles', 'stages', 'papers', 'auras', 'banzuke', 'cpu-shapes', 'fukubako', 'shikona'].map((f) => import(`../src/data/${f}.js`)));
+  const { DOHYO: Dd, DOHYO_DEFAULT, dohyoShort } = await import('../src/data/dohyo.js');
+  const { FUKU_ITEMS } = await import('../src/game/fukubako.js');
+  const pick = [DOHYO_DEFAULT, ...FUKU_ITEMS.filter((it) => it.kind === 'dohyo').map((it) => it.id.slice(2))];   // 本場所でえらべる土俵
+  const NAMES = [
+    ...Dt.TITLES.map((x) => ['title.' + x.id, x.t]), ...Object.entries(Dt.TITLE_ACH).map(([id, s]) => ['titleHow.' + id, s]),
+    ...Object.entries(Ds.STAGES).flatMap(([id, S]) => [[`stage.${id}.name`, S.name], [`stage.${id}.note`, S.note]]),
+    ...Object.entries(Dd).map(([id, d]) => ['dohyo.' + id, d.name]), ...pick.map((id) => [`dohyo.${id}.short`, dohyoShort(id)]),
+    ...Object.entries(Dp.PAPERS).map(([id, p]) => ['paper.' + id, p.name]), ...Object.entries(Da.AURAS).map(([id, a]) => ['aura.' + id, a.name]),
+    ...Db.BANZUKE.map((b) => ['rank.' + b.id, b.name]), ...[...Dc.CPU_SHAPES, Dc.OTEHON].map((s) => ['cpu.' + s.id, s.name]),
+    ...Df.RARITY.map((r) => ['tier.' + r.id, r.name]), ...Object.entries(Df.KINDS).map(([k, s]) => ['kind.' + k, s]),
+    ...Object.entries(Dw.SHIKONA_CATS).map(([k, s]) => ['wordGroup.' + k, s]),
+  ];
+  for (const [k, s] of NAMES) { used.add(k); ok(k in ja && s === ja[k] && s, `名前が言葉の表とちがう: ${k}`); }
+  ok(Object.keys(Dt.TITLE_ACH).length === 12 && pick.length === 8, '名前：実績の称号と、えらべる土俵の数');
+  for (const w of [...Dw.SHIKONA.kami, ...Dw.SHIKONA.shimo]) ok(w.cat in Dw.SHIKONA_CATS, `四股名の分類がない: ${w.id}`);
+  for (const f of ['titles', 'stages', 'dohyo', 'papers', 'auras', 'banzuke', 'cpu-shapes', 'fukubako', 'shikona-yomi']) ok(!JP.test(stripComments(read(`data/${f}.js`))), `data/${f}.js に日本語がじかにある（ja.json へ）`);
+  // 日本語のまま大きく出す言葉：表にある・見出し（h1）は全部入っている・tj
+  for (const k of I.KEEP_JA) ok(k in ja, `KEEP_JA のキーが ja.json にない: ${k}`);
+  for (const m of html.matchAll(/<h1[^<>]* data-t="([^"]*)"/g)) ok(I.KEEP_JA.has(m[1]), `見出しのキーが KEEP_JA にない: ${m[1]}`);
+  ok(['kima.oshidashi', 'title.ti_oshi', 'rank.yokozuna', 'win', 'mode.honbasho'].every((k) => I.KEEP_JA.has(k)) && !I.KEEP_JA.has('html.title') && !I.KEEP_JA.has('titleHow.ti_oshi'), 'KEEP_JA の中身');
+  ok(I.tj('kima.oshidashi') === '押し出し' && I.tj('mizu.label', { n: 2 }) === '力水 2', 'tj はいつも日本語');
+  // 四股名のローマ字の読み：語の全部にある・余りがない・ASCII の小文字だけ
+  const { SHIKONA_YOMI } = await import('../src/data/shikona-yomi.js');
+  const { shikonaRomaji } = await import('../src/game/names.js');
+  const words = [...Dw.SHIKONA.kami, ...Dw.SHIKONA.tsunagi, ...Dw.SHIKONA.shimo];
+  for (const w of words) ok(w.id === 't_none' ? SHIKONA_YOMI[w.id] === '' : /^[a-z]+$/.test(SHIKONA_YOMI[w.id] || ''), `四股名の読みがない・形がちがう: ${w.id}`);
+  ok(Object.keys(SHIKONA_YOMI).length === words.length, '四股名の読みに余りがある');
+  ok(shikonaRomaji(['k_korekara', 't_no', 's_bocchan']) === 'Korekara no Botchan' && shikonaRomaji(['k_ookami', 't_none', 's_fuji']) === 'Okami Fuji' && shikonaRomaji(['k_yama', 't_ga', 's_o']) === 'Yama ga O' && shikonaRomaji(null) === '', '四股名のローマ字');
   const spare = Object.keys(ja).filter((k) => !used.has(k));
   ok(!spare.length, `ja.json の使っていないキー: ${spare.join(' ')}`);
   // page.html の字と表が同じ（日本語は HTML の字をそのまま出すので、表だけ直すとずれる）
@@ -401,7 +431,6 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
   }
   // コードにじかに書いた日本語（画面に出る字は表へ）。のこしてよい物だけ、ここに
   const ALLOW = [
-    ['ui/app.js', '/の土俵$/'], ['ui/match.js', '/の(土俵|箱)$/'],   // 土俵の名前（data/ の名前のデータ）を短くする
     ['ui/roster.js', '＋'],                  // 空きの枠の印（絵のかわり）
     ['ui/settei.js', '/[\\s\\-ー－]/g'],       // 引き継ぎコードに打たれた線を外す
     ['ui/shots.js', "'　'"], ['ui/shots.js', "'・'"],   // スクショの場面だけ

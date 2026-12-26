@@ -48,6 +48,20 @@
 | 同意して始める | Agree and start | |
 | つながっていない | Offline | |
 
+## キーの形（名前のデータ・id は src/data/ の物）
+| 名前 | キー |
+|---|---|
+| 称号・手に入れ方の文 | `title.<id>`・`titleHow.<id>` |
+| 土俵（巡業・本場所） | `stage.<id>.name`・`stage.<id>.note`（短い説明） |
+| 土俵の見た目 | `dohyo.<id>`・`dohyo.<id>.short`（えらぶ列の短い名前「藍」） |
+| 紙質・気 | `paper.<id>`・`aura.<id>` |
+| 番付・決まり手 | `rank.<id>`・`kima.<id>` |
+| CPU の形とお手本 | `cpu.<id>` |
+| 福箱の段・種類 | `tier.<id>`・`kind.<word・title・paper・aura・dohyo>`（`kind.touch` などは決着の文で別の物） |
+| 四股名の分類 | `wordGroup.<id>` |
+
+大きい筆文字を日本語のまま出すキーは src/i18n/index.js の `KEEP_JA`。四股名の読みは src/data/shikona-yomi.js（訳は頼まない）。
+
 ## 訳さない物
 - 四股名の語・実在しない店の名前（懸賞旗）＝日本語のまま
 - 数字・レートの点・`{0}` などの入れかえの印・改行

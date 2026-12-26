@@ -6,20 +6,23 @@
 //   ・もう持っている物は出ない（かぶりなし・11/26 しょーくん）
 // 数字は 11/29 夜 #49 で本決め（遊んで直すときはここだけ）。
 
+import { t } from '../i18n/index.js';
+
 // 小判（取組でもらう・11/26 しょーくん「勝ち30・負け10＋その日の初勝利100」）。巡業と本場所だけ（稽古・初土俵は練習なのでなし）
 // 福箱の値段（11/29 夜 #49 本決め）：1日10番・勝率5割で 300 → 福箱5つ＝毎日遊んで約1か月（163種÷5）で図鑑がそろう。くわしくは docs/balance.md
 export const KOBAN = { win: 30, lose: 10, firstWin: 100, price: 60 };
 
 // 段（コモン70・レア20・エピック9・レジェンダリー1＝11/29 夜 #49 でこのまま本決め：1日5つで、はじめての極はふつう2週間くらい）。色は判子の色
+// 段と種類の名前は言葉の表の tier.<id>・kind.<id>（src/i18n/）
 export const RARITY = [
-  { id: 'nami', name: '並', rate: 70, color: '#cfc8b8' },
-  { id: 'jo', name: '上', rate: 20, color: '#7f9bb8' },
-  { id: 'tokujo', name: '特上', rate: 9, color: '#AB392F' },
-  { id: 'kiwami', name: '極', rate: 1, color: '#B79A53' },
-];
+  { id: 'nami', rate: 70, color: '#cfc8b8' },
+  { id: 'jo', rate: 20, color: '#7f9bb8' },
+  { id: 'tokujo', rate: 9, color: '#AB392F' },
+  { id: 'kiwami', rate: 1, color: '#B79A53' },
+].map((r) => ({ id: r.id, name: t('tier.' + r.id), rate: r.rate, color: r.color }));
 
 // 種類
-export const KINDS = { word: '四股名の語', title: '称号', paper: '紙質', aura: '気', dohyo: '土俵' };
+export const KINDS = Object.fromEntries(['word', 'title', 'paper', 'aura', 'dohyo'].map((k) => [k, t('kind.' + k)]));
 
 // 称号・紙質・気・土俵の段（id は data/titles.js・data/papers.js・data/auras.js・data/dohyo.js の key に d_ をつけたもの）
 // 称号は、実績の称号（data/titles.js の TITLE_ACH）とかぶらない残りの14こ（11/26 しょーくん「C」）
