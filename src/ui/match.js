@@ -46,7 +46,7 @@ export function initJungyo() {
         const row = document.createElement('div');
         row.className = 'srow';
         const t = document.createElement('em');
-        t.textContent = hhmm(s.start) + '〜';
+        t.textContent = T.from(hhmm(s.start));
         row.appendChild(t);
         for (const id of s.stages) { const n = document.createElement('span'); n.textContent = STAGES[id].name; row.appendChild(n); }
         box.appendChild(row);
@@ -116,7 +116,7 @@ export function initSelect() {
       document.getElementById('sel-mode').textContent = T.mode[o.mode];
       setN(document.getElementById('sel-mode'));
       const S = STAGES[o.stage];
-      document.getElementById('sel-stage').textContent = o.drawn ? T.jungyoDraw(S.name) + '・' + S.note : T.stageLine(S.name, S.note);
+      document.getElementById('sel-stage').textContent = o.drawn ? T.jungyoDraw(S.name) + T.dot + S.note : T.stageLine(S.name, S.note);
       setN(document.getElementById('sel-stage'));
       const rec = document.getElementById('sel-rec');
       rec.textContent = o.rec || '';

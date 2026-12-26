@@ -112,7 +112,7 @@ export function initSettei(c) {
         b.className = 'brush';
         b.textContent = name;
         const s = document.createElement('span');
-        s.textContent = `${use}・${license}`;
+        s.textContent = `${use}${T.dot}${license}`;
         p.append(b, s);
         list.appendChild(p);
       }

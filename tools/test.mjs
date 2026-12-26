@@ -370,5 +370,73 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
   ok(M.mizuNow(st, t0).n === MIZU.max, '力水：動画でいっぱい');
   ok(M.cleanMizu({ n: 99, at: 5 }).n === MIZU.max && M.cleanMizu({ n: -4, at: -5 }).n === 0 && M.cleanMizu({ n: 'x' }).n === MIZU.max && M.cleanMizu({ n: 2.9, at: 7.5 }).n === 2, '力水：こわれた保存をととのえる');
 }
+// 言葉の表（12/26・src/i18n/）：キーの過不足・コードにじかに書いた日本語・もどり（en → ja）・ためしの言語 xx
+{
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { stripComments } = await import('./fontcheck.mjs');
+  const I = await import('../src/i18n/index.js');
+  const src = new URL('../src/', import.meta.url);
+  const read = (p) => readFileSync(new URL(p, src), 'utf8');
+  const ja = JSON.parse(read('i18n/ja.json'));
+  const html = read('ui/page.html').replace(/<!--TOOLS-->[\s\S]*?<!--\/TOOLS-->/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const JP = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+  const files = ['ui', 'game'].flatMap((d) => readdirSync(new URL(d + '/', src)).filter((f) => f.endsWith('.js')).map((f) => `${d}/${f}`));
+  // 使っているキー：page.html の data-t*・コードの t('…')・t(条件 ? '…' : '…')
+  const used = new Set();
+  for (const m of html.matchAll(/ data-t(?:-aria|-ph)?="([^"]*)"/g)) { used.add(m[1]); ok(m[1] in ja, `page.html のキーが ja.json にない: ${m[1]}`); }
+  for (const f of ['data/text.js', ...files]) for (const m of stripComments(read(f)).matchAll(/(?<![\w.$])t\((?:[^'()]*\?\s*)?'([^']+)'(?:\s*:\s*'([^']+)')?/g)) {
+    for (const k of [m[1], m[2]]) if (k) { used.add(k); ok(k in ja, `${f} のキーが ja.json にない: ${k}`); }
+  }
+  const spare = Object.keys(ja).filter((k) => !used.has(k));
+  ok(!spare.length, `ja.json の使っていないキー: ${spare.join(' ')}`);
+  // page.html の字と表が同じ（日本語は HTML の字をそのまま出すので、表だけ直すとずれる）
+  for (const m of html.matchAll(/ data-t="([^"]*)"[^<>]*>(?:<svg(?:(?!<\/svg>)[\s\S])*<\/svg>)?([^<>]*)/g)) ok([].concat(ja[m[1]])[0] === m[2], `page.html の字と ja.json がちがう: ${m[1]}`);
+  for (const m of html.matchAll(/ aria-label="([^"]*)" data-t-aria="([^"]*)"/g)) ok(ja[m[2]] === m[1], `page.html の aria-label と ja.json がちがう: ${m[2]}`);
+  // page.html の日本語にはキーがある（筆の絵の字は、どの言語でも日本語のまま）
+  const ART = ['紙一重', '入', '門', '東', '西', 'ひがぁしぃ', 'にぃしぃ', '対', '勝負', '福'];
+  const bare = html.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '');
+  for (const m of bare.matchAll(/<(\w+)([^<>]*)>([^<>]*)/g)) {
+    if (JP.test(m[3]) && !/ data-t="/.test(m[2])) ok(ART.includes(m[3].trim()), `page.html の日本語にキーがない: ${m[3].trim()}`);
+    if (JP.test((m[2].match(/ (?:aria-label|placeholder|title|alt)="[^"]*"/g) || []).join(''))) ok(/ data-t-(aria|ph)="/.test(m[2]), `page.html の属性の日本語にキーがない: ${m[2].trim()}`);
+  }
+  // コードにじかに書いた日本語（画面に出る字は表へ）。のこしてよい物だけ、ここに
+  const ALLOW = [
+    ['ui/app.js', '/の土俵$/'], ['ui/match.js', '/の(土俵|箱)$/'],   // 土俵の名前（data/ の名前のデータ）を短くする
+    ['ui/roster.js', '＋'],                  // 空きの枠の印（絵のかわり）
+    ['ui/settei.js', '/[\\s\\-ー－]/g'],       // 引き継ぎコードに打たれた線を外す
+    ['ui/shots.js', "'　'"], ['ui/shots.js', "'・'"],   // スクショの場面だけ
+  ];
+  for (const f of files) {
+    if (/^ui\/tools(heet)?\.js$/.test(f)) continue;   // 試しのページだけの道具
+    let s = stripComments(read(f)).replace(/console\.\w+\([^\n]*/g, '').replace(/new Error\(`[^`]*`\)/g, '');   // console と、画面に出ない失敗の理由
+    for (const [af, a] of ALLOW) if (af === f) { ok(s.includes(a), `許しリストの物がもうない: ${f} ${a}`); s = s.split(a).join(''); }
+    for (const line of s.split('\n')) if (JP.test(line)) ok(false, `${f} に日本語がじかにある（ja.json へ）: ${line.trim().slice(0, 80)}`);
+  }
+  // 入れかえ・もどり
+  const quiet = console.warn; let warns = 0;
+  console.warn = () => { warns++; };
+  ok(I.lookup([{ a: '{0}と{n}と{x}' }], 'a', { 0: 'い', n: 0 }) === 'いと0と{x}', '言葉：入れかえ');
+  ok(I.lookup([undefined, { a: 'en' }, { a: 'ja', b: 'ja' }], 'a') === 'en' && I.lookup([{}, { a: 'en' }, { a: 'ja', b: 'ja' }], 'b') === 'ja', '言葉：ないときは en → ja');
+  ok(I.lookup([ja], 'zz.nai') === 'zz.nai' && I.lookup([ja], 'zz.nai') === 'zz.nai' && warns === 1, '言葉：ないキーは名前を返して1回だけ知らせる');
+  console.warn = quiet;
+  ok(I.curLang() === 'ja' && I.t('mizu.label', { n: 3 }) === '力水 3' && T.rec({ w: 2, l: 1 }) === '2勝1敗' && T.rec(null) === '0勝0敗', '言葉：日本語の字');
+  // えらび方
+  const all = I.LANGS, pk = (o, has = all) => I.pickLang(o, has);
+  ok([['zh-TW', 'zh-Hant'], ['zh-HK', 'zh-Hant'], ['zh-Hant-JP', 'zh-Hant'], ['zh-CN', 'zh-Hans'], ['zh', 'zh-Hans'], ['pt-PT', 'pt-BR'], ['es-MX', 'es'], ['en-GB', 'en'], ['ko-KR', 'ko'], ['it-IT', null], ['', null]].every(([a, b]) => I.matchLang(a) === b), '言葉：端末の言語の寄せ方');
+  ok(pk({ q: 'de', saved: 'fr', device: ['ko'] }) === 'de' && pk({ q: null, saved: 'fr', device: ['ko'] }) === 'fr' && pk({ device: ['it', 'ko-KR'] }) === 'ko' && pk({ device: ['it'] }) === 'en', '言葉：えらぶ順（URL → 保存 → 端末 → en）');
+  ok(pk({ q: 'en', saved: 'en', device: ['en-US'] }, ['ja']) === 'ja' && pk({ q: 'xx' }, ['ja']) === 'xx' && Object.keys(I.TABLES).every((l) => all.includes(l)), '言葉：表のない言語はえらばない・xx');
+  // xx：日本語の字の数の3倍・入れかえと改行と数字はのこる・日本語はのこらない
+  ok(I.pseudo('力水') === 'Xxxxxx' && I.pseudo('あと{h}時間{m}分').match(/\{\w\}/g).join('') === '{h}{m}' && I.pseudo('あ\n1つ').startsWith('Xxx\n1'), '言葉：xx の作り方');
+  for (const [k, v] of Object.entries(ja)) for (const s of [].concat(v)) {
+    const p = I.pseudo(s), n = [...s].filter((c) => /[\u3005\u3041-\u309f\u30a1-\u30fa\u30fc-\u30ff\u3400-\u9fff]/.test(c)).length;
+    ok(!JP.test(p) && p.length >= n * 3 && p.length <= n * 3 + (s.length - n) * 3 && (s.match(/\{\w+\}|\n|\d/g) || []).join() === (p.match(/\{\w+\}|\n|\d/g) || []).join(), `言葉：xx がおかしい: ${k}「${p}」`);
+  }
+  // 保存：lang（表の決まりの言語だけ・ほかは null）
+  const { loadState, saveData } = await import('../src/game/save.js');
+  const had = globalThis.localStorage;
+  const load = (d) => { Object.defineProperty(globalThis, 'localStorage', { value: { getItem: () => JSON.stringify(d) }, configurable: true, writable: true }); return loadState(); };
+  ok(load({}).lang === null && load({ lang: 'ko' }).lang === 'ko' && load({ lang: 'qq' }).lang === null && saveData(load({ lang: 'ko' })).lang === 'ko' && saveData(load({})).lang === null, '言葉：保存の lang');
+  Object.defineProperty(globalThis, 'localStorage', { value: had, configurable: true, writable: true });
+}
 console.log(fails ? `NG ${fails}件` : `OK（指紋 ${fp}）`);
 process.exit(fails ? 1 : 0);
