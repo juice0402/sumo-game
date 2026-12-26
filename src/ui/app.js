@@ -31,7 +31,7 @@ import { initReport } from './report.js';
 import { initChomen } from './chomen.js';
 import { initTapGuard } from './tapguard.js';
 import { initMizu } from './mizu.js';
-import { DOHYO } from '../data/dohyo.js';
+import { DOHYO, DOHYO_DEFAULT, dohyoShort } from '../data/dohyo.js';
 import { PAPERS, PAPER_DEFAULT } from '../data/papers.js';
 import { AURAS, AURA_DEFAULT } from '../data/auras.js';
 import { initFuku } from './fuku.js';
@@ -480,7 +480,7 @@ function boot() {
     const own = ownedDohyo(state, shownItems(state));
     if (!own.includes(state.dohyo)) state.dohyo = 'kami';
     bzDohyo.hidden = own.length < 2;
-    bzDohyo.textContent = T.dohyoPick(DOHYO[state.dohyo].name.replace(/の土俵$/, ''));
+    bzDohyo.textContent = T.dohyoPick(state.dohyo === DOHYO_DEFAULT ? DOHYO[state.dohyo].name : dohyoShort(state.dohyo));
   };
   bzDohyo.addEventListener('click', () => go('s-dohyo'));
   const dohyoPick = initDohyoPick();

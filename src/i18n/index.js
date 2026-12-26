@@ -73,14 +73,30 @@ export function lookup(tables, key, vars) {
 }
 const chain = [table(cur), TABLES.en, ja];
 export function t(key, vars) { return lookup(chain, key, vars); }
+// いつも日本語の字（大きい筆文字用）
+export function tj(key, vars) { return lookup([ja], key, vars); }
+
+// 大きい筆文字を、どの言語でも日本語のまま出すキー（docs/i18n-glossary.md の案 A）。訳は同じキーに入れて、そばに小さくそえる
+export const KEEP_JA = new Set([
+  // 画面とシートの見出し（page.html の h1。見出しを足したらここにも）
+  'html.heya', 'html.shobu', 'html.roster', 'html.edit', 'html.dohyoJungyo', 'bzTitle', 'html.dohyo', 'html.chomen', 'html.settei',
+  'html.select', 'html.shikona', 'html.cut', 'mode.keiko', 'html.fuku', 'fukuOdds', 'titleList', 'html.rights', 'html.report',
+  'html.hiki', 'html.agree', 'html.mizu', 'html.license',
+  'html.rikishi',                     // 部屋のメニュー（のこりの4つは見出しと同じキー）。「勝負」の掛け声も html.shobu
+  'mode.jungyo', 'mode.honbasho',     // 勝負の札（稽古は見出しと同じキー）
+  'win', 'lose', 'draw',              // 判子
+  ...Object.keys(ja).filter((k) => /^(kima|title|rank)\./.test(k)),   // 決まり手・称号・番付
+]);
 
 // 画面のもと（page.html）の字を入れかえる：data-t＝中の字・data-t-aria＝aria-label・data-t-ph＝placeholder。
-// 日本語のときは何もしない（HTML の字のまま）。絵（svg）や <small> がある所は、じかの字だけかえる。表が配列なら1つめ
+// 日本語のときは何もしない（HTML の字のまま）。絵（svg）や <small> がある所は、じかの字だけかえる。表が配列なら1つめ。
+// KEEP_JA のキーは日本語のまま残し、訳を data-sub につける（ふつうのボタン〔<button data-t>・通報など〕は見出しと同じキーでも訳す）
 export function applyText(root) {
   if (cur === 'ja') return;
   document.documentElement.lang = cur;
   const get = (el, at) => { const v = t(el.getAttribute(at)); return Array.isArray(v) ? v[0] : v; };
   for (const el of root.querySelectorAll('[data-t]')) {
+    if (KEEP_JA.has(el.getAttribute('data-t')) && el.tagName !== 'BUTTON') { el.dataset.sub = get(el, 'data-t'); continue; }
     const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.data.trim());
     if (node) node.data = get(el, 'data-t'); else el.append(get(el, 'data-t'));
   }

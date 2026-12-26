@@ -1,5 +1,6 @@
 // 四股名と称号：id → 字、ランダムに作る、正しいか確かめる
 import { SHIKONA, SHIKONA_LINK_WEIGHTS, SHIKONA_START, SHIKONA_FOE_SKIP } from '../data/shikona.js';
+import { SHIKONA_YOMI } from '../data/shikona-yomi.js';
 import { TITLES, TITLE_START } from '../data/titles.js';
 import { T } from '../data/text.js';
 
@@ -11,6 +12,14 @@ for (const t of TITLES) TITLE[t.id] = t;
 export function wordText(id) { return WORD[id] ? WORD[id].t : ''; }
 export function isWord(id) { return !!WORD[id]; }
 export function shikonaText(ids) { return Array.isArray(ids) ? ids.map(wordText).join('') : ''; }
+// 四股名のローマ字の読み（四股名は訳さない・ほかの言語でそばにそえる用）：これからの坊ちゃん → Korekara no Botchan
+export function shikonaRomaji(ids) {
+  if (!Array.isArray(ids)) return '';
+  return ids.map((id) => {
+    const y = SHIKONA_YOMI[id] || '';
+    return isWord(id) && WORD[id].g === 'tsunagi' ? y : y.slice(0, 1).toUpperCase() + y.slice(1);
+  }).filter(Boolean).join(' ');
+}
 export function titleText(id) { return TITLE[id] ? TITLE[id].t : ''; }
 // 選ぶ画面に出す字（つなぎの「なし」も見えるように）
 export function wordLabel(id) { const t = wordText(id); return t || (WORD[id] ? T.linkNone : ''); }

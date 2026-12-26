@@ -1,5 +1,5 @@
 // 画面の文字の形（呼ぶ側は T.… で読む）。文は言葉の表 src/i18n/<言語>.json にあり、t() がいまの言語で出す（言語は起動のときに1回決まる）。
-// ここに日本語のまま残す物：決まり手 kimarite と懸賞旗 kensho の名前（名前のデータ＝訳し方はあとで決める）・道具だけの字（venueView・demoLine・fp…）
+// ここに日本語のまま残す物：懸賞旗 kensho の名前（どの言語でも日本語）・道具だけの字（venueView・demoLine・fp…）
 import { t } from '../i18n/index.js';
 
 export const T = {
@@ -38,7 +38,7 @@ export const T = {
   },
   retake: t('retake'),   // 同体のとき（11/29）
   retakeSub: t('retakeSub'),
-  kimarite: { oshidashi: '押し出し', tsukidashi: '突き出し', isamiashi: '勇み足', fumidashi: '踏み出し', tsukiotoshi: '突き落とし', oshitaoshi: '押し倒し', koshikudake: '腰砕け', dotai: '同体', hikiwake: '引き分け', yusei: '優勢' },
+  kimarite: { oshidashi: t('kima.oshidashi'), tsukidashi: t('kima.tsukidashi'), isamiashi: t('kima.isamiashi'), fumidashi: t('kima.fumidashi'), tsukiotoshi: t('kima.tsukiotoshi'), oshitaoshi: t('kima.oshitaoshi'), koshikudake: t('kima.koshikudake'), dotai: t('kima.dotai'), hikiwake: t('kima.hikiwake'), yusei: t('kima.yusei') },
   credits: [t('credits.sfx'), '"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0'],
   noWasm: t('noWasm'),
   venueView: (name) => `会場：${name || '番付どおり'}`,   // 道具の「本場所の会場」（試しだけ）
