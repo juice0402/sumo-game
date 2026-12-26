@@ -13,9 +13,12 @@ import { auraPreview } from './aura.js';
 import { patternFill, texImage } from './papertex.js';
 import { setupCanvas } from './ink.js';
 import { fitText } from './roster.js';
+import { wordRomaji } from '../game/names.js';
 import { playSfx } from './sound.js';
 import { createFukuBox } from './fukubox.js';
 import { createReveal, REVEAL_TIME } from './fukureveal.js';
+import { addSub, subOf, TL } from './sub.js';
+import { tj } from '../i18n/index.js';
 
 const KIND_ORDER = ['word', 'title', 'paper', 'aura', 'dohyo'];
 const pct = (x) => `${x.toFixed(2)}%`;
@@ -112,14 +115,23 @@ export function initFuku(cb) {
     openBtn.textContent = !left ? T.fukuDone : st.koban < KOBAN.price ? T.fukuShort : T.fukuOpen(KOBAN.price);
   }
 
+  // 札の名前：大きい字は日本語・小さい訳をそえる（四股名の語はローマ字）
+  function nameOf(it) {
+    if (it.kind === 'word') return { big: it.name, sub: TL ? wordRomaji(it.id) : '' };
+    const key = it.kind === 'dohyo' ? 'dohyo.' + it.id.slice(2) : `${it.kind}.${it.id}`;
+    return { big: tj(key), sub: subOf(key) };
+  }
   function paintReveal(it, st) {
     const tier = tierOf(it.id);
     reveal.dataset.tier = it.tier;
     reveal.dataset.kind = it.kind;
-    $('fk-tier').textContent = tier.name;   // 判子の色は札の段で（style.css の --stamp）
+    $('fk-tier').textContent = tj('tier.' + tier.id);   // 判子の色は札の段で（style.css の --stamp）
     $('fk-kind').textContent = it.kind === 'word' ? `${kindName('word')}${T.dot}${it.part === 'kami' ? T.part.kami : T.part.shimo}` : kindName(it.kind);
+    if (TL) $('fk-kind').textContent = tier.name + T.dot + $('fk-kind').textContent;   // 段の訳（判子は日本語のまま）
     $('fk-new').textContent = T.fukuNew;
-    fitText($('fk-name'), it.name);
+    const nm = nameOf(it);
+    fitText($('fk-name'), nm.big);
+    addSub($('fk-name'), nm.sub);
     const ctx = auraCv.getContext('2d');
     ctx.clearRect(0, 0, auraCv.width, auraCv.height);
     if (it.kind === 'paper') drawShapeThumb(cv, shape(st), false, it.id);
@@ -180,13 +192,14 @@ export function initFuku(cb) {
       const h = document.createElement('h2');
       const stamp = document.createElement('i');
       stamp.className = 'hanko brush';
-      stamp.textContent = r.tier.name;
+      stamp.textContent = tj('tier.' + r.tier.id);
       stamp.style.color = r.tier.color;
       const rate = document.createElement('b');
       rate.textContent = pct(r.rate);
       const sub = document.createElement('small');
       sub.textContent = r.items.length ? T.fukuTierSub(r.items.length, pct(r.rate / r.items.length)) : T.fukuDone;
       h.append(stamp, rate, sub);
+      addSub(stamp, subOf('tier.' + r.tier.id));
       sec.appendChild(h);
       // 種類ごとの数と確率だけ（名前は出さない＝何が入っているかは開けてのおたのしみ・11/26 しょーくん）
       for (const k of KIND_ORDER) {

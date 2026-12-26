@@ -16,6 +16,8 @@ import zhHant from './zh-Hant.json' with { type: 'json' };
 export const LANGS = ['ja', 'en', 'de', 'fr', 'es', 'pt-BR', 'ko', 'zh-Hans', 'zh-Hant'];
 export const TABLES = { ja, en, de, fr, es, 'pt-BR': ptBR, ko, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
 const TEST_LANG = 'xx';
+// 言語の名前（その言語の字で・訳さない）。設定の「ことば」のならびも LANGS の順
+export const LANG_NAMES = { ja: '日本語', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', 'pt-BR': 'Português (Brasil)', ko: '한국어', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文' };
 
 // 端末の言語（zh-TW など）→ LANGS の言語（なければ null）
 export function matchLang(tag) {
@@ -55,12 +57,19 @@ export function pseudo(v) {
   });
 }
 
+// 端末の言語のならび：アプリ（ios-kobo）が渡す window.APP_LANGS があれば、それを先に（配列か「,」でつないだ字）→ navigator.languages
+export function deviceLangs(win, nav) {
+  const a = win && win.APP_LANGS, n = nav || {};
+  const app = typeof a === 'string' ? a.split(',').map((s) => s.trim()) : Array.isArray(a) ? a : [];
+  return [...app, ...(n.languages && n.languages.length ? n.languages : [n.language])].filter((s) => typeof s === 'string' && s);
+}
+
 function detect() {
   if (typeof document === 'undefined') return 'ja';   // サーバーと点検（Node）は日本語
   let q = null, saved = null, device = [];
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* */ }
   try { saved = (JSON.parse(localStorage.getItem('sumo-proto-v1') || '{}') || {}).lang; } catch (e) { /* */ }   // 保存は game/save.js（ここが先に動くので、じかに読む）
-  try { device = [...(navigator.languages || [navigator.language])]; } catch (e) { /* */ }
+  try { device = deviceLangs(window, navigator); } catch (e) { /* */ }
   return pickLang({ q, saved, device });
 }
 
@@ -81,6 +90,14 @@ export function lookup(tables, key, vars) {
 }
 const chain = [table(cur), TABLES.en, ja];
 export function t(key, vars) { return lookup(chain, key, vars); }
+// 名前の字 → キー（どの言語の字でも）。前の取組記録など、字で残っている物を、いまの言語で出すため。prefix：'title.' など
+const back = {};
+export function keyOf(prefix, text) {
+  if (!text) return null;
+  const m = back[prefix] || (back[prefix] = new Map());
+  if (!m.size) for (const tb of [table(cur), ...Object.values(TABLES)]) for (const [k, v] of Object.entries(tb)) if (k.startsWith(prefix) && typeof v === 'string' && !m.has(v)) m.set(v, k);
+  return m.get(text) || null;
+}
 // いつも日本語の字（大きい筆文字用）
 export function tj(key, vars) { return lookup([ja], key, vars); }
 
@@ -89,11 +106,12 @@ export const KEEP_JA = new Set([
   // 画面とシートの見出し（page.html の h1。見出しを足したらここにも）
   'html.heya', 'html.shobu', 'html.roster', 'html.edit', 'html.dohyoJungyo', 'bzTitle', 'html.dohyo', 'html.chomen', 'html.settei',
   'html.select', 'html.shikona', 'html.cut', 'mode.keiko', 'html.fuku', 'fukuOdds', 'titleList', 'html.rights', 'html.report',
-  'html.hiki', 'html.agree', 'html.mizu', 'html.license',
+  'html.hiki', 'html.agree', 'html.mizu', 'html.license', 'html.lang',
   'html.rikishi',                     // 部屋のメニュー（のこりの4つは見出しと同じキー）。「勝負」の掛け声も html.shobu
   'mode.jungyo', 'mode.honbasho',     // 勝負の札（稽古は見出しと同じキー）
-  'win', 'lose', 'draw',              // 判子
-  ...Object.keys(ja).filter((k) => /^(kima|title|rank)\./.test(k)),   // 決まり手・称号・番付
+  'win', 'lose', 'draw', 'retake',    // 判子・取り直し
+  // 決まり手・称号・番付と、大きい筆で出す名前（紙質・気・土俵・CPU の形・福箱の段）
+  ...Object.keys(ja).filter((k) => /^(kima|title|rank|paper|aura|dohyo|cpu|tier)\.|^stage\.\w+\.name$/.test(k)),
 ]);
 
 // 画面のもと（page.html）の字を入れかえる：data-t＝中の字・data-t-aria＝aria-label・data-t-ph＝placeholder。
@@ -102,6 +120,7 @@ export const KEEP_JA = new Set([
 export function applyText(root) {
   if (cur === 'ja') return;
   document.documentElement.lang = cur;
+  document.documentElement.classList.add('tl');   // 日本語のほかの言語（見た目は ui/style.css のいちばん下）
   const get = (el, at) => { const v = t(el.getAttribute(at)); return Array.isArray(v) ? v[0] : v; };
   for (const el of root.querySelectorAll('[data-t]')) {
     if (KEEP_JA.has(el.getAttribute('data-t')) && el.tagName !== 'BUTTON') { el.dataset.sub = get(el, 'data-t'); continue; }

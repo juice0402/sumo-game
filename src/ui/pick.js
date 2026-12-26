@@ -4,6 +4,8 @@ import { CPU_SHAPES } from '../data/cpu-shapes.js';
 import { T } from '../data/text.js';
 import { makeQueue } from '../sim/runner.js';
 import { setupCanvas, paperPiece } from './ink.js';
+import { addSub, subOf } from './sub.js';
+import { tj } from '../i18n/index.js';
 
 // paper：紙質（data/papers.js の id）
 export function drawShapeThumb(cv, pts, flip = false, paper = null) {
@@ -42,7 +44,8 @@ export function initPick({ getShape, getDrive, setDrive, onFight, onBack }) {
   let queue = null, raf = 0;
 
   foesEl.innerHTML = CPU_SHAPES.map((s) =>
-    `<button class="foe" type="button" data-id="${s.id}"><canvas></canvas><b>${s.name}</b><span class="marks" id="mk-${s.id}"></span></button>`).join('');
+    `<button class="foe" type="button" data-id="${s.id}"><canvas></canvas><b>${tj('cpu.' + s.id)}</b><span class="marks" id="mk-${s.id}"></span></button>`).join('');
+  for (const el of foesEl.children) addSub(el.querySelector('b'), subOf('cpu.' + el.dataset.id));
   foesEl.addEventListener('click', (e) => {
     const b = e.target.closest('.foe');
     if (b) { stop(); onFight(CPU_SHAPES.find((s) => s.id === b.dataset.id)); }

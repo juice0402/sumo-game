@@ -6,21 +6,21 @@ import { STAGES } from '../data/stages.js';
 import { TITLES, TITLE_ACH, TITLE_START } from '../data/titles.js';
 import { PAPERS, PAPER_DEFAULT } from '../data/papers.js';
 import { AURAS, AURA_DEFAULT } from '../data/auras.js';
-import { DOHYO } from '../data/dohyo.js';
 import { SHIKONA, SHIKONA_START } from '../data/shikona.js';
 import { CPU_SHAPES } from '../data/cpu-shapes.js';
 import { FUKU_ITEMS, tierOf } from '../game/fukubako.js';
 import { achProgress } from '../game/titles.js';
-import { canReplay } from '../game/log.js';
-import { wordText } from '../game/names.js';
+import { canReplay, logWho } from '../game/log.js';
+import { wordText, wordRomaji } from '../game/names.js';
 import { drawShapeThumb, thumbAuraBox } from './pick.js';
 import { auraPreview } from './aura.js';
 import { drawDohyoSwatch } from './fuku.js';
 import { sameSize } from './roster.js';
 import { choose } from './choose.js';
+import { addSub, subOf, nameParts, TL } from './sub.js';
+import { tj } from '../i18n/index.js';
 
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const titleName = (id) => (TITLES.find((t) => t.id === id) || {}).t || '';
 
 // cb：{ getState(), getOwned()＝持っている物の Set（道具の「ぜんぶ持っている」もふくむ）, onReplay(取組) }
 export function initChomen(cb) {
@@ -48,13 +48,15 @@ export function initChomen(cb) {
       const ok = canReplay(e);
       const c = mk(ok ? 'button' : 'div', 'chb' + (ok ? '' : ' old'));
       if (ok) { c.type = 'button'; c.dataset.i = i; }
-      const S = STAGES[e.stage];
+      const S = STAGES[e.stage], wl = e.w === 'a' ? 'win' : e.w === 'b' ? 'lose' : 'draw';
+      const a = nameParts(logWho(e.a).name), b = nameParts(logWho(e.b).name);   // いまの言語の字で（id で残してある）
       c.appendChild(mk('small', '', T.mode[e.mode] + (e.mode === 'jungyo' && S ? T.dot + S.name : '')));
       const mid = mk('span', 'mid');
-      mid.appendChild(mk('i', 'hanko brush ' + (e.w === 'a' ? 'win' : e.w === 'b' ? 'lose' : 'draw'), e.w === 'a' ? T.win : e.w === 'b' ? T.lose : T.draw));
-      mid.appendChild(mk('b', 'brush', e.a.name));
+      mid.appendChild(mk('i', 'hanko brush ' + wl, tj(wl)));
+      mid.appendChild(mk('b', 'brush', a.big));
       c.appendChild(mid);
-      c.appendChild(mk('span', 'sub', T.logVs(e.b.name) + (T.kimarite[e.km] ? T.dot + T.kimarite[e.km] : '')));
+      if (a.sub) c.appendChild(mk('small', 'tr', a.sub));
+      c.appendChild(mk('span', 'sub', T.logVs(b.say) + (T.kimarite[e.km] ? T.dot + T.kimarite[e.km] : '')));
       c.appendChild(mk('em', '', ok ? T.logWhen(e.t) : T.logOld));
       list.appendChild(c);
     });
@@ -75,7 +77,8 @@ export function initChomen(cb) {
         else if (p) now = T.achNow(p.n, p.of);
       }
       c.appendChild(mk('small', '', now));
-      c.appendChild(mk('b', 'brush', got ? titleName(id) : T.titleUnknown));
+      c.appendChild(mk('b', 'brush', got ? tj('title.' + id) : T.titleUnknown));
+      if (got) addSub(c.lastChild, subOf('title.' + id));
       c.appendChild(mk('span', '', TITLE_ACH[id]));
       list.appendChild(c);
     }
@@ -84,12 +87,14 @@ export function initChomen(cb) {
 
   // 図鑑：種類ごと。持っている物は小さな見本（紙質＝力士の形・気＝気の見本・土俵＝箱の見本・称号と語＝字）
   const fukuIds = (k) => FUKU_ITEMS.filter((it) => it.kind === k).map((it) => it.id);
+  // 名前：大きい字は日本語（tj）・小さい訳（sub）。四股名の語はローマ字の読み
+  const named = (k, id, o = {}) => ({ id, name: tj(`${k}.${id}`), sub: subOf(`${k}.${id}`), ...o });
   function zkItems() {
-    if (kind === 'paper') return Object.keys(PAPERS).map((id) => ({ id, name: PAPERS[id].name, start: id === PAPER_DEFAULT }));
-    if (kind === 'aura') return Object.keys(AURAS).filter((id) => id !== AURA_DEFAULT).map((id) => ({ id, name: AURAS[id].name }));
-    if (kind === 'dohyo') return [{ id: 'kami', key: 'kami', name: DOHYO.kami.name, start: true }, ...fukuIds('dohyo').map((id) => ({ id, key: id.slice(2), name: DOHYO[id.slice(2)].name }))];
-    if (kind === 'title') return TITLES.map((t) => ({ id: t.id, name: t.t, start: t.id === TITLE_START, how: TITLE_ACH[t.id] }));
-    return ['kami', 'shimo'].flatMap((g) => SHIKONA[g].map((w) => ({ id: w.id, name: wordText(w.id), start: SHIKONA_START.includes(w.id) })));
+    if (kind === 'paper') return Object.keys(PAPERS).map((id) => named('paper', id, { start: id === PAPER_DEFAULT }));
+    if (kind === 'aura') return Object.keys(AURAS).filter((id) => id !== AURA_DEFAULT).map((id) => named('aura', id));
+    if (kind === 'dohyo') return [named('dohyo', 'kami', { key: 'kami', start: true }), ...fukuIds('dohyo').map((id) => named('dohyo', id.slice(2), { id, key: id.slice(2) }))];
+    if (kind === 'title') return TITLES.map((t) => named('title', t.id, { start: t.id === TITLE_START, how: TITLE_ACH[t.id] }));
+    return ['kami', 'shimo'].flatMap((g) => SHIKONA[g].map((w) => ({ id: w.id, name: wordText(w.id), sub: TL ? wordRomaji(w.id) : '', start: SHIKONA_START.includes(w.id) })));
   }
   function paintZukan(st, has) {
     const words = kind === 'word';
@@ -101,9 +106,9 @@ export function initChomen(cb) {
       const got = it.start || has.has(it.id);
       const c = mk('div', 'chi' + (got ? ' got' : ' not'));
       const tier = it.start || it.how ? null : tierOf(it.id);
-      c.appendChild(mk('small', '', it.start ? T.zkStart : it.how ? T.zkBout : tier ? T.zkFuku : ''));
+      c.appendChild(mk('small', '', it.start ? T.zkStart : it.how ? T.zkBout : tier ? T.zkFuku + (TL ? T.dot + tier.name : '') : ''));
       const mid = mk('span', 'mid');
-      if (tier && !got) { const h = mk('i', 'hanko brush', tier.name); h.style.color = tier.color; mid.appendChild(h); }
+      if (tier && !got) { const h = mk('i', 'hanko brush', tj('tier.' + tier.id)); h.style.color = tier.color; mid.appendChild(h); }
       mid.appendChild(mk('b', 'brush', got ? it.name : T.titleUnknown));
       if (got && !words && kind !== 'title') {
         const box = mk('span', 'sw');
@@ -114,6 +119,7 @@ export function initChomen(cb) {
         draws.push([cv, it]);
       }
       c.appendChild(mid);
+      if (got && it.sub) mid.after(mk('small', 'tr', it.sub));
       if (it.how && !got) c.appendChild(mk('span', '', it.how));   // 実績の称号：条件をはっきり
       list.appendChild(c);
     }

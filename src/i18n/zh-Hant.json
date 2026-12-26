@@ -201,6 +201,8 @@
  "html.bgm": "音樂",
  "html.sfx": "音效",
  "html.enshutsu": "特效",
+ "html.lang": "語言",
+ "langAuto": "跟隨裝置",
  "html.rights": "版權聲明",
  "html.rightsSub": "授權條款・使用條款",
  "html.wipeSub": "重置力士、排名和小判",

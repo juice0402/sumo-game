@@ -7,6 +7,10 @@ import { CONFIG_VERSION } from '../data/config.js';
 import { STAGES } from '../data/stages.js';
 import { LOG_MAX } from '../data/settings.js';
 import { checkShape } from '../geom/check.js';
+import { BANZUKE } from '../data/banzuke.js';
+import { CPU_SHAPES } from '../data/cpu-shapes.js';
+import { validShikona, validTitle, shikonaText, titleText } from './names.js';
+import { t, keyOf } from '../i18n/index.js';
 
 const MODES = ['jungyo', 'honbasho', 'keiko'];
 
@@ -20,7 +24,26 @@ export function stageSig(id) {
   return (h >>> 0).toString(16);
 }
 
-const who = (w, pts) => ({ pts, name: String((w && w.name) || ''), sub: String((w && w.sub) || ''), rank: String((w && w.rank) || '') });
+// 四股名・称号・番付は id でも残す（12/26 多言語：見るときの言語の字で出す・logWho）。前の記録は字（name・sub・rank）だけ
+//   ids：四股名の語の id 3つ・ti：称号の id・ri：番付の番号（data/banzuke.js のならび）・cpu：CPU の形の id
+const who = (w, pts) => {
+  const o = { pts, name: String((w && w.name) || ''), sub: String((w && w.sub) || ''), rank: String((w && w.rank) || '') };
+  if (!w) return o;
+  if (validShikona(w.ids)) o.ids = w.ids.slice();
+  if (validTitle(w.ti)) o.ti = w.ti;
+  if (Number.isInteger(w.ri) && BANZUKE[w.ri]) o.ri = w.ri;
+  if (CPU_SHAPES.some((c) => c.id === w.cpu)) o.cpu = w.cpu;
+  return o;
+};
+// 残した1人 → いまの言語の { name, sub, rank }。id がない前の記録は、字から名前のキーをさがす（なければ字のまま）
+const nowText = (prefix, s) => { const k = keyOf(prefix, s); return k ? t(k) : s; };
+export function logWho(w) {
+  return Object.assign({}, w, {
+    name: w.ids ? shikonaText(w.ids) : w.cpu ? CPU_SHAPES.find((c) => c.id === w.cpu).name : nowText('cpu.', w.name),
+    sub: w.ti ? titleText(w.ti) : nowText('title.', w.sub),
+    rank: w.ri >= 0 ? BANZUKE[w.ri].name : nowText('rank.', w.rank),
+  });
+}
 
 // 取組が終わったときの1番。o：{ mode, stage, look, venue, upset, drive, seed, me（形）, foe（形）, a・b（{ name, sub, rank }）,
 //   papers・auras（[a, b]）, winner（'a'・'b'・''）, kind（決着の種類）, kima（決まり手）, t（日時の ms）, sid（サーバーの取組の id） }

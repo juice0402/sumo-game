@@ -98,6 +98,7 @@ export const T = {
   shortOpt: t('shortOpt'),         // 演出を短く：切・入
   wipe: t('wipe'),   // 押すたびに次へ。3つめで消す
   // 権利表記（設定 → 権利表記）。[名前, 使う所, ライセンス]。全文は assets/ の licenses（ビルドが作る）
+  langAuto: t('langAuto'),   // 設定の「ことば」のいちばん上（言語の名前は i18n/index.js の LANG_NAMES）
   rights: [
     ['Yuji Syuku', t('rights.fude'), 'SIL Open Font License 1.1'],
     ['Zen Kaku Gothic New', t('rights.gothic'), 'SIL Open Font License 1.1'],

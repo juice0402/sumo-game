@@ -1,7 +1,7 @@
 // 巡業（土俵巡業の予定）・番付（本場所）・力士選出の画面
 import { T } from '../data/text.js';
 import { STAGES } from '../data/stages.js';
-import { DOHYO, dohyoShort } from '../data/dohyo.js';
+import { DOHYO } from '../data/dohyo.js';
 import { PHYS } from '../data/config.js';
 import { drawDohyoSwatch } from './fuku.js';
 import { loadDohyoTextures, texImage } from './papertex.js';
@@ -9,6 +9,8 @@ import { BANZUKE } from '../data/banzuke.js';
 import { schedule, slotLeftMin } from '../game/jungyo.js';
 import { rankOf, nextRank } from '../game/rating.js';
 import { renderSlots, headText, fitText, setN, sameSize } from './roster.js';
+import { addSub, subOf } from './sub.js';
+import { tj } from '../i18n/index.js';
 
 function hhmm(ms) { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
 
@@ -23,7 +25,8 @@ function stageCard(id, big) {
   const draw = () => drawDohyoSwatch(sw, S.look, Object.assign({}, PHYS, S.phys));   // 狭小土俵は箱の形も
   requestAnimationFrame(draw);   // 画面に入って大きさが決まってから描く
   if (DOHYO[S.look] && DOHYO[S.look].top.img && !texImage(DOHYO[S.look].top.img)) loadDohyoTextures([S.look]).then(() => requestAnimationFrame(draw));   // 巡業の土俵の絵は、読めたら描きなおす
-  fitText(el.querySelector('b'), S.name);
+  fitText(el.querySelector('b'), tj(`stage.${id}.name`));
+  addSub(el.querySelector('b'), subOf(`stage.${id}.name`));
   el.querySelector('span').textContent = S.note;
   setN(el.querySelector('span'));
   return el;
@@ -57,11 +60,13 @@ export function initJungyo() {
 
 export function initBanzuke() {
   return {
-    // st：保存の中身（rate・hon）／title：見出し（番付 or 本場所）
+    // st：保存の中身（rate・hon）／title：見出しの言葉のキー（番付 or 本場所）
     show(st, title) {
-      headText(document.getElementById('bz-h'), title);
+      headText(document.getElementById('bz-h'), tj(title), subOf(title));
       const r = rankOf(st.rate), nx = nextRank(st.rate);
-      fitText(document.getElementById('bz-rank'), r.name);
+      const big = document.getElementById('bz-rank');
+      fitText(big, tj('rank.' + r.id));
+      addSub(big, subOf('rank.' + r.id));
       document.getElementById('bz-rate').textContent = String(st.rate);
       document.getElementById('bz-rec').textContent = T.mode.honbasho + ' ' + T.rec(st.hon);
       document.getElementById('bz-next').textContent = nx ? T.toNext(nx.name, nx.min - st.rate) : T.top;
@@ -72,10 +77,11 @@ export function initBanzuke() {
         if (b.id === r.id) li.className = 'on';
         const n = document.createElement('b');
         n.className = 'brush';
-        n.textContent = b.name;
+        n.textContent = tj('rank.' + b.id);
         const m = document.createElement('span');
         m.textContent = Number.isFinite(b.min) ? String(b.min) : '';
         li.append(n, m);
+        addSub(n, subOf('rank.' + b.id));
         ol.appendChild(li);
       }
       document.getElementById('bz-world').textContent = T.honNote;
@@ -87,8 +93,10 @@ export function initBanzuke() {
 export function initDohyoPick() {
   return {
     show(o) {
-      document.getElementById('dy-name').textContent = DOHYO[o.cur].name;
-      setN(document.getElementById('dy-name'));
+      const nm = document.getElementById('dy-name');
+      nm.textContent = tj('dohyo.' + o.cur);
+      setN(nm);
+      addSub(nm, subOf('dohyo.' + o.cur));
       const list = document.getElementById('dy-list');
       list.textContent = '';
       for (const key of o.own) {
@@ -96,7 +104,8 @@ export function initDohyoPick() {
         b.type = 'button';
         b.className = key === o.cur ? 'on' : '';
         b.innerHTML = '<b class="brush fit"></b><canvas></canvas>';
-        b.querySelector('b').textContent = dohyoShort(key);
+        b.querySelector('b').textContent = tj(`dohyo.${key}.short`);
+        addSub(b.querySelector('b'), subOf(`dohyo.${key}.short`));
         b.addEventListener('click', () => o.onPick(key, b));
         list.appendChild(b);
       }
@@ -112,8 +121,10 @@ export function initSelect() {
   return {
     // o：{ mode, stage, drawn（抽選したか）, slots, active, rec（部屋の番付・レート・勝敗のひとこと）, onPick(i) }
     show(o) {
-      document.getElementById('sel-mode').textContent = T.mode[o.mode];
-      setN(document.getElementById('sel-mode'));
+      const md = document.getElementById('sel-mode');
+      md.textContent = tj('mode.' + o.mode);
+      setN(md);
+      addSub(md, subOf('mode.' + o.mode));
       const S = STAGES[o.stage];
       document.getElementById('sel-stage').textContent = o.drawn ? T.jungyoDraw(S.name) + T.dot + S.note : T.stageLine(S.name, S.note);
       setN(document.getElementById('sel-stage'));

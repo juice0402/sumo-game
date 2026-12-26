@@ -8,6 +8,8 @@ import { drawShapeThumb, thumbAuraBox } from './pick.js';
 import { auraPreview } from './aura.js';
 import { fitText } from './roster.js';
 import { choose } from './choose.js';
+import { addSub, subOf, nameParts } from './sub.js';
+import { tj } from '../i18n/index.js';
 
 export function initHeya(cb) {
   const on = (id, f) => document.getElementById(id).addEventListener('click', f);
@@ -56,7 +58,9 @@ export function initHeya(cb) {
       document.getElementById('home-koban').textContent = T.koban(st.koban);
       cv.hidden = !s;
       el.querySelector('small').textContent = s ? titleText(s.title) : '';
-      fitText(el.querySelector('b'), s ? shikonaText(s.shikona) : T.needRikishi);
+      const nameEl = el.querySelector('b'), nm = s ? nameParts(shikonaText(s.shikona)) : { big: tj('needRikishi'), sub: subOf('needRikishi') };
+      fitText(nameEl, nm.big);
+      addSub(nameEl, nm.sub);
       el.querySelector('em').textContent = s ? T.rateLine(rankOf(st.rate).name, st.rate) : '';
       if (s) drawShapeThumb(cv, s.shape, false, s.paper);
       if (aura) aura.stop();

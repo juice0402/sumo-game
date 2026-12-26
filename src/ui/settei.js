@@ -4,6 +4,8 @@ import { VOL, WIPE_WAIT, CONFIRM_GAP } from '../data/settings.js';
 import { setVolume, playSfx } from './sound.js';
 import { setMusicVolume } from './bgm.js';
 import { adPrivacy, openAdPrivacy } from './ad.js';
+import { addSub, TL } from './sub.js';
+import { tj, curLang, setLang, LANGS, LANG_NAMES } from '../i18n/index.js';
 
 // c：{ state, save, onWipe（Promise・だめなら理由のひとこと）, issueCode（Promise → コード）, transfer（コード → Promise） }
 export function initSettei(c) {
@@ -38,13 +40,14 @@ export function initSettei(c) {
   // データを消す：押すたびに「ほんとうに消す？」→「もう一度で消す」→ 消す。WIPE_WAIT 秒たつか画面を出なおすと最初にもどる
   const wipeBtn = $('st-wipe'), wipeName = wipeBtn.querySelector('b');
   // 権利表記とデータを消すの字の大きさは、いちばん長い字に合わせてそろえる（押して字が変わっても大きさは同じ）
-  const nMax = Math.max(...T.wipe.map((w) => Array.from(w).length), Array.from($('st-rights').querySelector('b').textContent).length);
-  for (const b of [wipeName, $('st-rights').querySelector('b')]) b.style.setProperty('--n', String(nMax));
+  const wipeJa = tj('wipe'), nMax = Math.max(...wipeJa.map((w) => Array.from(w).length), Array.from(tj('html.rights')).length);
+  for (const b of [wipeName, $('st-rights').querySelector('b'), $('st-lang').querySelector('b')]) b.style.setProperty('--n', String(nMax));
   let step = 0, timer = 0, stepAt = 0;
   // たしかめの次の1回は CONFIRM_GAP 秒あけてから（連打で「データを消す」を通らない・11/30）
   const tooSoon = (at) => performance.now() - at < CONFIRM_GAP * 1000;
   const paintWipe = () => {
-    wipeName.textContent = T.wipe[step];
+    wipeName.textContent = wipeJa[step];
+    addSub(wipeName, TL && T.wipe[step], 'in');
     wipeBtn.classList.toggle('on', step > 0);   // たしかめ中は列ごと朱
   };
   const resetWipe = () => { clearTimeout(timer); step = 0; paintWipe(); };
@@ -97,6 +100,24 @@ export function initSettei(c) {
     }).then(() => { hkBusy = false; });
   });
 
+  // ことば（12/26）：いちばん上＝端末に合わせる（保存は null）・ほかは言語ごとの字で。いまえらんでいる物に朱の印。えらぶと保存して読みなおす
+  const lang = $('s-lang'), lgList = $('lg-list');
+  $('st-langnow').textContent = LANG_NAMES[curLang()] || curLang();
+  for (const l of [null, ...LANGS]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ghost';
+    if (l) b.lang = l;
+    b.textContent = l ? LANG_NAMES[l] : T.langAuto;
+    b.addEventListener('click', () => { if (l === state.lang) lang.hidden = true; else setLang(l); });
+    lgList.appendChild(b);
+  }
+  $('st-lang').addEventListener('click', () => {
+    [null, ...LANGS].forEach((l, i) => lgList.children[i].setAttribute('aria-pressed', String(l === state.lang)));
+    lang.hidden = false;
+  });
+  $('lg-close').addEventListener('click', () => { lang.hidden = true; });
+
   // 利用規約・プライバシーポリシー・お問い合わせは ios-kobo のページへのリンク（a.lnk・場所は data/net.js の LINKS・app.js が入れる）
 
   // 権利表記と、ライセンスの全文（assets/ の licenses を読む。index.html を軽くするため・ネットの外は読まない）
@@ -136,6 +157,6 @@ export function initSettei(c) {
 
   return {
     show() { paintBgm(); paintVol(); paintShort(); resetWipe(); note(''); },
-    close() { rights.hidden = true; lic.hidden = true; hiki.hidden = true; resetWipe(); resetGo(); note(''); applyVol(); },   // データを消したあとも呼ぶ（音の大きさをいまの state に）
+    close() { rights.hidden = true; lic.hidden = true; lang.hidden = true; hiki.hidden = true; resetWipe(); resetGo(); note(''); applyVol(); },   // データを消したあとも呼ぶ（音の大きさをいまの state に）
   };
 }

@@ -18,6 +18,8 @@ import { texImage, loadDohyoTextures } from './papertex.js';
 import { makeFoe } from '../game/foe.js';
 import { createAura } from './aura.js';
 import { drawShapeThumb } from './pick.js';
+import { t, tj } from '../i18n/index.js';
+import { TL, SEP, addSub, subOf, nameParts, pairOf, pairLine, textLen } from './sub.js';
 
 const TAU = Math.PI * 2;
 // 一定の速さでまわり、最後だけゆっくり止まる（0〜1 → 0〜1）
@@ -37,7 +39,9 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   const cv = document.getElementById('bout-cv');
   const names = document.getElementById('names');
   const cutin = document.getElementById('cutin');
-  const cutWord = cutin.querySelector('.word'), cutGo = cutWord.innerHTML;   // 「勝負」（取り直しのときだけ字をかえる）
+  const cutWord = cutin.querySelector('.word');
+  if (TL) { const sm = cutWord.querySelector('small'); sm.className = 'tr'; sm.textContent = t('html.shobu'); }   // 掛け声は日本語のまま・下の小さい字だけ訳
+  const cutGo = cutWord.innerHTML;   // 「勝負」（取り直しのときだけ字をかえる）
   const sname = document.getElementById('stagename');
   const resEl = document.getElementById('result');
   const stamp = document.getElementById('r-big');
@@ -78,10 +82,13 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   let stage = null, st = null, raf = 0, curLook = null;
   const btn = (id) => document.getElementById(id);
   // 名前：小さい称号の下に四股名
+  // ほかの言語では、称号は「日本語 訳」・四股名の下に小さいローマ字の読み（ui/sub.js）
   function setName(el, who) {
+    const nm = nameParts(who.name);
     el.textContent = '';
-    if (who.sub) { const sm = document.createElement('small'); sm.textContent = who.sub; el.appendChild(sm); }
-    el.appendChild(document.createTextNode(who.name));
+    if (who.sub) { const sm = document.createElement('small'); sm.textContent = pairLine('title.', who.sub); el.appendChild(sm); }
+    el.appendChild(document.createTextNode(nm.big));
+    addSub(el, nm.sub, 'in');
   }
 
   function stop() {
@@ -183,7 +190,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     setName(document.getElementById('n-a'), a);
     setName(document.getElementById('n-b'), b);
     // 上の名前は、左右で同じ大きさ（長いほうに合わせて、半分の幅に収める・11/26 しょーくん「見切れる」「統一感」）
-    const nLen = (w) => Array.from(w.name || '').length;
+    const nLen = (w) => textLen(nameParts(w.name || '').big);
     names.style.setProperty('--n', String(Math.max(4, nLen(a), nLen(b))));
     // 本場所の吊り屋根があるときは、まん中の紋にかからないよう少し内がわまで（11/29 夜のデバッグ・長い四股名がスマホで紋にかかっていた）
     names.classList.toggle('mon', typeof opt.venue === 'number' && opt.venue >= 0 && VENUE[Math.min(VENUE.length - 1, opt.venue)].roof > 0);
@@ -223,7 +230,9 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const sn = opt.mode === 'jungyo';
     if (sn) {
       document.getElementById('sn-mode').textContent = T.mode.jungyo;
-      document.getElementById('sn-name').textContent = S.name;
+      const snName = document.getElementById('sn-name'), snKey = `stage.${STAGES[opt.stage] ? opt.stage : 'hyojun'}.name`;
+      snName.textContent = tj(snKey);
+      addSub(snName, subOf(snKey));
       document.getElementById('sn-note').textContent = S.note;
     }
     st = {
@@ -257,16 +266,18 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   // 本場所のカットイン：名前・番付・称号を入れておく（絵は出す瞬間に描く＝見えないと大きさがはかれない）
   function setVs(me, foePts, a, b, papers, short) {
     // 東西の名前は同じ大きさ（長いほうに合わせる）
-    const n = String(Math.max(4, Array.from(a.name).length, Array.from(b.name).length));
-    const fill = (side, who) => {
+    const an = nameParts(a.name), bn = nameParts(b.name);
+    const n = String(Math.max(4, textLen(an.big), textLen(bn.big)));
+    const fill = (side, who, nm) => {
       const el = vsEl.querySelector('.vs-' + side);
-      el.querySelector('small').textContent = [who.rank, who.sub].filter(Boolean).join(T.gap);
+      el.querySelector('small').textContent = [pairLine('rank.', who.rank), pairLine('title.', who.sub)].filter(Boolean).join(SEP);
       const nb = el.querySelector('b');
-      nb.textContent = who.name;
+      nb.textContent = nm.big;
+      addSub(nb, nm.sub);
       nb.style.setProperty('--n', n);
     };
-    fill('a', a);
-    fill('b', b);
+    fill('a', a, an);
+    fill('b', b, bn);
     vsEl.classList.toggle('short', short);
     vsEl._draw = () => {
       const cvs = vsEl.querySelectorAll('canvas');
@@ -461,8 +472,9 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     fx.splash((f[o] + f[o + 3]) / 2, Math.max(0.15, (f[o + 1] + f[o + 4]) / 2 - ry + 0.3), 1.1, 0);
     playSfx('taiko-end', { vol: 0.7 });
     cutin.classList.remove('go', 'retake');
-    cutWord.textContent = T.retake;
-    const sm = document.createElement('small'); sm.textContent = T.retakeSub; cutWord.appendChild(sm);
+    cutWord.textContent = tj('retake');
+    const sm = document.createElement('small'); sm.textContent = TL ? T.retake + T.dot + T.retakeSub : T.retakeSub;
+    if (TL) sm.className = 'tr'; cutWord.appendChild(sm);
     s.hold = s.short ? LOOK.retakeHoldShort : LOOK.retakeHold;
     cutin.style.setProperty('--rt', s.hold + 's');
     void cutin.offsetWidth;   // 帯の動きをはじめから
@@ -545,10 +557,13 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     s.shown = true;
     bgmFade(BGM_BOUT.resultOut);   // 結果は曲なし（次の画面でまた流れる）
     const r = s.bout.result;
-    const name = (side) => (side === 'a' ? s.a.name : s.b.name);
+    const name = (side) => nameParts(side === 'a' ? s.a.name : s.b.name).say;   // 文の中の四股名は、ほかの言語ではローマ字の読み
     stamp.className = 'stamp brush ' + (r.winner === 'a' ? 'win' : r.winner === 'b' ? 'lose' : 'draw');
-    stamp.textContent = r.winner === 'a' ? T.win : r.winner === 'b' ? T.lose : T.draw;
-    kimaEl.textContent = (s.kima && T.kimarite[s.kima]) || '';
+    const wl = r.winner === 'a' ? 'win' : r.winner === 'b' ? 'lose' : 'draw', km = s.kima && T.kimarite[s.kima] ? 'kima.' + s.kima : '';
+    stamp.textContent = tj(wl);
+    addSub(stamp, subOf(wl), 'in');
+    kimaEl.textContent = km && tj(km);
+    s.kimaTr = addSub(kimaEl, km && subOf(km));   // 決まり手の訳は、筆の字の右どなりに小さく
     kindEl.textContent = T.kind[r.kind](r.loser ? name(r.loser) : '');
     placeKind();
     // 巡業・本場所：番付や戦績のひとこと
@@ -580,7 +595,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const btn = (sub && !sub.hidden ? sub : pair).getBoundingClientRect();
     const floor = btn.top - g.top - 8;   // 箱の下はここより上
     const hasK = !!kimaEl.textContent && kr.height > 0;
-    const x0 = Math.min(kr.left, sr.left) - g.left - 8, x1 = kr.right - g.left + 8, kBottom = kr.bottom - g.top + 10;
+    const x0 = Math.min(kr.left, sr.left) - g.left - 8, x1 = (s.kimaTr ? s.kimaTr.getBoundingClientRect().right : kr.right) - g.left + 8, kBottom = kr.bottom - g.top + 10;
     const P = s.phys, h = P.ringHalf, f = s.rec.f, o = (s.rec.n - 1) * 8, ry = f[o + 6], q = [0, 0];
     const measure = (lift, far) => {
       stage.view(0, LOOK.elev, far, lift);
@@ -623,14 +638,14 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     ttlEl.textContent = '';
     ttlEl.classList.remove('in');
     if (!list.length && !promo) return;
-    const group = (label, names) => {
+    const group = (label, names, prefix) => {
       const sm = document.createElement('small');
       sm.textContent = label;
       ttlEl.appendChild(sm);
-      for (const t of names) { const b = document.createElement('b'); b.className = 'brush'; b.textContent = t; ttlEl.appendChild(b); }
+      for (const x of names) { const b = document.createElement('b'); b.className = 'brush'; const [big, tr] = pairOf(prefix, x); b.textContent = big; ttlEl.appendChild(b); addSub(b, tr); }
     };
-    if (promo) group(T.promoGain, [promo]);
-    if (list.length) group(T.titleGain, list.slice(0, promo ? 1 : 2));
+    if (promo) group(T.promoGain, [promo], 'rank.');
+    if (list.length) group(T.titleGain, list.slice(0, promo ? 1 : 2), 'title.');
     ttlEl.classList.toggle('two', !!promo && list.length > 0);   // 2つ並ぶときは字を少し小さく（決まり手にかからない）
     void ttlEl.offsetWidth;
     ttlEl.classList.add('in');

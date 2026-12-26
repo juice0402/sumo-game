@@ -201,6 +201,8 @@
  "html.bgm": "音乐",
  "html.sfx": "音效",
  "html.enshutsu": "特效",
+ "html.lang": "语言",
+ "langAuto": "跟随设备",
  "html.rights": "版权信息",
  "html.rightsSub": "许可协议与使用条款",
  "html.wipeSub": "重置力士、段位和小判金",

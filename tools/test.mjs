@@ -460,6 +460,41 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
     const p = I.pseudo(s), n = [...s].filter((c) => /[\u3005\u3041-\u309f\u30a1-\u30fa\u30fc-\u30ff\u3400-\u9fff]/.test(c)).length;
     ok(!JP.test(p) && p.length >= n * 3 && p.length <= n * 3 + (s.length - n) * 3 && (s.match(/\{\w+\}|\n|\d/g) || []).join() === (p.match(/\{\w+\}|\n|\d/g) || []).join(), `言葉：xx がおかしい: ${k}「${p}」`);
   }
+  // どの言語の表も ja と同じ形：キー・入れかえの印・改行の数・配列の長さ。向きを変える見えない字などがまざっていない
+  for (const [l, tb] of Object.entries(I.TABLES)) {
+    for (const k of Object.keys(ja)) if (!(k in tb)) ok(false, `言葉：${l} にキーがない: ${k}`);
+    for (const [k, v] of Object.entries(tb)) {
+      if (!(k in ja)) { ok(false, `言葉：${l} に余りのキー: ${k}`); continue; }
+      const A = [].concat(ja[k]), B = [].concat(v), marks = (x) => (x.match(/\{\w+\}/g) || []).sort().join();
+      ok(Array.isArray(v) === Array.isArray(ja[k]) && A.length === B.length, `言葉：${l} の配列の長さがちがう: ${k}`);
+      B.forEach((x, i) => {
+        ok(typeof x === 'string' && x.trim() !== '' || A[i].trim() === '', `言葉：${l} がからっぽ: ${k}`);
+        ok(marks(x) === marks(A[i] || ''), `言葉：${l} の入れかえの印がちがう: ${k}`);
+        ok((x.match(/\n/g) || []).length === ((A[i] || '').match(/\n/g) || []).length, `言葉：${l} の改行の数がちがう: ${k}`);
+        ok(!/[\u200b-\u200f\u202a-\u202e\ufeff]/.test(x), `言葉：${l} に見えない字: ${k}`);
+      });
+    }
+    // 字から名前をさがす（keyOf）ので、同じ種類の名前はかさならない
+    for (const pre of ['title.', 'rank.', 'cpu.']) { const vs = Object.keys(tb).filter((k) => k.startsWith(pre)).map((k) => tb[k]); ok(new Set(vs).size === vs.length, `言葉：${l} の ${pre} に同じ名前がある`); }
+    ok(I.LANG_NAMES[l], `言語の名前がない: ${l}`);
+  }
+  // アプリの言語（window.APP_LANGS）は端末の言語より先・配列でも字でも
+  ok(I.deviceLangs({ APP_LANGS: ['de-DE'] }, { languages: ['ja'] }).join() === 'de-DE,ja' && I.deviceLangs({ APP_LANGS: 'ko-KR, en' }, { language: 'ja' }).join() === 'ko-KR,en,ja' && I.deviceLangs({}, { languages: [], language: 'fr' }).join() === 'fr' && I.deviceLangs(null, null).length === 0, '言葉：APP_LANGS');
+  // 帳面の取組記録：id で残し、前の記録（字だけ・どの言語の字でも）も読める
+  {
+    const { logEntry, cleanLog, logWho } = await import('../src/game/log.js');
+    const { nameParts, textLen } = await import('../src/ui/sub.js');
+    const o = { mode: 'keiko', stage: 'hyojun', seed: 1, me: Dc.CPU_SHAPES[0].pts, foe: Dc.CPU_SHAPES[1].pts, winner: 'a', kind: 'out', a: { name: 'x', sub: 'Rookie', ids: ['k_yama', 't_no', 's_o'], ti: 'ti_oshi', rank: 'Juryo', ri: 4 }, b: { name: 'Octopus', cpu: 'tako' } };
+    const e = cleanLog(JSON.parse(JSON.stringify([logEntry(o)])))[0];
+    ok(e.a.ids.join() === 'k_yama,t_no,s_o' && e.a.ti === 'ti_oshi' && e.a.ri === 4 && e.b.cpu === 'tako', '取組記録：id で残っていない');
+    const wa = logWho(e.a), wb = logWho(e.b);
+    ok(wa.name === '山の王' && wa.sub === '押しの一手' && wa.rank === '十両' && wb.name === 'タコ', `取組記録：id から字（${wa.name} ${wa.sub} ${wa.rank} ${wb.name}）`);
+    const old = logWho({ pts: [], name: '山の王', sub: 'Rookie', rank: '横綱' }), odd = logWho({ pts: [], name: 'なぞ', sub: 'なぞ', rank: '' });
+    ok(old.name === '山の王' && old.sub === '新弟子' && old.rank === '横綱' && odd.name === 'なぞ' && odd.sub === 'なぞ' && odd.rank === '', '取組記録：前の記録（字だけ）');
+    const bad = cleanLog([Object.assign({}, e, { a: Object.assign({}, e.a, { ids: ['x'], ti: 'x', ri: 99, cpu: 'x' }) })])[0].a;
+    ok(!('ids' in bad) && !('ti' in bad) && !('ri' in bad) && !('cpu' in bad), '取組記録：知らない id を残している');
+    ok(nameParts('山の王').sub === '' && nameParts('山の王').big === '山の王' && textLen('Ab王') === 3, '日本語のときは小さい訳を出さない');
+  }
   // 保存：lang（表の決まりの言語だけ・ほかは null）
   const { loadState, saveData } = await import('../src/game/save.js');
   const had = globalThis.localStorage;

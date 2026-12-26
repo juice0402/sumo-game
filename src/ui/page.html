@@ -116,6 +116,7 @@
     <div class="setcols frame2 cols tall">
       <div class="setcol two"><div class="vl"><small data-t="html.bgm">曲</small><div class="vseg brush" id="st-bgm"><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="2"></button></div></div><div class="vl"><small data-t="html.sfx">効果音</small><div class="vseg brush" id="st-vol"><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="2"></button></div></div></div>
       <div class="setcol"><small data-t="html.enshutsu">演出</small><div class="vseg brush" id="st-short"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div></div>
+      <button class="modecard" id="st-lang" type="button"><b class="brush" data-t="html.lang">ことば</b><span id="st-langnow"></span></button>
       <button class="modecard" id="st-rights" type="button"><b class="brush" data-t="html.rights">権利表記</b><span data-t="html.rightsSub">ライセンス・利用規約</span></button>
       <button class="modecard" id="st-wipe" type="button"><b class="brush"></b><span data-t="html.wipeSub">力士・番付・小判をはじめから</span></button>
     </div>
@@ -220,6 +221,12 @@
   <section id="s-titles" class="sheet" hidden>
     <header class="bar"><button id="ti-close" class="round" type="button" aria-label="とじる" data-t-aria="html.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush" data-t="titleList">称号の手に入れ方</h1></header>
     <div class="body" id="ti-list"></div>
+  </section>
+
+  <!-- ことば（設定から・12/26）：言語の一覧。えらぶと保存して読みなおす（ui/settei.js・i18n/index.js の setLang） -->
+  <section id="s-lang" class="sheet" hidden>
+    <header class="bar"><button id="lg-close" class="round" type="button" aria-label="とじる" data-t-aria="html.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush" data-t="html.lang">ことば</h1></header>
+    <div class="body"><div class="rplist lglist" id="lg-list"></div></div>
   </section>
 
   <!-- 権利表記（設定から）：使っている物の名前とライセンス。全文は s-license（assets/ の licenses を読む） -->

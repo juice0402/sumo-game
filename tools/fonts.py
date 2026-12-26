@@ -39,6 +39,10 @@ BASE = (
 )
 
 
+# 数える言葉の表：日本語とラテン文字の言語。韓国語・中国語は端末の字で出すので数えない（fontcheck.mjs と同じ）
+TABLES = tuple(l + '.json' for l in ('ja', 'en', 'de', 'fr', 'es', 'pt-BR'))
+
+
 # コメントを外す（字を少なくして軽くする）。fontcheck.mjs の stripComments と同じ3つの決まり
 def strip_comments(t):
     t = re.sub(r'/\*[\s\S]*?\*/', '', t)
@@ -49,7 +53,7 @@ def strip_comments(t):
 def src_chars():
     s = set()
     for p in sorted((ROOT / 'src').rglob('*')):
-        if p.is_file() and (p.suffix in ('.js', '.html', '.css') or p.name == 'ja.json'):   # 言葉の表は日本語だけ（fontcheck.mjs と同じ）
+        if p.is_file() and (p.suffix in ('.js', '.html', '.css') or p.name in TABLES):   # 言葉の表（fontcheck.mjs の TABLES と同じ）
             s |= set(strip_comments(p.read_text('utf-8')))
     return s
 
