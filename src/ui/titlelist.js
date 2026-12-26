@@ -4,25 +4,29 @@
 import { T } from '../data/text.js';
 import { TITLES, TITLE_ACH, TITLE_START } from '../data/titles.js';
 import { tierOf } from '../game/fukubako.js';
+import { addSub, subOf } from './sub.js';
+import { tj } from '../i18n/index.js';
 
 // cb：{ getOwned()＝持っている語と称号の Set }
 export function initTitleList(cb) {
   const sheet = document.getElementById('s-titles'), body = document.getElementById('ti-list');
-  const nameOf = (id) => (TITLES.find((t) => t.id === id) || {}).t || id;
 
   function row(id, how, stamp, has) {
     const p = document.createElement('p');
     p.className = has ? 'has' : 'not';
     const b = document.createElement('b');
     b.className = 'brush';
-    b.textContent = has ? nameOf(id) : T.titleUnknown;
+    b.textContent = has ? tj('title.' + id) : T.titleUnknown;
+    if (has) addSub(b, subOf('title.' + id), 'in');
     p.appendChild(b);
     if (stamp) {
       const i = document.createElement('i');
       i.className = 'hanko brush';
-      i.textContent = stamp.name;
+      i.textContent = tj('tier.' + stamp.id);
       i.style.color = stamp.color;
       p.appendChild(i);
+      const tr = addSub(i, subOf('tier.' + stamp.id));
+      if (tr) p.insertBefore(tr, i);   // 段の訳は判子の左
     } else {
       const s = document.createElement('span');
       s.textContent = how;

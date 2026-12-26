@@ -6,6 +6,11 @@ import { checkShape } from '../geom/check.js';
 import { OTEHON } from '../data/cpu-shapes.js';
 import { COL, setupCanvas, tornRect, fiberPattern, polyPath, paperPiece, inkStroke } from './ink.js';
 import { playSfx } from './sound.js';
+import { TL } from './sub.js';
+import { curLang } from '../i18n/index.js';
+
+// 絵の中の小さい字：韓国語・中国語は端末の字（同梱の字は日本語なので）
+const FONT = /^(ko|zh)/.test(curLang()) ? 'system-ui, sans-serif' : '"Zen Kaku Gothic New", sans-serif';
 
 const OK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 const NG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -75,7 +80,7 @@ export function initCut({ onDecide }) {
       const p0 = tx(path.pts[0]), r = (5.5 + 1.5 * Math.sin(t * 2.2)) * dpr;
       ctx.fillStyle = COL.shu;
       ctx.beginPath(); ctx.arc(p0[0], p0[1], r, 0, Math.PI * 2); ctx.fill();
-      ctx.font = `500 ${12 * dpr}px "Zen Kaku Gothic New", sans-serif`;
+      ctx.font = `500 ${12 * dpr}px ${FONT}`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(T.cutHere, p0[0] - 12 * dpr, p0[1]);
@@ -173,9 +178,9 @@ export function initCut({ onDecide }) {
         ctx.fillRect(lay.ox, lay.oy + z.y0 * s, pw, (z.y1 - z.y0) * s);
       }
       ctx.fillStyle = cut ? 'rgba(238,233,222,0.5)' : 'rgba(32,30,27,0.4)';
-      ctx.font = `${13 * dpr}px "Zen Kaku Gothic New", sans-serif`;
+      ctx.font = `${13 * dpr}px ${FONT}`;
       ctx.textAlign = 'right';
-      for (const z of check.zones) ctx.fillText(T.zone[z.key], lay.ox - 4 * dpr, lay.oy + ((z.y0 + z.y1) / 2) * s + 5 * dpr);
+      if (!TL) for (const z of check.zones) ctx.fillText(T.zone[z.key], lay.ox - 4 * dpr, lay.oy + ((z.y0 + z.y1) / 2) * s + 5 * dpr);
     }
     // 切った形
     if (cut) {
@@ -208,6 +213,18 @@ export function initCut({ onDecide }) {
           ctx.moveTo(q[0] + r, q[1] - r); ctx.lineTo(q[0] - r, q[1] + r);
           ctx.stroke();
         }
+      }
+    }
+    // ほかの言語の上・中・下：長い字は左のはしの外に出るので、点線の内がわの左上に。紙の下にかくれないよう、さいごに墨の下地をしいて
+    if (cut && check && TL) {
+      ctx.font = `500 ${12 * dpr}px ${FONT}`;
+      ctx.textAlign = 'left';
+      for (const z of check.zones) {
+        const x = lay.ox, y = lay.oy + z.y0 * s, w = ctx.measureText(T.zone[z.key]).width;
+        ctx.fillStyle = COL.sumi;
+        ctx.fillRect(x, y, w + 10 * dpr, 19 * dpr);
+        ctx.fillStyle = COL.washi2;
+        ctx.fillText(T.zone[z.key], x + 5 * dpr, y + 14 * dpr);
       }
     }
     if (demo && !cut) drawDemo(ctx, dpr);   // 点線は描いている線の下に

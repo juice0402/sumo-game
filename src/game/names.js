@@ -20,6 +20,16 @@ export function shikonaRomaji(ids) {
     return isWord(id) && WORD[id].g === 'tsunagi' ? y : y.slice(0, 1).toUpperCase() + y.slice(1);
   }).filter(Boolean).join(' ');
 }
+// 1語の読み（くるくる・図鑑の語にそえる）
+export function wordRomaji(id) { const y = SHIKONA_YOMI[id] || ''; return isWord(id) && WORD[id].g !== 'tsunagi' ? y.slice(0, 1).toUpperCase() + y.slice(1) : y; }
+// 四股名の字 → 語の id（字だけで残っている物の読みを出すため。なければ null）
+export function shikonaIds(text) {
+  for (const k of SHIKONA.kami) {
+    if (!text || !text.startsWith(k.t)) continue;
+    for (const l of SHIKONA.tsunagi) for (const s of SHIKONA.shimo) if (k.t + l.t + s.t === text) return [k.id, l.id, s.id];
+  }
+  return null;
+}
 export function titleText(id) { return TITLE[id] ? TITLE[id].t : ''; }
 // 選ぶ画面に出す字（つなぎの「なし」も見えるように）
 export function wordLabel(id) { const t = wordText(id); return t || (WORD[id] ? T.linkNone : ''); }

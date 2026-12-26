@@ -2,13 +2,15 @@
 import { T } from '../data/text.js';
 import { SHIKONA } from '../data/shikona.js';
 import { TITLES } from '../data/titles.js';
-import { shikonaText, titleText, wordText } from '../game/names.js';
+import { shikonaText, titleText, wordText, wordRomaji } from '../game/names.js';
 import { CONFIRM_GAP } from '../data/settings.js';
 import { PAPERS } from '../data/papers.js';
 import { AURAS } from '../data/auras.js';
 import { drawShapeThumb, thumbAuraBox } from './pick.js';
 import { createRoller } from './roller.js';
 import { auraPreview } from './aura.js';
+import { addSub, subOf, nameParts, textLen } from './sub.js';
+import { t, tj } from '../i18n/index.js';
 
 // 縦書きの名前：字の数を --n に入れて、列の高さに収まる大きさにする（CSS の font-size が --n を使う）
 export function fitText(el, text) {
@@ -17,10 +19,11 @@ export function fitText(el, text) {
   el.classList.add('fit');
 }
 // 字の数だけ入れる（大きさは CSS が、入れ物の高さ 100cqh と --n から決める＝どの画面の高さでも1列に収まる）
-export function setN(el) { el.style.setProperty('--n', String(Math.max(2, Array.from(el.textContent).length))); }
+// 字の数は textLen（ui/sub.js）：ほかの言語のラテン文字は横倒しになるので、幅で数える
+export function setN(el) { el.style.setProperty('--n', String(Math.max(2, textLen(el.textContent)))); }
 // ならんだ字の大きさをそろえる：いちばん字の多いものの --n をみんなに
 export function sameSize(els) {
-  const n = Math.max(2, ...[...els].map((e) => Array.from(e.textContent).length));
+  const n = Math.max(2, ...[...els].map((e) => textLen(e.textContent)));
   for (const e of els) e.style.setProperty('--n', String(n));
 }
 // 力士の編集の名前：字の大きさはいつも同じ（11/26 しょーくん「A＝固定」）。大きさは、2列に折ったときの
@@ -46,11 +49,13 @@ function paintEdName(el, ids) {
   el.appendChild(document.createTextNode(b));
 }
 // 縦の見出し：中の span に字を入れて --n を
-export function headText(h1, text) {
+// sub：小さい訳（日本語のほかの言語だけ・同じ縦の行の下に。--tr＝その高さのぶん、大きい字をひかえる）
+export function headText(h1, text, sub) {
   let sp = h1.querySelector('span');
   if (!sp) { h1.textContent = ''; sp = document.createElement('span'); h1.appendChild(sp); }
   sp.textContent = text;
   setN(sp);
+  if (addSub(sp, sub)) h1.style.setProperty('--trn', String(textLen(sub)));
 }
 
 // 力士のカード（部屋の力士・力士選出で使う）。番付表の1列＝1力士。opt：{ onPick(i, ボタン), emptyOk }
@@ -67,10 +72,13 @@ export function renderSlots(el, slots, opt) {
     if (s) {
       b.innerHTML = '<canvas></canvas><span class="who"><small></small><b class="brush"></b><em></em></span>';
       b.querySelector('small').textContent = titleText(s.title);
-      fitText(b.querySelector('b'), shikonaText(s.shikona));
+      const nm = nameParts(shikonaText(s.shikona));
+      fitText(b.querySelector('b'), nm.big);
+      addSub(b.querySelector('b'), nm.sub);
     } else {
       b.innerHTML = '<span class="plus brush">＋</span><span class="who"><b class="brush"></b><em></em></span>';
-      fitText(b.querySelector('b'), T.slotEmpty);
+      fitText(b.querySelector('b'), tj('slotEmpty'));
+      addSub(b.querySelector('b'), subOf('slotEmpty'));
       b.querySelector('em').textContent = opt.emptyOk ? T.slotCut : '';
     }
     b.addEventListener('click', () => opt.onPick(i, b));
@@ -83,9 +91,11 @@ export function renderSlots(el, slots, opt) {
 
 // ドラムに並べる語。has：持っている語（Set）。えらべるのはその中だけ（11/26：ほかの語は、あとで手に入れる）
 function itemsOf(g, has) {
-  if (g === 'title') return TITLES.filter((t) => has.has(t.id)).map((t) => ({ id: t.id, label: t.t }));
-  return SHIKONA[g].filter((w) => has.has(w.id)).map((w) => ({ id: w.id, label: wordText(w.id) || T.rollNone }));
+  if (g === 'title') return TITLES.filter((t) => has.has(t.id)).map((x) => nameItem('title', x.id));
+  return SHIKONA[g].filter((w) => has.has(w.id)).map((w) => (wordText(w.id) ? { id: w.id, label: wordText(w.id), sub: wordRomaji(w.id) } : { id: w.id, label: tj('rollNone'), sub: t('rollNone') }));
 }
+// 名前の物（称号・紙質・気）：大きい字は日本語・小さい訳をそえる（sub は日本語のとき出さない＝roller.js）
+const nameItem = (kind, id) => ({ id, label: tj(`${kind}.${id}`), sub: t(`${kind}.${id}`) });
 
 // 力士の編集。cb：{ getSlot(i), getOwned()＝持っている語と称号の Set, getMise()＝{ papers, auras }（持っている紙質・気の id）, onChange(i), onRecut(i), onRetire(i), onDone() }
 // 「名前」と「見た目」（紙質・気＝11/26 福箱）の2つのドラムを、上の切りかえで
@@ -98,7 +108,9 @@ export function initEdit(cb) {
     const s = cb.getSlot(idx);
     if (!s) return;
     document.getElementById('ed-title').textContent = titleText(s.title);
-    paintEdName(document.getElementById('ed-name'), s.shikona);
+    const nameEl = document.getElementById('ed-name');
+    paintEdName(nameEl, s.shikona);
+    addSub(nameEl, nameParts(shikonaText(s.shikona)).sub);
   }
   // 画面が見えたとき・大きさが変わったときに、1列か2列かを決めなおす
   if (window.ResizeObserver) new ResizeObserver(() => { if (cb.getSlot(idx)) paintName(); }).observe(document.querySelector('#s-edit .hero'));
@@ -149,8 +161,8 @@ export function initEdit(cb) {
   for (const b of tabs) b.addEventListener('click', () => { if (b.dataset.tab !== tab) setTab(b.dataset.tab); });
   function setMise() {
     const s = cb.getSlot(idx), m = cb.getMise();
-    mise.paper.set(m.papers.map((id) => ({ id, label: PAPERS[id].name })), s.paper);
-    mise.aura.set(m.auras.map((id) => ({ id, label: AURAS[id].name })), s.aura);
+    mise.paper.set(m.papers.map((id) => nameItem('paper', id)), s.paper);
+    mise.aura.set(m.auras.map((id) => nameItem('aura', id)), s.aura);
     const left = (Object.keys(PAPERS).length - m.papers.length) + (Object.keys(AURAS).length - m.auras.length);
     document.getElementById('ed-locked').textContent = left ? T.lockedLook(left) : '';
   }

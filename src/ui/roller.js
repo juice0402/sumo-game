@@ -2,6 +2,7 @@
 // 1列＝たての一覧。指でまわすと真ん中の行に止まる（CSS の scroll-snap）。まわしている間も、真ん中の語がそのまま名前に入る。
 // 上下の行をタップすると、その語が真ん中へ。見た目は style.css の「くるくる」
 import { playSfx } from './sound.js';
+import { addSub } from './sub.js';
 
 // col：.rl-col（中に .rl-list）。onPick(id)：真ん中の語が変わった（指でまわしたときだけ）
 export function createRoller(col, onPick) {
@@ -19,7 +20,7 @@ export function createRoller(col, onPick) {
   // 字の大きさは列でそろえる：いちばん字の多い語（称号の8字 など）が列の幅に収まる大きさ（11/26 しょーくん「統一感」）
   function fit() {
     const w = list.clientWidth;
-    const n = Math.max(1, ...[...list.children].map((el) => Array.from(el.textContent).length));
+    const n = Math.max(1, ...items.map((it) => Array.from(it.label).length));
     const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;   // 画面の倍率（#46）
     list.style.setProperty('--fit', `${Math.min(20 * u, Math.floor((w * 0.9) / n))}px`);
   }
@@ -48,7 +49,7 @@ export function createRoller(col, onPick) {
   });
 
   return {
-    // items：[{ id, label }]・cur：いまの id・roll：true ならスロットのようにまわって止まる（おまかせ）
+    // items：[{ id, label, sub（小さい訳・日本語のほかの言語だけ、字の下に） }]・cur：いまの id・roll：true ならスロットのようにまわって止まる（おまかせ）
     set(newItems, cur) {
       items = newItems;
       list.textContent = '';
@@ -56,6 +57,7 @@ export function createRoller(col, onPick) {
         const el = document.createElement('div');
         el.className = 'rl-item';
         el.textContent = it.label;
+        addSub(el, it.sub, 'in');
         list.appendChild(el);
       }
       idx = Math.max(0, items.findIndex((x) => x.id === cur));

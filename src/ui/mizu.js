@@ -6,6 +6,7 @@ import { DON_VOL } from './choose.js';
 import { mizuNow, mizuLose, mizuFill } from '../game/mizu.js';
 import { adAvailable, adReady, adBusy, showRewardAd, initAd } from './ad.js';
 import { playSfx } from './sound.js';
+import { SEP } from './sub.js';
 
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5h9.6l-1.3 7.5H4.8z"/><path d="M12.4 14.3L20.8 3.8"/></svg>';
 const two = (n) => (n < 10 ? '0' + n : String(n));
@@ -45,7 +46,7 @@ export function initMizu(c) {
     $('mz-n').textContent = T.mizu.count(cur.n, MIZU.max);
     icons.forEach((el, i) => { el.setAttribute('class', i < cur.n ? 'on' : 'off'); });
     $('mz-time').textContent = cur.n >= MIZU.max ? T.mizu.full
-      : T.mizu.next(clock(cur.next)) + (cur.n < MIZU.max - 1 ? T.gap + T.mizu.all(long(cur.full)) : '');
+      : T.mizu.next(clock(cur.next)) + (cur.n < MIZU.max - 1 ? SEP + T.mizu.all(long(cur.full)) : '');
     $('mz-lead').hidden = cur.n > 0;
     // 動画のボタンはアプリだけ（橋の関数があるときだけ）。いっぱい・したく中・見ている間は押せない
     const has = adAvailable(), full = cur.n >= MIZU.max;

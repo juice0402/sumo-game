@@ -3,6 +3,7 @@
 //   相撲部屋 → 力士（3枠）→ 力士の編集（四股名・称号・切り直す・引退）
 import { T } from '../data/text.js';
 import { applyText, onSetLang } from '../i18n/index.js';
+import { addSub, nameParts, TL, SEP } from './sub.js';
 import { STAGES, HONBASHO_STAGE } from '../data/stages.js';
 import { setRapier } from '../sim/battle.js';
 import { loadState, saveState, saveData, newRikishi, addRec, wipeSave } from '../game/save.js';
@@ -24,7 +25,7 @@ import { choose, DON_VOL } from './choose.js';
 import { kobanFor, todayKey, ownedPapers, ownedAuras, ownedDohyo, shownItems } from '../game/fukubako.js';
 import { afterBout } from '../game/titles.js';
 import { initGameCenter, gcTitles, gcHonbasho } from '../game/gamecenter.js';
-import { logEntry, addLog } from '../game/log.js';
+import { logEntry, addLog, logWho } from '../game/log.js';
 import { serverNow, refresh, syncRikishi, startBout, reportMismatch, pushSave, issueCode, transfer, deleteRoom } from '../net/api.js';
 import { LINKS, TERMS_VER } from '../data/net.js';
 import { initReport } from './report.js';
@@ -42,6 +43,7 @@ import { initJungyo, initBanzuke, initSelect, initDohyoPick } from './match.js';
 import { unlockAudio, playSfx, sfxReady } from './sound.js';
 import { forScreen as bgmFor } from './bgm.js';
 import { applyButtonArt } from './btnart.js';
+import { initFit } from './fit.js';
 import { initShots } from './shots.js';
 
 applyText(document);   // 日本語のときは何もしない。ほかのつなぎより先に（見出しなどは字を読んで大きさを決める）
@@ -56,7 +58,9 @@ onSetLang((lang) => { state.lang = lang; save(); });
 initGameCenter(state);   // 開いたときに、持っている実績と最高記録を Game Center へ送りなおす（アプリだけ）
 const activeSlot = () => state.slots[state.active];
 const hasRikishi = () => state.slots.some(Boolean);
-const who = (s) => ({ name: shikonaText(s.shikona), sub: titleText(s.title) });
+// 名前・称号は字と、帳面に残す id（ids・ti。番付は rk で ri も）。帳面は id から、見るときの言語の字で出す（game/log.js の logWho）
+const who = (s) => ({ name: shikonaText(s.shikona), sub: titleText(s.title), ids: s.shikona, ti: s.title });
+const rk = (rate) => ({ rank: rankOf(rate).name, ri: rankIdx(rate) });
 // 取組のあと：実績の称号（11/26 しょーくん「C」）。新しく手に入れた称号の字を返す
 function titlesAfter(mode, r, kima, foeId) {
   const got = afterBout(state, { mode, winner: r.winner, kima, foeId, hour: new Date().getHours() });
@@ -140,15 +144,26 @@ function loadLibs() {
 
 function boot() {
   // 縦の見出し・メニューの字・勝負の説明は、どの画面の高さでも1列に収まる大きさに（CSS が 100cqh と --n から決める）
-  for (const h of document.querySelectorAll('.screen.v > .bar h1')) headText(h, h.textContent);
-  for (const el of document.querySelectorAll('.modecard b, .modecard span')) setN(el);
+  // 小さい訳（日本語のほかの言語だけ・i18n の applyText が data-sub に入れておく）：見出しと札のそばに
+  for (const h of document.querySelectorAll('.screen.v > .bar h1')) headText(h, h.textContent, h.dataset.sub);
+  for (const h of document.querySelectorAll('.sheet > .bar h1, #s-cut > .bar h1')) {
+    const ruby = TL && h.querySelector('small');   // 力水：読み・訳
+    if (ruby) { ruby.className = 'tr'; const big = h.firstChild.textContent.trim(); ruby.textContent = [...new Set([ruby.textContent, h.dataset.sub])].filter((x) => x !== big).join(T.dot); } else addSub(h, h.dataset.sub, 'in');
+  }
+  if (TL) {   // 四股名をさずかる：「入門」の印を力士の見本といっしょに（名前にかけない・style.css の .mmside）
+    const side = document.createElement('div'), mc = document.getElementById('mm-cv');
+    side.className = 'mmside';
+    mc.before(side);
+    side.append(mc, document.querySelector('.meihan'));
+  }
+  for (const el of document.querySelectorAll('.modecard b, .modecard span')) { setN(el); if (el.dataset.sub) addSub(el, el.dataset.sub, el.closest('.setcols') ? 'in' : 'after'); }
   // 部屋のメニューは、どの項目も同じ字の大きさ（いちばん長い字の数に合わせる・11/26 しょーくん「勝負と力士をつくるの大きさが違う」）
   const lbls = [...document.querySelectorAll('.menu .lbl')];
   const nMax = Math.max(...lbls.map((el) => Array.from(el.textContent).length));
-  for (const el of lbls) el.style.setProperty('--n', String(nMax));
+  for (const el of lbls) { el.style.setProperty('--n', String(nMax)); addSub(el, el.dataset.sub, 'after', true); }
   // 道具（試しのページだけ・index.html では toolsheet-off.js＝なし）。試しだけの切りかえを先に決めるので、はじめに
   const tools = initToolSheet({ state, save, activeSlot, loadLibs, home, repaintHome: () => heya.home(state), demo: (id) => demoBout(id), mizu: () => mizu });
-  let editSlot = 0, bzTitle = T.bzTitle, stamping = false;
+  let editSlot = 0, bzTitle = 'bzTitle', stamping = false;
   const venueLv = () => (state.venueView != null ? state.venueView : rankIdx(state.rate));   // 本場所の会場の番付（道具で見る番付をかえられる）
   // 切る：どの枠を切るか・切ったあとどこへ行くか
   let cutSlot = 0, afterCut = null, deciding = false;
@@ -186,7 +201,7 @@ function boot() {
       show('s-bout');
       const me = activeSlot();
       bout.start(me.shape, foe, state.seed++, {
-        mode: 'keiko', a: who(me), b: { name: foe.name }, papers: [me.paper], auras: [me.aura],
+        mode: 'keiko', a: who(me), b: { name: foe.name, cpu: foe.id }, papers: [me.paper], auras: [me.aura],
         // 稽古は戦績・小判なし。称号（研究熱心など）だけ
         onResult(r, kima, info) { const t = titlesAfter('keiko', r, kima, foe.id); logBout('keiko', me, foe, this, r, kima, info); save(); return { text: '', titles: t }; },
       });
@@ -195,8 +210,9 @@ function boot() {
   });
   onShow['s-pick'] = () => {
     pick.show();
-    const s = activeSlot();
-    fitText(document.getElementById('me-text'), s ? shikonaText(s.shikona) : T.yourShape);
+    const s = activeSlot(), me = document.getElementById('me-text'), nm = nameParts(s ? shikonaText(s.shikona) : T.yourShape);
+    fitText(me, nm.big);
+    addSub(me, nm.sub);
   };
 
   const bout = initBout({
@@ -233,7 +249,7 @@ function boot() {
     match = { mode, stage };
     if (fresh) go('s-select'); else show('s-select');
   }
-  const recLine = (mode) => (mode === 'honbasho' ? `${T.rateLine(rankOf(state.rate).name, state.rate)}${T.gap}${T.rec(state.hon)}` : T.rec(state.jun));
+  const recLine = (mode) => (mode === 'honbasho' ? `${T.rateLine(rankOf(state.rate).name, state.rate)}${SEP}${T.rec(state.hon)}` : T.rec(state.jun));
   onShow['s-select'] = () => {
     // 巡業は抽選ずみの土俵の箱（絵と大きさ）を、えらんでいるあいだに先に作っておく（11/28 夜 #19）
     if (match.mode === 'jungyo') loadLibs().then(() => bout.warm(-1, match.stage), () => {});
@@ -283,7 +299,7 @@ function boot() {
       mode: m.mode, stage: m.stage, drive: 'hop',   // オンラインはいつも「ぴょこぴょこ」（サーバーと同じ）
       reportId: res.id,   // 結果に「通報」（#34）
       // 本場所はカットインに番付も
-      a: Object.assign(who(me), { rank: before.name }), b: Object.assign(who(foe), { rank: rankOf(foe.rate).name }),
+      a: Object.assign(who(me), rk(res.rate.before)), b: Object.assign(who(foe), rk(foe.rate)),
       papers: [me.paper, foe.paper], auras: [me.aura, foe.aura],
       look: m.mode === 'honbasho' ? state.dohyo : null,   // 本場所は、えらんだ土俵スキン（見た目だけ）
       // 本場所の会場の飾り（番付が上がるほど賑やかに・11/27 しょーくん）。道具の「本場所の会場」で見る番付をかえられる
@@ -305,10 +321,10 @@ function boot() {
         pushSave(state, saveData(state));   // 引き継ぎ用に預ける（5分に1回まで・届かなくてもよい）
         if (m.mode === 'honbasho') {
           const after = rankOf(res.rate.after), d = res.rate.after - res.rate.before;
-          const move = after.min > before.min ? T.gap + T.promote(after.name) : after.min < before.min ? T.gap + T.demote(after.name) : '';
+          const move = after.min > before.min ? SEP + T.promote(after.name) : after.min < before.min ? SEP + T.demote(after.name) : '';
           return { text: T.rateGain(after.name, res.rate.after, d) + move + kbText, titles, promo: after.min > before.min ? after.name : null };
         }
-        return { text: `${STAGES[m.stage].name}${T.gap}${T.mode.jungyo} ${T.rec(state.jun)}` + kbText, titles };
+        return { text: `${STAGES[m.stage].name}${SEP}${T.mode.jungyo} ${T.rec(state.jun)}` + kbText, titles };
       },
     });
   }
@@ -320,7 +336,7 @@ function boot() {
     onRoster() { if (hasRikishi()) go('s-roster'); else startIntro(); },
     onShobu() { if (hasRikishi()) go('s-mode'); else startIntro(); },
     onJungyoMatch() { go('s-jungyo'); },   // 土俵巡業の予定は、巡業をえらんだ人だけが見る（11/25 部屋のメニューから外した）
-    onHonbasho() { bzTitle = T.mode.honbasho; go('s-banzuke'); },
+    onHonbasho() { bzTitle = 'mode.honbasho'; go('s-banzuke'); },
     onKeiko() { pick.resetMarks(); go('s-pick'); },
     onFuku() { go('s-fuku'); },
     onChomen() { go('s-chomen'); },
@@ -338,11 +354,12 @@ function boot() {
   });
   // 見た目の id（土俵スキン・紙質・気）は、今の一覧にない物ならいつもの物で（見た目だけ・勝敗は変わらない）
   function replay(e) {
+    const a = logWho(e.a), b = logWho(e.b);   // 名前・称号・番付は、いまの言語の字で
     show('s-bout');
-    bout.start(e.a.pts, { pts: e.b.pts, name: e.b.name }, e.seed, {
+    bout.start(a.pts, { pts: b.pts, name: b.name }, e.seed, {
       mode: e.mode, stage: e.stage, look: DOHYO[e.look] ? e.look : null, venue: e.venue, drive: e.drive, replay: true, homeLabel: T.toChomen,
       reportId: e.sid && state.online ? e.sid : null,   // オンラインの取組は帳面からも通報できる（#34）
-      a: { name: e.a.name, sub: e.a.sub, rank: e.a.rank }, b: { name: e.b.name, sub: e.b.sub, rank: e.b.rank },
+      a: { name: a.name, sub: a.sub, rank: a.rank }, b: { name: b.name, sub: b.sub, rank: b.rank },
       papers: e.pa.map((id) => (PAPERS[id] ? id : PAPER_DEFAULT)), auras: e.au.map((id) => (AURAS[id] ? id : AURA_DEFAULT)), cheer: { upset: e.up, test: false },
       onResult: () => ({ text: T.replayLine(T.logWhen(e.t)) }),
       onHome() { show('s-chomen'); },
@@ -375,8 +392,8 @@ function boot() {
         catch (e) { wipeLocalOnly = true; throw new Error(T.net.wipeFail); }
       }
       wipeLocalOnly = false;
-      wipeSave();
-      const { seed, lang } = state;   // 言語はのこす
+      const { seed, lang } = state;   // 言語はのこす（えらんでいれば、それだけ保存しなおす＝次に開いたときも同じ言語）
+      wipeSave(lang);
       for (const k of Object.keys(state)) delete state[k];
       Object.assign(state, loadState(), { seed, lang });
       tools.reset();
@@ -418,8 +435,10 @@ function boot() {
   let meimeiSlot = 0;
   onShow['s-meimei'] = () => {
     const s = state.slots[meimeiSlot];
+    const mm = document.getElementById('mm-name'), nm = nameParts(shikonaText(s.shikona));
     document.getElementById('mm-title').textContent = titleText(s.title);
-    fitText(document.getElementById('mm-name'), shikonaText(s.shikona));
+    fitText(mm, nm.big);
+    addSub(mm, nm.sub);
     drawShapeThumb(document.getElementById('mm-cv'), s.shape, false, s.paper);
     setTimeout(() => playSfx('sumi', { vol: 0.45 }), 380);
     setTimeout(() => playSfx('ton', { vol: 0.75 }), 1150);
@@ -509,6 +528,7 @@ function boot() {
 
   // 音は最初のタップのあとでないと鳴らせない
   document.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
+  initFit();   // 日本語のほかの言語だけ：入れ物に入らない字を小さく（ui/fit.js）
   show('s-title');
   // 物理と3Dを読んだら、少し待ってから3Dを先に用意する（はじめての取組がカクッとしない・11/27）
   loadLibs().then(() => setTimeout(() => bout.warm(), 300), () => {});

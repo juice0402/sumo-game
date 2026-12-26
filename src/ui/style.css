@@ -546,6 +546,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vseg button{border:0;border-radius:0;background:none;padding:10px 7px;font-size:min(21px,calc((100cqh - 120px) / 8.8));letter-spacing:.1em;line-height:1;white-space:nowrap;color:var(--dim);min-width:44px}
 .vseg button[aria-pressed=true]{background:var(--b-shuv) center/100% 100% no-repeat;color:var(--washi)}
 #st-wipe.on span{color:var(--washi)}
+/* ことば（12/26）で列が5つに：音の列（2行）を少し広く・ことばの列を少しせまく。筆の字の大きさは、4列だったときと同じ（列の幅から決める所を 5÷4 倍で） */
+.setcols>*{flex:1 1 0}.setcols>.two{flex-grow:1.2}.setcols>#st-lang{flex-grow:.8}
+.setcols .modecard b{font-size:min(40px,calc((100cqh - 32px) / (var(--n,3) * 1.2 + .1)),calc((125cqw - 61.75px) / 1.1))}
+.setcols #st-lang b{font-size:min(40px,calc((100cqh - 32px) / (var(--n,3) * 1.2 + .1)),calc((156.25cqw - 61.44px) / 1.1))}
+/* 言語の一覧（シート s-lang）：いまの物は字の下に朱の線＋朱の丸 */
+.lglist{gap:2px}
+.lglist .ghost{position:relative;padding-left:26px;font-size:18px}
+.lglist .ghost[aria-pressed=true]::before{content:"";position:absolute;left:6px;top:50%;width:11px;height:11px;margin-top:-8px;border-radius:50%;background:var(--shu)}
+.lglist :is([lang=ko],[lang^=zh]){font-family:system-ui,sans-serif}
 /* 権利表記と全文（シート）。名前は筆・使う所とライセンスは小さなゴシック */
 .rtlist{border-top:5px double var(--washi2);margin-top:12px}
 .sheet .rtlist p{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
@@ -607,3 +616,179 @@ a.ghost.lnk{display:inline-flex;align-items:center;text-decoration:none;cursor:p
 .zk-dohyo .sw{width:50px;height:36px}
 .chlist>.chosen::before{inset:0}
 .screen.enter .chlist>:nth-child(n+8){animation:none}
+
+/* ===== ほかの言語（多言語・案 A・12/26 しょーくん）=====
+   日本語のときは html に .tl がつかないので、ここから下は何も効かない（小さい訳 .tr も作られない＝ui/sub.js）。
+   大きい筆文字は日本語のまま・そばに小さい訳（.tr）。ラテン文字は縦の列の中で横倒し。ボタン・切りかえ・説明は訳だけ。
+   入りきらない字は ui/fit.js がちぢめる（10px まで） */
+.tl{--go:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--fu:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif}
+/* 同梱の字は日本語なので、韓国語・中国語は端末の字を先に（日本語のまま出す筆文字 .brush は Yuji Syuku のまま）。
+   縦書きの送りが正しい字を名前で先に（system-ui だけだと、縦の送りがほぼ0の字〔WenQuanYi など〕がえらばれて重なる端末がある・12/26 debug #1） */
+.tl:lang(ko){--go:"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--fu:var(--go)}
+.tl:lang(zh-Hans){--go:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;--fu:var(--go)}
+.tl:lang(zh-Hant){--go:"PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--fu:var(--go)}
+.tl body{font-family:var(--go)}
+.tl :is(.seal,.ghost,.rl-tabs button,.seg button,.vseg button,.catch,.result .kind){font-family:var(--fu)}
+.tl .tr.tr{flex:none;font:500 12px/1.3 var(--go);letter-spacing:.06em;color:var(--washi2);white-space:nowrap;text-align:start;margin:0;text-transform:none}
+/* ラテン文字だけの字は、まるごと横倒しに（そのままだと ’ が全角の幅で立って「L’ écurie」とあく） */
+.tl:not(:lang(ko),:lang(zh)) :is(.tr,.modecard span,.modecard small,.who small,.who em,.selhead span,.selhead em,.myrank .info,.stagecard span,.setcol small,.vseg button,.stagename small,.stagename span,.ttl-gain small,.fkmeta,.chlist small,.chlist span:not(.mid)){text-orientation:sideways}
+/* 見出し：縦の行の下に（金・大文字）。字の大きさは、訳の長さ（--trn）のぶんをひかえて決める */
+.tl .screen.v>.bar h1{display:flex;flex-direction:row;align-items:flex-start;gap:12px}
+.tl .screen.v>.bar h1>span{flex:none;font-size:min(var(--h1max),calc((100cqh - 26px - var(--trn,6) * 13.5px) / (var(--n,4) * 1.18 + .1)))}
+.tl .screen.v>.bar h1>.tr{font-size:11px;letter-spacing:.14em;color:var(--kin);text-transform:uppercase;align-self:center;margin-right:-4px}
+.tl :is(.sheet,#s-cut)>.bar h1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:6px 0}
+.tl :is(.sheet,#s-cut)>.bar h1>.tr{letter-spacing:.08em;color:var(--dim)}
+/* 部屋 */
+.tl .menu .seal{gap:10px;padding-bottom:8px}
+.tl .menu .lbl{letter-spacing:.32em;font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif}
+.tl .menu .lbl+.tr{writing-mode:horizontal-tb;font-size:11px;letter-spacing:.02em;text-align:center;margin-top:-4px}
+.tl .tr.same{visibility:hidden}   /* 大きい字と同じ訳：場所だけのこす */
+.tl .who .tr{letter-spacing:.06em}
+.tl :is(.mine,.meimei,.profile) .who{gap:6px}
+.tl .who small:not(.tr),.tl .mine .who em{font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.tl .slot .who em{font-size:11px;line-height:1.25;color:var(--dim)}
+.tl .slot .who{gap:3px}
+.tl .koban,.tl .mizu{font-size:13px}
+.tl .screen.v>.bar>.purse{max-width:100%;flex-wrap:wrap;row-gap:0}   /* 見出しの罫をまたがない：入らなければ力水を次の行に */
+@media (max-width:340px){.tl .purse{gap:0}.tl .purse :is(.koban,.mizu){font-size:12px;letter-spacing:0;gap:4px}.tl .purse .mizu{padding:0 4px}}
+/* 四股名をさずかる：「入門」の印は、読みの行がふえて名前にかかるので、力士の見本の上に（app.js が .mmside でつつむ） */
+.tl .mmside{position:relative;align-self:flex-end;flex:none;display:flex}
+.tl .mmside .meihan{left:50%;top:-34px}
+/* 勝負の札・設定の列 */
+.tl .modecard b{letter-spacing:.16em;font-size:min(40px,calc((100cqh - 32px) / (var(--n,3) * 1.2 + .1)),calc((100cqw - 74px) / 1.1))}
+.tl .modecard>.tr{color:var(--kin)}
+.tl .modecard span{font-size:11px;letter-spacing:.02em}
+.tl .modecard small:not(.tr){letter-spacing:.02em}
+.tl .setcols .modecard b{display:flex;align-items:center;gap:10px;letter-spacing:.1em;font-size:min(24px,calc((100cqh - 130px) / (var(--n,8) * 1.12)))}
+.tl .setcols .modecard b>.tr{color:var(--kin)}
+.tl #st-wipe.on b>.tr{color:var(--washi)}
+.tl .setcol small{letter-spacing:.04em}
+.tl .setcol.two .vl{gap:4px}
+.tl .setcol.two .vl small{inline-size:auto;min-inline-size:7.6em}
+.tl .vseg{gap:4px}
+.tl .vseg button{font-size:16px;letter-spacing:.03em;padding:10px 6px}
+.tl .setcol.two .vseg button{padding:10px 4px}
+/* ボタン：訳だけ・2行まで */
+.tl .seal,.tl .ghost{letter-spacing:.02em;line-height:1.15;text-wrap:balance}
+.tl .seal{font-size:17px;padding:0 26px}
+.tl .actions.pair .seal{font-size:16px;letter-spacing:.02em;white-space:normal;padding:4px 12px;max-width:190px}
+.tl #mz-adbox .seal{letter-spacing:.02em;white-space:normal;max-width:100%;padding:4px 40px}   /* 長い文は2行（筆の帯の先にかけない） */
+.tl .menu .seal{padding:28px 0 8px}
+.tl .rl-tabs{gap:14px}
+.tl .rl-tabs button{letter-spacing:.02em;padding:6px 5px 12px;white-space:nowrap}
+.tl #ch-tabs{gap:4px}
+.tl .chkinds{gap:0}
+.tl .chkinds button{letter-spacing:0;font-size:13px;padding:4px 5px 10px}
+.tl .seg button{padding:6px 14px}
+.tl :is(.note,.hint){text-wrap:balance}
+/* 力士の編集：名前の列に読みがふえるぶん広く・くるくるは字の下に訳 */
+.tl .profile .who{width:140px}
+.tl .roller{--row:38px}
+.tl .rl-heads span{letter-spacing:.04em}
+.tl .rl-item{flex-direction:column;line-height:1.05;font-size:min(16px,var(--fit,16px))}
+.tl .rl-item.sel{font-size:min(19px,var(--fit,19px))}
+.tl .rl-item .tr{font-size:10px;line-height:1.15;letter-spacing:.02em}
+.tl .rl-item.sel .tr{color:var(--washi)}
+.tl .rl-lock{letter-spacing:0}
+/* 巡業・番付・土俵えらび・選出 */
+.tl .stagecard{gap:5px}
+.tl .stagecard span{color:var(--dim);font-size:11px}
+.tl .srow{grid-template-columns:66px 1fr 1fr}
+.tl .srow span{font:500 13px/1.4 var(--go)}
+.tl .myrank{gap:12px}
+.tl .myrank .tr{writing-mode:vertical-rl;font-size:14px;color:var(--washi2);align-self:center}
+.tl .myrank .info{font-size:12px}
+.tl .ladder li{gap:5px;padding-top:18px}
+.tl .ladder li b{--room:120px}
+.tl .ladder li .tr{font-size:10px;letter-spacing:.02em;color:var(--dim)}
+.tl .ladder li.on .tr{color:var(--washi)}
+.tl .dyhero{gap:14px}
+.tl .dylist>*{gap:6px;padding-top:20px}
+.tl .dylist b{--max:22px;align-self:flex-start;margin-right:max(2px,calc(50cqw - 19px))}
+.tl .dylist .tr{position:absolute;right:calc(max(2px,calc(50cqw - 19px)) + 25px);top:20px;font-size:11px;letter-spacing:.02em}
+.tl .selhead{gap:6px}
+.tl .selhead .tr{color:var(--kin)}
+.tl .selhead span{font-size:12px}
+.tl .selhead em{font-size:13px;letter-spacing:.03em}
+.tl .selhero{gap:18px}
+/* 稽古 */
+.tl .me{gap:10px}
+.tl .me .tr{writing-mode:vertical-rl}
+.tl #b-all{max-width:96px;font-size:14px}
+.tl .foe b{font-size:22px;letter-spacing:.06em}
+.tl .foe{gap:4px}
+.tl .foe .tr{writing-mode:horizontal-tb;order:-1;font-size:10px;letter-spacing:0;text-align:center}
+/* 取組：上の名前の下に読み・決まり手の右どなりに訳・判子の下に訳 */
+.tl .names span{flex:1 1 0;min-width:0}
+.tl .names small{font-size:11px;font-family:var(--go)}
+.tl .np{display:inline-block;max-width:100%;max-height:100%}   /* 「日本語 訳」の1まとまり：折るときは、まとまりの間で先に（sub.js の putPairs） */
+.tl .names .tr{font-size:12px;color:var(--washi2);line-height:1.25}
+.tl .names span:last-child .tr{text-align:right}
+.tl .result{padding-top:calc(env(safe-area-inset-top,0px) + max(10vh, 98px))}
+.tl .result #b-report{top:calc(env(safe-area-inset-top,0px) + 78px)}
+.tl .kimarite+.tr{justify-self:start;writing-mode:vertical-rl;margin-top:14px;font-size:14px;color:var(--washi);text-shadow:2px 2px 0 var(--sumi),0 0 8px var(--sumi);opacity:0;animation:kindin .45s .5s forwards}
+.tl .stamp{position:relative}
+.tl .stamp .tr{position:absolute;top:calc(100% + 5px);right:50%;transform:translateX(50%);font-size:12px;letter-spacing:.02em;text-shadow:2px 2px 0 var(--sumi),0 0 8px var(--sumi)}
+.tl .cutin .word .tr{font:700 15px/1.2 var(--go);letter-spacing:.24em;text-transform:uppercase;text-align:center;margin-top:8px}
+.tl .cutin.retake .word .tr{letter-spacing:.04em;text-transform:none;width:max-content;max-width:calc(100vw - 24px);margin-inline:auto;padding:5px 12px;background:var(--sumi);color:var(--washi);text-shadow:none}   /* 斜めの帯の外に出るので、墨の下地 */
+.tl .result .r-sub{flex-wrap:nowrap}
+.tl .result .kind{font-size:17px;line-height:1.2}
+.tl .result .gain{font-size:12px;line-height:1.25;letter-spacing:0;max-width:calc(100vw - 28px);text-wrap:balance}
+.tl :is(.ttl-gain,.stagename){top:calc(env(safe-area-inset-top,0px) + 100px)}
+.tl .ttl-gain{gap:4px}
+.tl .ttl-gain small,.tl .stagename small{letter-spacing:.06em}
+.tl .ttl-gain .tr{animation:rise .4s 1.4s both;margin-right:0}
+/* 昇進と称号など2つ：訳は金の小さい字と同じ行に（列が 6 → 4）。まだ決まり手の訳にかかるときは、決まり手の訳を判子の下へ（bout.js の clearKima） */
+.tl .ttl-gain.dense{gap:3px;padding-left:8px}
+.tl .ttl-gain.dense b{font-size:clamp(24px,6.6vw,32px)}
+.tl .ttl-gain.dense small{font-size:11px;line-height:1.3;letter-spacing:.04em}
+.tl .ttl-gain.dense b+small{margin-right:6px}
+.tl .ttl-gain.dense small>.tr{animation:none;margin-block-start:0;margin-inline-start:.7em;font-size:1em}
+.tl .verdict.kl .kimarite{grid-row:1}
+.tl .verdict.kl .stamp{grid-row:1;grid-column:1}
+.tl .verdict.kl .kimarite+.tr{grid-column:1;grid-row:1;justify-self:end;margin:96px 6px 0 0}
+.tl .stagename{gap:5px}
+.tl .stagename .tr{font-size:13px;color:var(--washi2)}
+.tl .stagename span{font-size:12px;letter-spacing:.04em;color:var(--dim)}
+.tl .vs-who small{letter-spacing:.04em;white-space:nowrap;font-family:var(--go)}
+.tl .vs-who .tr{color:var(--washi2);font-size:13px}
+.tl .vs-who{gap:7px}
+/* 福箱 */
+.tl .fkface{gap:7px;padding:30px 16px}
+.tl .fkface>.tr{writing-mode:vertical-rl;font-size:14px;color:var(--ink)}
+.tl .fkmeta{letter-spacing:.02em;gap:10px}
+.tl .fkprev{width:min(38cqw,56cqh * .75)}
+/* 札の二重の罫の中に、名前・訳・見本・種類の4列が入るように：札を少し広く・名前の大きさは札の幅からも決める */
+.tl .fkreveal .fkcardw{width:min(94cqw,var(--cardh) * .52)}
+.tl .fkreveal:not([data-kind=word]):not([data-kind=title]) .fkcardw{width:min(94cqw,var(--cardh) * .7)}
+.tl .fkreveal[data-kind=dohyo] .fkprev{width:min(38cqw,40cqh)}
+.tl .fkreveal .fkface{gap:6px;padding:30px 18px}
+.tl .fkreveal .fkface>b{--max:min(64px,25cqw)}
+.tl .fkreveal:is([data-kind=word],[data-kind=title]) .fkface>b{--max:min(96px,48cqw)}
+.tl .fkreveal[data-tier=tokujo] .fkface>b{padding:16px 6px}
+.tl .fkreveal .fkmeta{line-height:1.3}
+.tl .odds h2{gap:8px;flex-wrap:wrap}
+.tl .odds p b{letter-spacing:.02em}
+/* シート：称号の手に入れ方・権利表記・力水 */
+.tl .tilist h2{letter-spacing:.04em}
+.tl .tilist p b{flex:none;max-width:56%}
+.tl .tilist p b .tr{display:block;font-size:12px;white-space:normal}
+.tl .tilist p>.tr{margin-left:auto}
+.tl .sheet .tilist p span{line-height:1.3}
+.tl .rtlist p{flex-wrap:wrap;gap:0 12px}
+/* 帳面：読みと訳の行のぶん、列を広く */
+.tl .chlist>*{gap:3px}
+.tl .chlist small{letter-spacing:.02em}
+.tl .chlist .tr{color:var(--washi2);font-size:12px}
+.tl .chlist span:not(.mid):not(.sw){letter-spacing:0;font-size:12px}
+.tl .chlog{--cw:calc(var(--fs) + 74px)}
+.tl .chach{--cw:calc(var(--fs) + 54px)}
+.tl .chzk{--cw:calc(var(--fs) + 48px)}
+.tl .zk-word{--cw:calc(var(--fs) + 44px)}
+/* 高さの足りない見出し（帳面・低い画面・字の多い見出し）：訳は左の行に（ui/fit.js の fitHead） */
+.tl .screen.v>.bar h1.side{flex-direction:column;gap:2px;padding-left:5px}
+.tl .screen.v>.bar h1.side>span{font-size:min(33px,calc((100cqh - 2px) / (var(--n,4) * 1.18 + .1)))}
+.tl .screen.v>.bar h1.side>.tr{align-self:flex-start;letter-spacing:.06em;margin:4px 0 0}
+.tl .zk-title{--cw:calc(var(--fs) + 58px)}
+/* 小さくしても入らないとき（ui/fit.js）：決まった所で折る */
+.tl .fold.fold{white-space:normal;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}

@@ -14,11 +14,14 @@ export function stripComments(t) {
   return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[\s;,{}()\]])\/\/[^\n]*/gm, '$1');
 }
 
+// 数える言葉の表：日本語とラテン文字の言語。韓国語・中国語は端末の字で出すので数えない（fonts.py と同じ）
+const TABLES = ['ja', 'en', 'de', 'fr', 'es', 'pt-BR'].map((l) => l + '.json');
+
 function walk(dir, out) {
   for (const f of readdirSync(dir).sort()) {
     const p = resolve(dir, f);
     if (statSync(p).isDirectory()) walk(p, out);
-    else if (['.js', '.html', '.css'].includes(extname(p)) || f === 'ja.json') out.push(p);   // 言葉の表は日本語だけ（ほかの言語の字はまだ数えない）
+    else if (['.js', '.html', '.css'].includes(extname(p)) || TABLES.includes(f)) out.push(p);
   }
   return out;
 }
