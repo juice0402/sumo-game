@@ -179,10 +179,8 @@ export function initCut({ onDecide }) {
       }
       ctx.fillStyle = cut ? 'rgba(238,233,222,0.5)' : 'rgba(32,30,27,0.4)';
       ctx.font = `${13 * dpr}px ${FONT}`;
-      ctx.textAlign = TL ? 'left' : 'right';
-      // ほかの言語の長い字は、左のはしの外に出るので、点線の内がわの左上に
-      if (TL) for (const z of check.zones) ctx.fillText(T.zone[z.key], lay.ox + 3 * dpr, lay.oy + z.y0 * s + 16 * dpr);
-      else for (const z of check.zones) ctx.fillText(T.zone[z.key], lay.ox - 4 * dpr, lay.oy + ((z.y0 + z.y1) / 2) * s + 5 * dpr);
+      ctx.textAlign = 'right';
+      if (!TL) for (const z of check.zones) ctx.fillText(T.zone[z.key], lay.ox - 4 * dpr, lay.oy + ((z.y0 + z.y1) / 2) * s + 5 * dpr);
     }
     // 切った形
     if (cut) {
@@ -215,6 +213,18 @@ export function initCut({ onDecide }) {
           ctx.moveTo(q[0] + r, q[1] - r); ctx.lineTo(q[0] - r, q[1] + r);
           ctx.stroke();
         }
+      }
+    }
+    // ほかの言語の上・中・下：長い字は左のはしの外に出るので、点線の内がわの左上に。紙の下にかくれないよう、さいごに墨の下地をしいて
+    if (cut && check && TL) {
+      ctx.font = `500 ${12 * dpr}px ${FONT}`;
+      ctx.textAlign = 'left';
+      for (const z of check.zones) {
+        const x = lay.ox, y = lay.oy + z.y0 * s, w = ctx.measureText(T.zone[z.key]).width;
+        ctx.fillStyle = COL.sumi;
+        ctx.fillRect(x, y, w + 10 * dpr, 19 * dpr);
+        ctx.fillStyle = COL.washi2;
+        ctx.fillText(T.zone[z.key], x + 5 * dpr, y + 14 * dpr);
       }
     }
     if (demo && !cut) drawDemo(ctx, dpr);   // 点線は描いている線の下に

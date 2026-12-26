@@ -129,9 +129,9 @@ export function unstashSave() {
   } catch (e) { return false; }
 }
 
-// 設定の「データを消す」：保存と、道具の「はじめての流れを見る」で取っておいた保存を消す
-export function wipeSave() {
-  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(STASH_KEY); } catch (e) { /* */ }
+// 設定の「データを消す」：保存と、道具の「はじめての流れを見る」で取っておいた保存を消す。lang＝えらんだ言語だけのこす（自動なら何ものこさない）
+export function wipeSave(lang = null) {
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(STASH_KEY); if (lang) localStorage.setItem(SAVE_KEY, JSON.stringify({ lang })); } catch (e) { /* */ }
 }
 
 export function addRec(r, winner, side = 'a') {

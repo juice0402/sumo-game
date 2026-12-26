@@ -5,7 +5,7 @@ import { setVolume, playSfx } from './sound.js';
 import { setMusicVolume } from './bgm.js';
 import { adPrivacy, openAdPrivacy } from './ad.js';
 import { addSub, TL } from './sub.js';
-import { tj, curLang, setLang, LANGS, LANG_NAMES } from '../i18n/index.js';
+import { tj, curLang, setLang, langForced, LANGS, LANG_NAMES } from '../i18n/index.js';
 
 // c：{ state, save, onWipe（Promise・だめなら理由のひとこと）, issueCode（Promise → コード）, transfer（コード → Promise） }
 export function initSettei(c) {
@@ -109,7 +109,7 @@ export function initSettei(c) {
     b.className = 'ghost';
     if (l) b.lang = l;
     b.textContent = l ? LANG_NAMES[l] : T.langAuto;
-    b.addEventListener('click', () => { if (l === state.lang) lang.hidden = true; else setLang(l); });
+    b.addEventListener('click', () => { if (l === state.lang && !langForced()) lang.hidden = true; else setLang(l); });
     lgList.appendChild(b);
   }
   $('st-lang').addEventListener('click', () => {

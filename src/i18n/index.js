@@ -133,6 +133,8 @@ export function applyText(root) {
   for (const el of root.querySelectorAll('[data-t-ph]')) el.placeholder = get(el, 'data-t-ph');
 }
 
+// URL の ?lang= で開いているか（このときは、同じ言語や「自動」をえらんでも setLang で外す）
+export function langForced() { return new URLSearchParams(location.search).has('lang'); }
 // 言語をえらぶ（null＝自動）：保存して読みなおす。保存のしかたは app.js が onSetLang で渡す
 let store = null;
 export function onSetLang(fn) { store = fn; }

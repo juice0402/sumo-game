@@ -148,7 +148,13 @@ function boot() {
   for (const h of document.querySelectorAll('.screen.v > .bar h1')) headText(h, h.textContent, h.dataset.sub);
   for (const h of document.querySelectorAll('.sheet > .bar h1, #s-cut > .bar h1')) {
     const ruby = TL && h.querySelector('small');   // 力水：読み・訳
-    if (ruby) { ruby.className = 'tr'; ruby.textContent += T.dot + h.dataset.sub; } else addSub(h, h.dataset.sub, 'in');
+    if (ruby) { ruby.className = 'tr'; const big = h.firstChild.textContent.trim(); ruby.textContent = [...new Set([ruby.textContent, h.dataset.sub])].filter((x) => x !== big).join(T.dot); } else addSub(h, h.dataset.sub, 'in');
+  }
+  if (TL) {   // 四股名をさずかる：「入門」の印を力士の見本といっしょに（名前にかけない・style.css の .mmside）
+    const side = document.createElement('div'), mc = document.getElementById('mm-cv');
+    side.className = 'mmside';
+    mc.before(side);
+    side.append(mc, document.querySelector('.meihan'));
   }
   for (const el of document.querySelectorAll('.modecard b, .modecard span')) { setN(el); if (el.dataset.sub) addSub(el, el.dataset.sub, el.closest('.setcols') ? 'in' : 'after'); }
   // 部屋のメニューは、どの項目も同じ字の大きさ（いちばん長い字の数に合わせる・11/26 しょーくん「勝負と力士をつくるの大きさが違う」）
@@ -386,8 +392,8 @@ function boot() {
         catch (e) { wipeLocalOnly = true; throw new Error(T.net.wipeFail); }
       }
       wipeLocalOnly = false;
-      wipeSave();
-      const { seed, lang } = state;   // 言語はのこす
+      const { seed, lang } = state;   // 言語はのこす（えらんでいれば、それだけ保存しなおす＝次に開いたときも同じ言語）
+      wipeSave(lang);
       for (const k of Object.keys(state)) delete state[k];
       Object.assign(state, loadState(), { seed, lang });
       tools.reset();

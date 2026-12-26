@@ -14,13 +14,13 @@ const wide = (c) => (c.codePointAt(0) >= 0x1100 ? 1 : /[\s.,:;'’|!·iljtfr()]/
 export const textLen = TL ? (s) => Array.from(s).reduce((n, c) => n + wide(c), 0) : (s) => Array.from(s).length;
 
 // el のすぐ後ろ（where='in' なら中のいちばん後ろ）に小さい訳を。もう1回よぶと入れかわる・text が空なら外す。
-// 訳が大きい字とまったく同じとき（中国語の「福箱」など）は、2つならべない（部屋のメニューは5つそろえるため、always で出す）
-export function addSub(el, text, where = 'after', always = false) {
+// 訳が大きい字とまったく同じとき（中国語の「福箱」など）は、2つならべない（部屋のメニューは5つの列をそろえるため、keep＝場所だけのこして見せない）
+export function addSub(el, text, where = 'after', keep = false) {
   if (!TL) return null;
   if (el._tr) { el._tr.remove(); el._tr = null; }
-  if (!text || (text === el.textContent && !always)) return null;
+  if (!text || (text === el.textContent && !keep)) return null;
   const s = document.createElement('small');
-  s.className = 'tr';
+  s.className = text === el.textContent ? 'tr same' : 'tr';
   s.textContent = text;
   if (where === 'in') el.appendChild(s); else el.after(s);
   el._tr = s;
@@ -46,4 +46,17 @@ export function pairOf(prefix, text) {
   return k ? [tj(k), t(k) === tj(k) ? '' : t(k)] : [text, ''];
 }
 // 小さい字の中で「日本語 訳」と並べる（取組の上の名前・カットイン）
-export const pairLine = (prefix, text) => pairOf(prefix, text).filter(Boolean).join(' ');
+const pairs = (prefix, text) => pairOf(prefix, text).filter(Boolean);
+// el の中に「日本語 訳 · 日本語 訳」。1つずつ bdi.np でつつむ（せまくて折るとき、日本語の途中でなく、日本語と訳の間で折る）。list＝[[prefix, 字], …]
+export function putPairs(el, list) {
+  const ps = list.filter(([, x]) => x).map(([p, x]) => pairs(p, x));
+  if (!TL) { el.textContent = ps.map((p) => p.join(' ')).join(SEP); return; }
+  el.textContent = '';
+  ps.forEach((p, i) => p.forEach((x, k) => {
+    if (i || k) el.append(k ? ' ' : '\u00a0· ');
+    const s = document.createElement('bdi');
+    s.className = 'np';
+    s.textContent = x;
+    el.append(s);
+  }));
+}

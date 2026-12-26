@@ -55,7 +55,7 @@ export function initChomen(cb) {
       mid.appendChild(mk('i', 'hanko brush ' + wl, tj(wl)));
       mid.appendChild(mk('b', 'brush', a.big));
       c.appendChild(mid);
-      if (a.sub) c.appendChild(mk('small', 'tr', a.sub));
+      if (a.sub && a.sub !== a.big) c.appendChild(mk('small', 'tr', a.sub));
       c.appendChild(mk('span', 'sub', T.logVs(b.say) + (T.kimarite[e.km] ? T.dot + T.kimarite[e.km] : '')));
       c.appendChild(mk('em', '', ok ? T.logWhen(e.t) : T.logOld));
       list.appendChild(c);
@@ -119,7 +119,7 @@ export function initChomen(cb) {
         draws.push([cv, it]);
       }
       c.appendChild(mid);
-      if (got && it.sub) mid.after(mk('small', 'tr', it.sub));
+      if (got && it.sub && it.sub !== it.name) mid.after(mk('small', 'tr', it.sub));
       if (it.how && !got) c.appendChild(mk('span', '', it.how));   // 実績の称号：条件をはっきり
       list.appendChild(c);
     }

@@ -19,7 +19,7 @@ import { makeFoe } from '../game/foe.js';
 import { createAura } from './aura.js';
 import { drawShapeThumb } from './pick.js';
 import { t, tj } from '../i18n/index.js';
-import { TL, SEP, addSub, subOf, nameParts, pairOf, pairLine, textLen } from './sub.js';
+import { TL, addSub, subOf, nameParts, pairOf, putPairs, textLen } from './sub.js';
 
 const TAU = Math.PI * 2;
 // 一定の速さでまわり、最後だけゆっくり止まる（0〜1 → 0〜1）
@@ -86,7 +86,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   function setName(el, who) {
     const nm = nameParts(who.name);
     el.textContent = '';
-    if (who.sub) { const sm = document.createElement('small'); sm.textContent = pairLine('title.', who.sub); el.appendChild(sm); }
+    if (who.sub) { const sm = document.createElement('small'); putPairs(sm, [['title.', who.sub]]); el.appendChild(sm); }
     el.appendChild(document.createTextNode(nm.big));
     addSub(el, nm.sub, 'in');
   }
@@ -270,7 +270,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const n = String(Math.max(4, textLen(an.big), textLen(bn.big)));
     const fill = (side, who, nm) => {
       const el = vsEl.querySelector('.vs-' + side);
-      el.querySelector('small').textContent = [pairLine('rank.', who.rank), pairLine('title.', who.sub)].filter(Boolean).join(SEP);
+      putPairs(el.querySelector('small'), [['rank.', who.rank], ['title.', who.sub]]);
       const nb = el.querySelector('b');
       nb.textContent = nm.big;
       addSub(nb, nm.sub);
@@ -579,7 +579,15 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     placeKind();   // はかった字の幅で、1行に入る大きさに
     evenBands();
     s.shownAt = s.t;
+    clearKima(s);
     fitKima(s);
+  }
+  // ほかの言語：決まり手の訳（右どなり）が、右の昇進・称号の列にかかるときは、判子の下（左）へ
+  function clearKima(s) {
+    const v = stamp.parentElement;
+    v.classList.remove('kl');
+    if (!s.kimaTr || !ttlEl.classList.contains('in')) return;
+    if (s.kimaTr.getBoundingClientRect().right + 4 > ttlEl.getBoundingClientRect().left) v.classList.add('kl');
   }
 
   // 結果のカメラと決まり手の字の大きさ（11/29 夜 #48）：決まり手は力士にかけない・土俵の箱は下のボタンにかけない。
@@ -595,7 +603,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const btn = (sub && !sub.hidden ? sub : pair).getBoundingClientRect();
     const floor = btn.top - g.top - 8;   // 箱の下はここより上
     const hasK = !!kimaEl.textContent && kr.height > 0;
-    const x0 = Math.min(kr.left, sr.left) - g.left - 8, x1 = (s.kimaTr ? s.kimaTr.getBoundingClientRect().right : kr.right) - g.left + 8, kBottom = kr.bottom - g.top + 10;
+    const x0 = Math.min(kr.left, sr.left) - g.left - 8, tr = s.kimaTr && s.kimaTr.getBoundingClientRect(), x1 = Math.max(tr ? tr.right : 0, kr.right) - g.left + 8, kBottom = Math.max(tr && tr.left < kr.left ? tr.bottom : 0, kr.bottom) - g.top + 10;
     const P = s.phys, h = P.ringHalf, f = s.rec.f, o = (s.rec.n - 1) * 8, ry = f[o + 6], q = [0, 0];
     const measure = (lift, far) => {
       stage.view(0, LOOK.elev, far, lift);
@@ -638,15 +646,23 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     ttlEl.textContent = '';
     ttlEl.classList.remove('in');
     if (!list.length && !promo) return;
+    const dense = TL && (promo ? 1 : 0) + list.length > 1;   // ほかの言語で2つ：訳は1つ前の小さい字の行に（右の列がふえて決まり手にかからない）
     const group = (label, names, prefix) => {
       const sm = document.createElement('small');
       sm.textContent = label;
       ttlEl.appendChild(sm);
-      for (const x of names) { const b = document.createElement('b'); b.className = 'brush'; const [big, tr] = pairOf(prefix, x); b.textContent = big; ttlEl.appendChild(b); addSub(b, tr); }
+      names.forEach((x, i) => {
+        const b = document.createElement('b'), [big, tr] = pairOf(prefix, x);
+        b.className = 'brush'; b.textContent = big;
+        if (dense && tr) { const t2 = document.createElement('small'); t2.className = 'tr'; t2.textContent = tr; (i ? ttlEl : sm).appendChild(t2); }
+        ttlEl.appendChild(b);
+        if (!dense) addSub(b, tr);
+      });
     };
     if (promo) group(T.promoGain, [promo], 'rank.');
     if (list.length) group(T.titleGain, list.slice(0, promo ? 1 : 2), 'title.');
     ttlEl.classList.toggle('two', !!promo && list.length > 0);   // 2つ並ぶときは字を少し小さく（決まり手にかからない）
+    ttlEl.classList.toggle('dense', dense);
     void ttlEl.offsetWidth;
     ttlEl.classList.add('in');
     const s = st;
