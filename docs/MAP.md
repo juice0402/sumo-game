@@ -42,7 +42,7 @@
 | data/venue.js | 本場所の会場（見た目だけ）：番付ごとの数 VENUE（奥の観客 back・手前の観客 front・屋根 roof・垂れ幕 tare・提灯 lamp・懸賞旗 kensho・明かり light・金雲 kumo・金の飾り kin・紙吹雪 conf・ざわめき zawa・歓声 roar）と、置き場所・時間・色 VL（湧く・降りる・パッの秒は VL.t・ゆれ sway・ちり chiri〔chiri.from の番付から〕・金雲 kumo・金の飾り kin・紙吹雪 conf・座布団 zabuton・観客の席のくじ seatJitter・seatMid〔一番ごとに埋まる席・ずれ・絵をくじびき〕） |
 | data/kaijoart.js | 会場の Codex の絵（media/art/kaijo-*）の部品の四角と合わせる所（tools/kaijo_cut.py が書く）。ない絵はコードの切り絵 |
 | data/kimarite.js | 決まり手（取組の記録から決める・見た目だけ）。数字は KIMARITE |
-| data/shots.js | App Store のスクショの場面の数字（11/30 #64）：見本の部屋 SHOT_SAVE（力士3人・関脇）・相手 SHOT_FOE・場面ごとの止める秒と取組の種 SHOT_SCENES（お手本 対 釣鐘・種30＝押し出しで勝つ）・種 SHOT_SEED・作りものの時計の1こま SHOT_STEP |
+| data/shots.js | App Store のスクショの場面の数字（11/30 #64）：見本の部屋 SHOT_SAVE（力士3人・関脇）・相手 SHOT_FOE・場面ごとの止める秒と取組の種 SHOT_SCENES（お手本 対 釣鐘・種30＝押し出しで勝つ）・種 SHOT_SEED・作りものの時計の1こま SHOT_STEP。ストアの絵の6場面（12/26）の形 SHOT_SHAPES（タコの線・大ばさみ・くわがた・ひよこ・大きな体）と力士 SHOT_CAST も。物理や形を変えたら masaka・yokozuna の種をさがし直す（自分が勝つ種） |
 | geom/poly.js | 多角形の基本（面積・自己交差・帯で切る・反転） |
 | geom/stroke.js | 指の線 → 整数の輪郭（等間隔→なめらか→間引く→整数） |
 | geom/check.js | 形の点検（自己交差・小ささ・上中下の面積・足もとの幅・凸に分けられるか） |
@@ -99,7 +99,7 @@
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
 | ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る・力水の数をかえる／「動画のまね」＝アプリの橋のにせもので 見終わった・閉じた・出せない をためす〔12/26〕）。index.html は off（試しの切りかえを切る） |
-| ui/shots.js | App Store のスクショの場面（11/30 #64）：navigator.webdriver のときだけ `location.hash='shot=<名前>'`（読みこみと hashchange）で title・cut・bout（氷の土俵の激突）・kaijo（本場所の会場の明かり）・result（押し出し・昇進・称号）。場面のあいだ（window.__sumoShot）は保存・サーバー・称号・Game Center なし。Math.random を種で固定し、performance.now と requestAnimationFrame を作りものの時計（1こま50ms）にして決まった秒で止める＝何回撮っても同じ絵。`bout:7.4:9` のように秒と種をかえて調整 |
+| ui/shots.js | App Store のスクショの場面（11/30 #64）：navigator.webdriver のときだけ `location.hash='shot=<名前>'`（読みこみと hashchange）で title・cut・bout（氷の土俵の激突）・kaijo（本場所の会場の明かり）・result（押し出し・昇進・称号）。場面のあいだ（window.__sumoShot）は保存・サーバー・称号・Game Center なし。Math.random を種で固定し、performance.now と requestAnimationFrame を作りものの時計（1こま50ms）にして決まった秒で止める＝何回撮っても同じ絵。`bout:7.4:9` のように秒と種をかえて調整。ストアの絵の6場面（12/26）：saikyo（激突）・egaku（指でなぞって切る。`egaku:4.25` で切り終わり）・dekita（その形の力士がいる部屋）・masaka（ひよこが大きな体に勝つ）・minna（対戦のカットイン）・yokozuna（横綱に昇進）。止まったら window.__sumoShotEnd に名前が入る |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
 | ui/ink.js | 墨・和紙の描きかた |
 | ui/papertex.js | 紙質と土俵のもようのタイル（paperFill・patternFill）。紙質に tex があれば Codex のテクスチャ（loadPaperTextures でタイトルの間に読む）、なければ・読む前はコードのもよう。見た目だけ |
