@@ -110,6 +110,7 @@
 | ui/papertex.js | 紙質と土俵のもようのタイル（paperFill・patternFill）。紙質に tex があれば Codex のテクスチャ（loadPaperTextures でタイトルの間に読む）、なければ・読む前はコードのもよう。見た目だけ |
 | ui/aura.js | 気を描く（createAura：取組の fx の上・auraPreview：部屋・編集・福箱の見本）。粒の半分ほどは力士のうしろ（draw の mask＝見本は力士の絵の canvas・取組はふたりの紙の形を画面に写した polys で切りぬく＝相手のうしろにもかくれる）。稲妻は頭より上から落ちる・左右と高さと長さは毎回ちがう。粒は Codex の絵（ki-*・fx-wisp・fx-leaf・fx-glint・墨のけむりは白い絵を墨の色にそめる）、読みこむ前はコードの線と四角。見た目だけ |
 | ui/btnart.js | ボタンの絵（朱の筆の帯・和紙の筆の帯・字の下の筆の線・筆の輪）を SVG で作って CSS の変数 --b-… に入れる。ピルの形にしない |
+| ui/obi.js | 広い画面（iPad・パソコン）で遊ぶ帯 #app の左右にあまる所の地（12/26）：墨で染めた和紙のせんいを SVG のタイルで作り、CSS の変数 --obi に入れる（style.css の body・#app は墨の地＋二重の罫を box-shadow で）。スマホでは見えない。スマホを横にしたとき（横長で高さ 500px まで・幅 560px から）は page.html の #yoko（#app の外・画面いっぱい）で「縦にしてね」だけ出す＝出す・出さないは style.css の @media だけ（JS なし・字を打っている間は出さない）。字は html.tate・html.yoko |
 | ui/page.html・ui/style.css | 画面のもと・見た目。字は日本語のまま書き、`data-t`（中の字）・`data-t-aria`・`data-t-ph` に言葉の表のキー（字を直すときは i18n/ja.json も同じに。筆の絵の字〔紙一重・東西・勝負など〕はキーなし）。編集と帳面の切りかえは `data-tab`。部屋などの画面は案A「番付表」（`.screen.v`＝右に縦の見出し・`.hero`・`.frame2`＝二重の罫・`.cols`＝右から縦の列・`.fit`＝字の数で大きさを合わせる・いまの／主＝縦の朱の帯）。動き：画面を開くと app.js の enter が `--i` をふって、列が右から順にシュッと入る（筆の音つき）・選出は朱の判子「出」 |
 
 ## 決まり（物理）

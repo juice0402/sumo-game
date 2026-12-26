@@ -8,13 +8,13 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--sumi);color:var(--washi);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#272421 var(--obi,none) 50% 0/360px 360px;color:var(--washi);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 .brush{font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400}
 /* 字の決まり（11/26 しょーくん「下の部分だけ角ゴシック・全体で統一感」）：ボタン（朱・和紙の筆の帯・字の下の筆の線）・メニュー・切りかえの字も筆。
    ゴシックは、小さな説明・数字・番付の金の小さい字だけ（読みやすさのため） */
 .seal,.ghost,.rl-tabs button,.seg button{font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400}
-#app{position:relative;height:100%;max-width:720px;max-width:min(720px,76vh);margin:0 auto}   /*u0*/ /* 横長の画面（パソコン・iPad の横向き）は縦長の帯に。低いと取組の結果の字と土俵の横の面がかさなる（11/29 夜のデバッグ） */
+#app{position:relative;height:100%;max-width:720px;max-width:min(720px,76vh);margin:0 auto;background:var(--sumi);box-shadow:0 0 0 1px var(--line),0 0 0 5px var(--sumi),0 0 0 6px var(--line)}   /*u0*/ /* 横長の画面（パソコン・iPad の横向き）は縦長の帯に。低いと取組の結果の字と土俵の横の面がかさなる（11/29 夜のデバッグ） */
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
 .bar{display:flex;align-items:center;gap:12px;min-height:56px}
 .bar h1{flex:1;margin:0;font-size:26px;line-height:1.1;letter-spacing:.04em}
@@ -120,6 +120,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar2{height:4px;background:var(--sumi3);border-radius:2px;margin:8px 0;overflow:hidden}
 .bar2 i{display:block;height:100%;width:0;background:var(--kin)}
 .err{position:absolute;inset:auto 16px 30% 16px;text-align:center;color:#e9a097}
+/* スマホを横にしたとき（低い横長・Web だけ＝アプリの iPhone は縦だけ）：遊ぶ帯が細すぎて崩れるので、案内だけ出す（12/26 しょーくん「縦にしてねを出す」）。
+   幅 560px から＝縦に持ったスマホでキーボードが出て低くなっても出ない。字を打っている間も出さない。iPad の横（高さ 744px〜）は今までどおり帯で遊べる */
+#yoko{display:none;position:fixed;inset:0;z-index:60;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:#272421 var(--obi,none) 50% 0/360px 360px}
+#yoko svg{width:72px;height:72px;margin-bottom:2px;color:var(--shu2);animation:yoko 2.6s cubic-bezier(.5,0,.2,1) infinite}
+#yoko b{font-size:30px;line-height:1.25;letter-spacing:.08em;font-weight:400}
+#yoko small{font-size:14px;line-height:1.5;color:var(--washi2)}
+.tl #yoko b{letter-spacing:.04em}
+@keyframes yoko{0%,22%{transform:rotate(-90deg)}58%,100%{transform:rotate(0)}}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+#yoko{display:flex}
+body:has(:is(input,textarea):focus) #yoko{display:none}
+}
+@media (prefers-reduced-motion:reduce){#yoko svg{animation:none}}
 @media (min-width:700px){.bar h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){.cutin.go .band,.cutin.go .word,.kimarite,.stamp{animation-duration:.01s}}
 /* ===== 案A「番付表」（11/25 しょーくん「スタイリッシュすぎてかっこいい・とことん突き詰めよう」）=====
@@ -628,7 +641,7 @@ a.ghost.lnk{display:inline-flex;align-items:center;text-decoration:none;cursor:p
 .tl:lang(zh-Hans){--go:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;--fu:var(--go)}
 .tl:lang(zh-Hant){--go:"PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--fu:var(--go)}
 .tl body{font-family:var(--go)}
-.tl :is(.seal,.ghost,.rl-tabs button,.seg button,.vseg button,.catch,.result .kind){font-family:var(--fu)}
+.tl :is(.seal,.ghost,.rl-tabs button,.seg button,.vseg button,.catch,#yoko b,.result .kind){font-family:var(--fu)}
 .tl .tr.tr{flex:none;font:500 12px/1.3 var(--go);letter-spacing:.06em;color:var(--washi2);white-space:nowrap;text-align:start;margin:0;text-transform:none}
 /* ラテン文字だけの字は、まるごと横倒しに（そのままだと ’ が全角の幅で立って「L’ écurie」とあく） */
 .tl:not(:lang(ko),:lang(zh)) :is(.tr,.modecard span,.modecard small,.who small,.who em,.selhead span,.selhead em,.myrank .info,.stagecard span,.setcol small,.vseg button,.stagename small,.stagename span,.ttl-gain small,.fkmeta,.chlist small,.chlist span:not(.mid)){text-orientation:sideways}

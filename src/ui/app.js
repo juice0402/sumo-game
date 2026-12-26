@@ -43,11 +43,13 @@ import { initJungyo, initBanzuke, initSelect, initDohyoPick } from './match.js';
 import { unlockAudio, playSfx, sfxReady } from './sound.js';
 import { forScreen as bgmFor } from './bgm.js';
 import { applyButtonArt } from './btnart.js';
+import { applyObi } from './obi.js';
 import { initFit } from './fit.js';
 import { initShots } from './shots.js';
 
 applyText(document);   // 日本語のときは何もしない。ほかのつなぎより先に（見出しなどは字を読んで大きさを決める）
 applyButtonArt();
+applyObi();
 // 字は同梱（assets/ の woff2・ビルドが @font-face を入れる）。canvas に書く字（切る画面・会場）のために先に読んでおく
 try { if (document.fonts) for (const f of ['16px "Yuji Syuku"', '500 16px "Zen Kaku Gothic New"']) document.fonts.load(f).catch(() => {}); } catch (e) { /* 端末の字で続ける */ }
 
