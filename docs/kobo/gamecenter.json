@@ -1,8 +1,8 @@
 {
   "leaderboard": {
     "id": "sumo_best",
-    "name": {"ja": "番付の点", "en-US": "Rank Points"},
-    "suffix": {"ja": "点", "en-US": " pts"}
+    "name": {"ja": "番付の点", "en-US": "Rank Points", "de-DE": "Rangpunkte", "fr-FR": "Points de classement", "es-MX": "Puntos de rango", "pt-BR": "Pontos do ranking", "ko": "등급 점수", "zh-Hans": "段位积分", "zh-Hant": "排名積分"},
+    "suffix": {"ja": "点", "en-US": " pts", "de-DE": " Pkt.", "fr-FR": " pts", "es-MX": " pts", "pt-BR": " pts", "ko": "점", "zh-Hans": "分", "zh-Hant": "分"}
   },
   "achievements": [
     {
@@ -11,7 +11,14 @@
       "hidden": false,
       "image": "achievements/sumo_shinsei.png",
       "ja": {"name": "期待の新星", "before": "はじめて勝つ", "after": "はじめて勝った"},
-      "en-US": {"name": "Rising Star", "before": "Win your first bout", "after": "Won your first bout"}
+      "en-US": {"name": "Rising Star", "before": "Win your first bout", "after": "Won your first bout"},
+      "de-DE": {"name": "Nachwuchstalent", "before": "Zum ersten Mal gewinnen", "after": "Zum ersten Mal gewonnen"},
+      "fr-FR": {"name": "Étoile montante", "before": "Gagner son premier combat", "after": "Premier combat gagné"},
+      "es-MX": {"name": "Estrella naciente", "before": "Ganar por primera vez", "after": "Ganaste por primera vez"},
+      "pt-BR": {"name": "Grande promessa", "before": "Vencer pela primeira vez", "after": "Você venceu pela primeira vez"},
+      "ko": {"name": "기대주", "before": "처음으로 이기기", "after": "처음으로 이겼어요"},
+      "zh-Hans": {"name": "明日之星", "before": "首次获胜", "after": "已取得首胜"},
+      "zh-Hant": {"name": "明日之星", "before": "首次獲勝", "after": "已拿下首勝"}
     },
     {
       "id": "sumo_nikoniko",
@@ -19,7 +26,14 @@
       "hidden": false,
       "image": "achievements/sumo_nikoniko.png",
       "ja": {"name": "負けてもにこにこ", "before": "5回負ける", "after": "5回負けた"},
-      "en-US": {"name": "Smile Anyway", "before": "Lose 5 bouts", "after": "Lost 5 bouts"}
+      "en-US": {"name": "Good Sport", "before": "Lose 5 bouts", "after": "Lost 5 bouts"},
+      "de-DE": {"name": "Guter Verlierer", "before": "5 Mal verlieren", "after": "5 Mal verloren"},
+      "fr-FR": {"name": "Bon perdant", "before": "Perdre 5 combats", "after": "5 combats perdus"},
+      "es-MX": {"name": "Siempre sonriente", "before": "Perder 5 veces", "after": "Perdiste 5 veces"},
+      "pt-BR": {"name": "Sorriso Imbatível", "before": "Perder 5 vezes", "after": "Você perdeu 5 vezes"},
+      "ko": {"name": "져도 싱글벙글", "before": "5번 지기", "after": "5번 졌어요"},
+      "zh-Hans": {"name": "笑对败局", "before": "累计输掉5场", "after": "已累计输掉5场"},
+      "zh-Hant": {"name": "笑看敗局", "before": "累計輸掉5場", "after": "已累計輸掉5場"}
     },
     {
       "id": "sumo_ippitsu",
@@ -27,7 +41,14 @@
       "hidden": false,
       "image": "achievements/sumo_ippitsu.png",
       "ja": {"name": "一筆入魂", "before": "力士を3人そろえて取る", "after": "力士を3人そろえて取った"},
-      "en-US": {"name": "Full Stable", "before": "Wrestle with 3 wrestlers in your stable", "after": "Wrestled with 3 wrestlers in your stable"}
+      "en-US": {"name": "Master Stroke", "before": "Enter a bout with 3 wrestlers in your stable", "after": "Entered a bout with 3 wrestlers in your stable"},
+      "de-DE": {"name": "Beseelter Pinselstrich", "before": "Mit 3 Ringern in der eigenen Sumoschule zu einem Kampf antreten", "after": "Mit 3 Ringern in der eigenen Sumoschule zu einem Kampf angetreten"},
+      "fr-FR": {"name": "Trait de maître", "before": "Disputer un combat avec 3 lutteurs dans son écurie", "after": "Combat disputé avec 3 lutteurs dans l’écurie"},
+      "es-MX": {"name": "Trazo con alma", "before": "Combatir con 3 luchadores en tu escuela", "after": "Combatiste con 3 luchadores en tu escuela"},
+      "pt-BR": {"name": "Traço com alma", "before": "Lutar com 3 lutadores na equipe", "after": "Você lutou com 3 lutadores na equipe"},
+      "ko": {"name": "혼을 담은 한 획", "before": "선수 3명을 모아 대결하기", "after": "선수 3명을 모아 대결했어요"},
+      "zh-Hans": {"name": "一笔入魂", "before": "凑齐3名力士参赛", "after": "已凑齐3名力士参赛"},
+      "zh-Hant": {"name": "一筆入魂", "before": "湊齊3名力士出賽", "after": "已湊齊3名力士出賽"}
     },
     {
       "id": "sumo_kenkyu",
@@ -35,7 +56,14 @@
       "hidden": false,
       "image": "achievements/sumo_kenkyu.png",
       "ja": {"name": "研究熱心", "before": "稽古で5体みんなに勝つ", "after": "稽古で5体みんなに勝った"},
-      "en-US": {"name": "Eager Student", "before": "Beat all 5 practice partners", "after": "Beat all 5 practice partners"}
+      "en-US": {"name": "Keen Student", "before": "Beat all 5 wrestlers in Practice", "after": "Beat all 5 wrestlers in Practice"},
+      "de-DE": {"name": "Forschergeist", "before": "Alle 5 Gegner im Training besiegen", "after": "Alle 5 Gegner im Training besiegt"},
+      "fr-FR": {"name": "Fin stratège", "before": "Battre les 5 lutteurs à l’entraînement", "after": "5 lutteurs battus à l’entraînement"},
+      "es-MX": {"name": "Estudioso", "before": "Vencer a los 5 rivales en Práctica", "after": "Venciste a los 5 rivales en Práctica"},
+      "pt-BR": {"name": "Estudioso", "before": "Vencer os 5 rivais no Treino", "after": "Você venceu os 5 rivais no Treino"},
+      "ko": {"name": "열혈 연구가", "before": "연습에서 상대 5명을 모두 이기기", "after": "연습에서 상대 5명을 모두 이겼어요"},
+      "zh-Hans": {"name": "钻研能手", "before": "在练习中击败全部5名对手", "after": "已在练习中击败全部5名对手"},
+      "zh-Hant": {"name": "鑽研高手", "before": "在練習中擊敗全部5名對手", "after": "已在練習中擊敗全部5名對手"}
     },
     {
       "id": "sumo_oshi",
@@ -43,7 +71,14 @@
       "hidden": false,
       "image": "achievements/sumo_oshi.png",
       "ja": {"name": "押しの一手", "before": "押し出しで勝つ", "after": "押し出しで勝った"},
-      "en-US": {"name": "Push Out", "before": "Win by push out", "after": "Won by push out"}
+      "en-US": {"name": "Relentless Pusher", "before": "Win by Push Out", "after": "Won by Push Out"},
+      "de-DE": {"name": "Meister des Schiebens", "before": "Durch Hinausschieben gewinnen", "after": "Durch Hinausschieben gewonnen"},
+      "fr-FR": {"name": "Poussée implacable", "before": "Gagner par sortie en poussée", "after": "Combat gagné par sortie en poussée"},
+      "es-MX": {"name": "Empuje decisivo", "before": "Ganar con salida por empuje", "after": "Ganaste con salida por empuje"},
+      "pt-BR": {"name": "Empurrão decisivo", "before": "Vencer com saída por empurrão", "after": "Você venceu com saída por empurrão"},
+      "ko": {"name": "오직 밀어붙이기", "before": "밀어내기로 이기기", "after": "밀어내기로 이겼어요"},
+      "zh-Hans": {"name": "一推制胜", "before": "将对手推出界获胜", "after": "已将对手推出界获胜"},
+      "zh-Hant": {"name": "一推定勝負", "before": "把對手推出界獲勝", "after": "已把對手推出界獲勝"}
     },
     {
       "id": "sumo_tawara",
@@ -51,7 +86,14 @@
       "hidden": false,
       "image": "achievements/sumo_tawara.png",
       "ja": {"name": "土俵際の粘り", "before": "突き落としで勝つ", "after": "突き落としで勝った"},
-      "en-US": {"name": "Edge Survivor", "before": "Win by thrust down", "after": "Won by thrust down"}
+      "en-US": {"name": "Last Stand", "before": "Win by Thrust Down", "after": "Won by Thrust Down"},
+      "de-DE": {"name": "Standhaft am Rand", "before": "Durch Seitwärtsstoß gewinnen", "after": "Durch Seitwärtsstoß gewonnen"},
+      "fr-FR": {"name": "Dernier rempart", "before": "Gagner par poussée latérale", "after": "Combat gagné par poussée latérale"},
+      "es-MX": {"name": "Firme al borde", "before": "Ganar por derribo lateral", "after": "Ganaste por derribo lateral"},
+      "pt-BR": {"name": "Firme na Borda", "before": "Vencer derrubando o rival com um empurrão lateral", "after": "Você venceu derrubando o rival com um empurrão lateral"},
+      "ko": {"name": "벼랑 끝 근성", "before": "쳐서 넘어뜨리기로 이기기", "after": "쳐서 넘어뜨리기로 이겼어요"},
+      "zh-Hans": {"name": "边线坚守者", "before": "从侧面推倒对手获胜", "after": "已从侧面推倒对手获胜"},
+      "zh-Hant": {"name": "邊線死守", "before": "從側面推倒對手獲勝", "after": "已從側面推倒對手獲勝"}
     },
     {
       "id": "sumo_kamihitoe",
@@ -59,7 +101,14 @@
       "hidden": false,
       "image": "achievements/sumo_kamihitoe.png",
       "ja": {"name": "紙一重", "before": "踏み出しか勇み足で勝つ", "after": "踏み出しか勇み足で勝った"},
-      "en-US": {"name": "By a Paper's Width", "before": "Win when your rival steps out", "after": "Won when your rival stepped out"}
+      "en-US": {"name": "KAMIHITOE", "before": "Win by Step Out or Overstep", "after": "Won by Step Out or Overstep"},
+      "de-DE": {"name": "KAMIHITOE", "before": "Durch einen Fehltritt oder einen übereilten Schritt des Gegners gewinnen", "after": "Durch einen Fehltritt oder einen übereilten Schritt des Gegners gewonnen"},
+      "fr-FR": {"name": "KAMIHITOE", "before": "Gagner sur un pas de trop ou une sortie involontaire de l’adversaire", "after": "Combat gagné sur un pas de trop ou une sortie involontaire de l’adversaire"},
+      "es-MX": {"name": "KAMIHITOE", "before": "Ganar porque el rival pisa fuera del ring o se sale al atacar", "after": "Ganaste porque el rival pisó fuera del ring o se salió al atacar"},
+      "pt-BR": {"name": "KAMIHITOE", "before": "Vencer com passo para fora ou avanço em falso do rival", "after": "Você venceu com passo para fora ou avanço em falso do rival"},
+      "ko": {"name": "KAMIHITOE", "before": "상대가 스스로 경기장 밖으로 나가거나 공격하다가 나가서 이기기", "after": "상대가 스스로 경기장 밖으로 나가거나 공격하다가 나가서 이겼어요"},
+      "zh-Hans": {"name": "一纸之差", "before": "因对手失足出界或冲过头出界获胜", "after": "已因对手失足出界或冲过头出界获胜"},
+      "zh-Hant": {"name": "紙一重", "before": "因對手失足出界或進攻時衝過頭出界而獲勝", "after": "已因對手失足出界或進攻時衝過頭出界而獲勝"}
     },
     {
       "id": "sumo_yofukashi",
@@ -67,7 +116,14 @@
       "hidden": false,
       "image": "achievements/sumo_yofukashi.png",
       "ja": {"name": "夜ふかし力士", "before": "夜中（0時〜4時）に取る", "after": "夜中に取った"},
-      "en-US": {"name": "Night Owl", "before": "Wrestle between midnight and 4 a.m.", "after": "Wrestled after midnight"}
+      "en-US": {"name": "Night Owl", "before": "Fight a bout between midnight and 4 a.m.", "after": "Fought a bout between midnight and 4 a.m."},
+      "de-DE": {"name": "Nachteule", "before": "Nachts antreten (0 bis 4 Uhr)", "after": "Nachts angetreten (0 bis 4 Uhr)"},
+      "fr-FR": {"name": "Lutteur nocturne", "before": "Disputer un combat entre 0 h et 4 h", "after": "Combat disputé entre 0 h et 4 h"},
+      "es-MX": {"name": "Luchador nocturno", "before": "Combatir de madrugada (de 0 a 4 h)", "after": "Combatiste de madrugada (de 0 a 4 h)"},
+      "pt-BR": {"name": "Lutador Noturno", "before": "Lutar de madrugada (das 0h às 4h)", "after": "Você lutou de madrugada (das 0h às 4h)"},
+      "ko": {"name": "올빼미 선수", "before": "심야(0시~4시)에 대결하기", "after": "심야(0시~4시)에 대결했어요"},
+      "zh-Hans": {"name": "熬夜力士", "before": "在深夜（0点～4点）参赛", "after": "已在深夜（0点～4点）参赛"},
+      "zh-Hant": {"name": "夜貓力士", "before": "在深夜（0時～4時）出賽", "after": "已在深夜（0時～4時）出賽"}
     },
     {
       "id": "sumo_fudo",
@@ -75,7 +131,14 @@
       "hidden": false,
       "image": "achievements/sumo_fudo.png",
       "ja": {"name": "不動の構え", "before": "5連勝する", "after": "5連勝した"},
-      "en-US": {"name": "Immovable", "before": "Win 5 bouts in a row", "after": "Won 5 bouts in a row"}
+      "en-US": {"name": "Immovable Stance", "before": "Win 5 bouts in a row", "after": "Won 5 bouts in a row"},
+      "de-DE": {"name": "Fester Stand", "before": "5 Siege in Folge erringen", "after": "5 Siege in Folge errungen"},
+      "fr-FR": {"name": "Garde inébranlable", "before": "Gagner 5 combats de suite", "after": "5 combats gagnés de suite"},
+      "es-MX": {"name": "Postura inamovible", "before": "Ganar 5 veces seguidas", "after": "Ganaste 5 veces seguidas"},
+      "pt-BR": {"name": "Postura inabalável", "before": "Vencer 5 vezes seguidas", "after": "Você venceu 5 vezes seguidas"},
+      "ko": {"name": "부동의 자세", "before": "5번 연속으로 이기기", "after": "5번 연속으로 이겼어요"},
+      "zh-Hans": {"name": "稳如泰山", "before": "取得5连胜", "after": "已取得5连胜"},
+      "zh-Hant": {"name": "不動如山", "before": "達成5連勝", "after": "已達成5連勝"}
     },
     {
       "id": "sumo_sekitori",
@@ -83,7 +146,14 @@
       "hidden": false,
       "image": "achievements/sumo_sekitori.png",
       "ja": {"name": "関取", "before": "本場所で十両に上がる", "after": "本場所で十両に上がった"},
-      "en-US": {"name": "Sekitori", "before": "Reach Juryo in ranked bouts", "after": "Reached Juryo in ranked bouts"}
+      "en-US": {"name": "Sekitori", "before": "Reach Juryo in the Grand Tournament", "after": "Reached Juryo in the Grand Tournament"},
+      "de-DE": {"name": "Sekitori", "before": "Im Großturnier zum Juryo aufsteigen", "after": "Im Großturnier zum Juryo aufgestiegen"},
+      "fr-FR": {"name": "Sekitori", "before": "Atteindre le rang de Juryo au Grand Tournoi", "after": "Rang de Juryo atteint au Grand Tournoi"},
+      "es-MX": {"name": "Sekitori", "before": "Ascender a Juryo en el Gran Torneo", "after": "Ascendiste a Juryo en el Gran Torneo"},
+      "pt-BR": {"name": "Sekitori", "before": "Chegar a Juryo no Grande Torneio", "after": "Você chegou a Juryo no Grande Torneio"},
+      "ko": {"name": "세키토리", "before": "정규 대회에서 주료로 승급하기", "after": "정규 대회에서 주료로 승급했어요"},
+      "zh-Hans": {"name": "关取", "before": "在正式赛中晋升十两", "after": "已在正式赛中晋升十两"},
+      "zh-Hant": {"name": "關取", "before": "在大賽中晉升十兩", "after": "已在大賽中晉升十兩"}
     },
     {
       "id": "sumo_sanyaku",
@@ -91,7 +161,14 @@
       "hidden": false,
       "image": "achievements/sumo_sanyaku.png",
       "ja": {"name": "三役", "before": "本場所で小結に上がる", "after": "本場所で小結に上がった"},
-      "en-US": {"name": "Sanyaku", "before": "Reach Komusubi in ranked bouts", "after": "Reached Komusubi in ranked bouts"}
+      "en-US": {"name": "Sanyaku", "before": "Reach Komusubi in the Grand Tournament", "after": "Reached Komusubi in the Grand Tournament"},
+      "de-DE": {"name": "Sanyaku", "before": "Im Großturnier zum Komusubi aufsteigen", "after": "Im Großturnier zum Komusubi aufgestiegen"},
+      "fr-FR": {"name": "Sanyaku", "before": "Atteindre le rang de Komusubi au Grand Tournoi", "after": "Rang de Komusubi atteint au Grand Tournoi"},
+      "es-MX": {"name": "Sanyaku", "before": "Ascender a Komusubi en el Gran Torneo", "after": "Ascendiste a Komusubi en el Gran Torneo"},
+      "pt-BR": {"name": "Sanyaku", "before": "Chegar a Komusubi no Grande Torneio", "after": "Você chegou a Komusubi no Grande Torneio"},
+      "ko": {"name": "산야쿠", "before": "정규 대회에서 고무스비로 승급하기", "after": "정규 대회에서 고무스비로 승급했어요"},
+      "zh-Hans": {"name": "三役", "before": "在正式赛中晋升小结", "after": "已在正式赛中晋升小结"},
+      "zh-Hant": {"name": "三役", "before": "在大賽中晉升小結", "after": "已在大賽中晉升小結"}
     },
     {
       "id": "sumo_itadaki",
@@ -99,7 +176,14 @@
       "hidden": false,
       "image": "achievements/sumo_itadaki.png",
       "ja": {"name": "紙の頂", "before": "本場所で横綱に上がる", "after": "本場所で横綱に上がった"},
-      "en-US": {"name": "Paper Summit", "before": "Reach Yokozuna in ranked bouts", "after": "Reached Yokozuna in ranked bouts"}
+      "en-US": {"name": "Paper Pinnacle", "before": "Reach Yokozuna in the Grand Tournament", "after": "Reached Yokozuna in the Grand Tournament"},
+      "de-DE": {"name": "Gipfel der Papierkunst", "before": "Im Großturnier zum Yokozuna aufsteigen", "after": "Im Großturnier zum Yokozuna aufgestiegen"},
+      "fr-FR": {"name": "Sommet de papier", "before": "Atteindre le rang de Yokozuna au Grand Tournoi", "after": "Rang de Yokozuna atteint au Grand Tournoi"},
+      "es-MX": {"name": "Cumbre de papel", "before": "Ascender a Yokozuna en el Gran Torneo", "after": "Ascendiste a Yokozuna en el Gran Torneo"},
+      "pt-BR": {"name": "Ápice do Papel", "before": "Chegar a Yokozuna no Grande Torneio", "after": "Você chegou a Yokozuna no Grande Torneio"},
+      "ko": {"name": "종이의 정점", "before": "정규 대회에서 요코즈나로 승급하기", "after": "정규 대회에서 요코즈나로 승급했어요"},
+      "zh-Hans": {"name": "纸上之巅", "before": "在正式赛中晋升横纲", "after": "已在正式赛中晋升横纲"},
+      "zh-Hant": {"name": "紙上巔峰", "before": "在大賽中晉升橫綱", "after": "已在大賽中晉升橫綱"}
     }
   ]
 }
