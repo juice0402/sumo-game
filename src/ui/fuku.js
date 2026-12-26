@@ -117,7 +117,7 @@ export function initFuku(cb) {
     reveal.dataset.tier = it.tier;
     reveal.dataset.kind = it.kind;
     $('fk-tier').textContent = tier.name;   // 判子の色は札の段で（style.css の --stamp）
-    $('fk-kind').textContent = it.kind === 'word' ? `${kindName('word')}・${it.part === 'kami' ? T.part.kami : T.part.shimo}` : kindName(it.kind);
+    $('fk-kind').textContent = it.kind === 'word' ? `${kindName('word')}${T.dot}${it.part === 'kami' ? T.part.kami : T.part.shimo}` : kindName(it.kind);
     $('fk-new').textContent = T.fukuNew;
     fitText($('fk-name'), it.name);
     const ctx = auraCv.getContext('2d');

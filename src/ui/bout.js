@@ -260,7 +260,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     const n = String(Math.max(4, Array.from(a.name).length, Array.from(b.name).length));
     const fill = (side, who) => {
       const el = vsEl.querySelector('.vs-' + side);
-      el.querySelector('small').textContent = [who.rank, who.sub].filter(Boolean).join('　');
+      el.querySelector('small').textContent = [who.rank, who.sub].filter(Boolean).join(T.gap);
       const nb = el.querySelector('b');
       nb.textContent = who.name;
       nb.style.setProperty('--n', n);

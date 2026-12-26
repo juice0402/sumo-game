@@ -1,9 +1,11 @@
 // 四股名の語（上の句＋つなぎ＋下の句）。自由に打ちこむ名前は使わない（要件 10）。
-// 1語＝「id:字」。id は保存とサーバーで使う共通の ID（字を直しても id は変えない）。翻訳は id ごとに足す。
+// 1語＝「id:字」。id は保存とサーバーで使う共通の ID（字を直しても id は変えない）。語はどの言語でも漢字のまま（ローマ字の読みは data/shikona-yomi.js・語を足したら読みも足す）。
 // はじめから持っているのは SHIKONA_START だけ（かけだしの上の句5つ・ふつうの下の句5つ・つなぎ全部）。ほかの語は、あとで手に入れる。
 // 相手（CPU）の四股名は game/foe.js：番付が低いほどはじめの語が多く、上がるほど手に入れた語ばかり（11/29 しょーくん）。randomShikona の「相手用」はかけだしを使わない（今は使っていない）。
 // 実在の力士の四股名にならないよう、よくある頭の字（若・千代・栃・朝・旭・琴・貴・照・北・白・大 など）と、
 // 花・錦・竜・鵬 などは入れていない（富士・里は、頭の字がないので下の句に入れた）。だめな組み合わせは tools/test.mjs の NG で確かめる。
+
+import { t } from '../i18n/index.js';
 
 function words(prefix, groups) {
   const out = [];
@@ -16,10 +18,8 @@ function words(prefix, groups) {
   return out;
 }
 
-// 語群のなかま（選ぶ画面の見出し）
-export const SHIKONA_CATS = {
-  kakedashi: 'かけだし', sumo: '相撲', nature: '自然', animal: '動物', food: '食べ物', cool: '格好いい', surreal: 'シュール', myth: '神話', wa: '日本文化', link: 'つなぎ',
-};
+// 語群のなかま（選ぶ画面の見出し）。名前は言葉の表の wordGroup.<なかま>（src/i18n/）
+export const SHIKONA_CATS = Object.fromEntries(['kakedashi', 'sumo', 'nature', 'animal', 'food', 'cool', 'surreal', 'myth', 'wa', 'link'].map((c) => [c, t('wordGroup.' + c)]));
 
 export const SHIKONA = {
   kami: words('k_', [

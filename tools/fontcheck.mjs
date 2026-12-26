@@ -18,7 +18,7 @@ function walk(dir, out) {
   for (const f of readdirSync(dir).sort()) {
     const p = resolve(dir, f);
     if (statSync(p).isDirectory()) walk(p, out);
-    else if (['.js', '.html', '.css'].includes(extname(p))) out.push(p);
+    else if (['.js', '.html', '.css'].includes(extname(p)) || f === 'ja.json') out.push(p);   // 言葉の表は日本語だけ（ほかの言語の字はまだ数えない）
   }
   return out;
 }

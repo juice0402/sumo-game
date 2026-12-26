@@ -64,7 +64,7 @@ export function initHeya(cb) {
       hopLater(1300);   // 画面が入りきったころに最初の1回
     },
     mode(st) {
-      document.getElementById('mc-jungyo-now').textContent = stagesOf(slotIndex(Date.now())).map((id) => STAGES[id].name).join('・');
+      document.getElementById('mc-jungyo-now').textContent = stagesOf(slotIndex(Date.now())).map((id) => STAGES[id].name).join(T.dot);
       document.getElementById('mc-hon-now').textContent = T.rateLine(rankOf(st.rate).name, st.rate);
     },
   };

@@ -1,7 +1,7 @@
 // 巡業（土俵巡業の予定）・番付（本場所）・力士選出の画面
 import { T } from '../data/text.js';
 import { STAGES } from '../data/stages.js';
-import { DOHYO } from '../data/dohyo.js';
+import { DOHYO, dohyoShort } from '../data/dohyo.js';
 import { PHYS } from '../data/config.js';
 import { drawDohyoSwatch } from './fuku.js';
 import { loadDohyoTextures, texImage } from './papertex.js';
@@ -46,7 +46,7 @@ export function initJungyo() {
         const row = document.createElement('div');
         row.className = 'srow';
         const t = document.createElement('em');
-        t.textContent = hhmm(s.start) + '〜';
+        t.textContent = T.from(hhmm(s.start));
         row.appendChild(t);
         for (const id of s.stages) { const n = document.createElement('span'); n.textContent = STAGES[id].name; row.appendChild(n); }
         box.appendChild(row);
@@ -84,7 +84,6 @@ export function initBanzuke() {
 }
 
 // 土俵えらび（本場所の土俵スキン）：o：{ own（持っている土俵の key）, cur（いまの key）, onPick(key, ボタン) }
-const dohyoLabel = (key) => DOHYO[key].name.replace(/の(土俵|箱)$/, '');
 export function initDohyoPick() {
   return {
     show(o) {
@@ -97,7 +96,7 @@ export function initDohyoPick() {
         b.type = 'button';
         b.className = key === o.cur ? 'on' : '';
         b.innerHTML = '<b class="brush fit"></b><canvas></canvas>';
-        b.querySelector('b').textContent = dohyoLabel(key);
+        b.querySelector('b').textContent = dohyoShort(key);
         b.addEventListener('click', () => o.onPick(key, b));
         list.appendChild(b);
       }
@@ -116,7 +115,7 @@ export function initSelect() {
       document.getElementById('sel-mode').textContent = T.mode[o.mode];
       setN(document.getElementById('sel-mode'));
       const S = STAGES[o.stage];
-      document.getElementById('sel-stage').textContent = o.drawn ? T.jungyoDraw(S.name) + '・' + S.note : T.stageLine(S.name, S.note);
+      document.getElementById('sel-stage').textContent = o.drawn ? T.jungyoDraw(S.name) + T.dot + S.note : T.stageLine(S.name, S.note);
       setN(document.getElementById('sel-stage'));
       const rec = document.getElementById('sel-rec');
       rec.textContent = o.rec || '';

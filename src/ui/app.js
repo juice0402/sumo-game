@@ -2,6 +2,7 @@
 //   タイトル → 相撲部屋 →「勝負」→ 巡業（土俵巡業の抽選）／本場所（番付）／稽古（CPU）→ 力士選出 → 取組
 //   相撲部屋 → 力士（3枠）→ 力士の編集（四股名・称号・切り直す・引退）
 import { T } from '../data/text.js';
+import { applyText, onSetLang } from '../i18n/index.js';
 import { STAGES, HONBASHO_STAGE } from '../data/stages.js';
 import { setRapier } from '../sim/battle.js';
 import { loadState, saveState, saveData, newRikishi, addRec, wipeSave } from '../game/save.js';
@@ -30,7 +31,7 @@ import { initReport } from './report.js';
 import { initChomen } from './chomen.js';
 import { initTapGuard } from './tapguard.js';
 import { initMizu } from './mizu.js';
-import { DOHYO } from '../data/dohyo.js';
+import { DOHYO, DOHYO_DEFAULT, dohyoShort } from '../data/dohyo.js';
 import { PAPERS, PAPER_DEFAULT } from '../data/papers.js';
 import { AURAS, AURA_DEFAULT } from '../data/auras.js';
 import { initFuku } from './fuku.js';
@@ -43,6 +44,7 @@ import { forScreen as bgmFor } from './bgm.js';
 import { applyButtonArt } from './btnart.js';
 import { initShots } from './shots.js';
 
+applyText(document);   // 日本語のときは何もしない。ほかのつなぎより先に（見出しなどは字を読んで大きさを決める）
 applyButtonArt();
 // 字は同梱（assets/ の woff2・ビルドが @font-face を入れる）。canvas に書く字（切る画面・会場）のために先に読んでおく
 try { if (document.fonts) for (const f of ['16px "Yuji Syuku"', '500 16px "Zen Kaku Gothic New"']) document.fonts.load(f).catch(() => {}); } catch (e) { /* 端末の字で続ける */ }
@@ -50,6 +52,7 @@ try { if (document.fonts) for (const f of ['16px "Yuji Syuku"', '500 16px "Zen K
 const state = loadState();
 state.seed = (Date.now() % 9973) + 1;
 const save = () => saveState(state);
+onSetLang((lang) => { state.lang = lang; save(); });
 initGameCenter(state);   // 開いたときに、持っている実績と最高記録を Game Center へ送りなおす（アプリだけ）
 const activeSlot = () => state.slots[state.active];
 const hasRikishi = () => state.slots.some(Boolean);
@@ -230,7 +233,7 @@ function boot() {
     match = { mode, stage };
     if (fresh) go('s-select'); else show('s-select');
   }
-  const recLine = (mode) => (mode === 'honbasho' ? `${T.rateLine(rankOf(state.rate).name, state.rate)}　${T.rec(state.hon)}` : T.rec(state.jun));
+  const recLine = (mode) => (mode === 'honbasho' ? `${T.rateLine(rankOf(state.rate).name, state.rate)}${T.gap}${T.rec(state.hon)}` : T.rec(state.jun));
   onShow['s-select'] = () => {
     // 巡業は抽選ずみの土俵の箱（絵と大きさ）を、えらんでいるあいだに先に作っておく（11/28 夜 #19）
     if (match.mode === 'jungyo') loadLibs().then(() => bout.warm(-1, match.stage), () => {});
@@ -295,17 +298,17 @@ function boot() {
         addRec(me.rec, rr.winner);
         // 小判（巡業・本場所）：勝ち30・負け10・その日の初勝利+100（data/fukubako.js）
         const kb = kobanFor(state, rr.winner, todayKey());
-        const kbText = '・' + T.kobanGain(kb.n, kb.first) + (mizuLost ? '・' + T.mizu.lose : '');
+        const kbText = T.dot + T.kobanGain(kb.n, kb.first) + (mizuLost ? T.dot + T.mizu.lose : '');
         const titles = titlesAfter(m.mode, rr, kima);
         if (m.mode === 'honbasho') gcHonbasho(state, res.rate.before, res.rate.after);   // Game Center のランキング（いちばん高かったレート＝保存の best・アプリだけ）
         save();
         pushSave(state, saveData(state));   // 引き継ぎ用に預ける（5分に1回まで・届かなくてもよい）
         if (m.mode === 'honbasho') {
           const after = rankOf(res.rate.after), d = res.rate.after - res.rate.before;
-          const move = after.min > before.min ? '　' + T.promote(after.name) : after.min < before.min ? '　' + T.demote(after.name) : '';
+          const move = after.min > before.min ? T.gap + T.promote(after.name) : after.min < before.min ? T.gap + T.demote(after.name) : '';
           return { text: T.rateGain(after.name, res.rate.after, d) + move + kbText, titles, promo: after.min > before.min ? after.name : null };
         }
-        return { text: `${STAGES[m.stage].name}　${T.mode.jungyo} ${T.rec(state.jun)}` + kbText, titles };
+        return { text: `${STAGES[m.stage].name}${T.gap}${T.mode.jungyo} ${T.rec(state.jun)}` + kbText, titles };
       },
     });
   }
@@ -373,9 +376,9 @@ function boot() {
       }
       wipeLocalOnly = false;
       wipeSave();
-      const seed = state.seed;
+      const { seed, lang } = state;   // 言語はのこす
       for (const k of Object.keys(state)) delete state[k];
-      Object.assign(state, loadState(), { seed });
+      Object.assign(state, loadState(), { seed, lang });
       tools.reset();
       settei.close();
       nav.length = 0;
@@ -386,7 +389,7 @@ function boot() {
     async transfer(code) {
       const t = await transfer(code);
       const d = t.data && typeof t.data === 'object' ? t.data : saveData(state);
-      Object.assign(d, { online: t.online, rate: t.room.rate, hon: { w: t.room.hon.w, l: t.room.hon.l, d: 0 }, jun: { w: t.room.jun.w, l: t.room.jun.l, d: 0 }, agree: state.agree || null });
+      Object.assign(d, { online: t.online, rate: t.room.rate, hon: { w: t.room.hon.w, l: t.room.hon.l, d: 0 }, jun: { w: t.room.jun.w, l: t.room.jun.l, d: 0 }, agree: state.agree || null, lang: state.lang });
       try { localStorage.setItem('sumo-proto-v1', JSON.stringify(d)); } catch (e) { /* */ }
       setTimeout(() => location.reload(), 700);
     },
@@ -477,7 +480,7 @@ function boot() {
     const own = ownedDohyo(state, shownItems(state));
     if (!own.includes(state.dohyo)) state.dohyo = 'kami';
     bzDohyo.hidden = own.length < 2;
-    bzDohyo.textContent = T.dohyoPick(DOHYO[state.dohyo].name.replace(/の土俵$/, ''));
+    bzDohyo.textContent = T.dohyoPick(state.dohyo === DOHYO_DEFAULT ? DOHYO[state.dohyo].name : dohyoShort(state.dohyo));
   };
   bzDohyo.addEventListener('click', () => go('s-dohyo'));
   const dohyoPick = initDohyoPick();

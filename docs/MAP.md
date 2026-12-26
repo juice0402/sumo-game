@@ -8,7 +8,7 @@
 - 確かめ：assets/ を fetch で読むので file:// では開けない。`python3 -m http.server 8123`（リポジトリで）→ http://127.0.0.1:8123/index.html。試しのページは Artifact の publish に files（files.json の中身・wasm は contentType application/wasm）と root（リポジトリ）をつける
 - `node tools/test.mjs` → だめな所だけ出して最後に「OK（指紋 ……）」（字の点検・index.html に道具がないかも見る）
 - 道具は試しのページだけ（11/28）：index.html は ui/toolsheet.js を ui/toolsheet-off.js に入れかえ、page.html の `<!--TOOLS-->`〜`<!--/TOOLS-->`（道具のボタンとシート）を外す。--artifact は道具つき
-- 字（11/28）：`python3 -I tools/fonts.py`（media/fonts の ttf → ゲームで使う字だけの woff2＋fonts.json）・`node tools/fontcheck.mjs`（src/ の字が入っているか）。出どころは docs/fonts.md
+- 字（11/28）：`python3 -I tools/fonts.py`（media/fonts の ttf → ゲームで使う字だけの woff2＋fonts.json）・`node tools/fontcheck.mjs`（src/ の字が入っているか・言葉の表は ja.json だけ数える）。出どころは docs/fonts.md
 - `node tools/sim-table.mjs [--seeds 6] [--drive hop|push] [--random 5] [--set key=value] [--stage id] [--stages] [--write]` → 相性表（`--write` で docs/balance.md。`--stages` で土俵ごと＝3シード×左右の表と、標準より強くなる形・弱くなる形を足す）
 - `node tools/cpu-pool.mjs [--write]` → サーバーの CPU の相手の顔ぶれを物理で測って server/src/cpu-pool.js に（11/29・すぐ負ける形を外す・約3分）。物理を変えたら作りなおす
 - `node tools/nodraw.mjs [ランダムの形の数 10] [シード 3]` → 引き分けなしの確かめ（11/29）：巡業の12の土俵で最長の時間・15秒より長い・取り直し・優勢・引き分けを数える（引き分けは0のはず）
@@ -24,14 +24,16 @@
 | data/config.js | まだ決まっていない数字ぜんぶ（紙・点検・物理・相性表）。変えたら CONFIG_VERSION を上げる |
 | data/cpu-shapes.js | CPU の形5つ（釣鐘・タコ・くさび・フック・振り子）＋お手本の人の形 OTEHON（CPU には入れない）。紙の座標 300×420・y 下向き・右が正面 |
 | （小判・福箱・実績の数字） | data/fukubako.js の KOBAN・RARITY と data/titles.js の TITLE_NUM。なぜその数字か・1日／1週間／1か月で何がそろうかは docs/economy.md（11/29 #49） |
-| data/text.js | 画面の文字（翻訳はここに足す）・決まり手の名前・クレジット・設定の字（vol・shortOpt・wipe）と権利表記 rights |
+| i18n/index.js・i18n/ja.json | 言葉（多言語・12/26）：表 `<言語>.json`（平らなキー → 字・入れかえは {name}）。t(キー, {…})＝いまの言語 → en → ja。いまの言語＝?lang= → 保存の lang → 端末（表 TABLES がある言語だけ）。setLang（保存して読みなおす）・applyText（page.html の data-t を入れかえ・ja は何もしない）・ためしの言語 `?lang=xx`（約1.5倍の幅・はみ出し見）。言語を足す＝表を置いて import と TABLES に足す。過不足は test.mjs が見る。名前のデータ（称号・土俵・紙質・気・番付など）もこの表＝キーの形は docs/i18n-glossary.md。tj(キー)＝いつも日本語・KEEP_JA＝大きい筆文字を日本語のまま出すキー（applyText は書きかえず、訳を data-sub につける・ボタンは訳す） |
+| data/text.js | 画面の文字の形 T（呼ぶ側は T.…・文は i18n/ の表）。懸賞旗 kensho の名前（どの言語でも日本語）と道具だけの字は、ここに日本語のまま |
 | data/bgm.js | BGM の数字（11/30）：場面ごとの大きさ vol と shuffle（取組・福箱は毎回ランダム・ほかは日ごとに2本を交代して、もどったら続きから）・画面 → 場面 SCENE_OF（s-bout は入れない）・切りかえ BGM_FADE・取組の流れ BGM_BOUT（旋回と名乗りで前の曲をおさえる → 「勝負」で取組の曲 → 決着で小さく → 結果で消す）。曲の一覧は data/bgm-tracks.js（tools/bgm_import.py が作る・手で直さない） |
 | data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1＝曲と効果音の両方）・データを消すの待ち WIPE_WAIT・たしかめの次の1回をあける CONFIRM_GAP（データを消す・引退・引き継ぐ）・連打の守り TAP_GUARD（ui/tapguard.js）・ほかのアプリからもどったときの鳴らしなおし AUDIO_WAKE（ui/sound.js）・帳面の取組記録の数 LOG_MAX（30） |
-| data/dohyo.js | 土俵の見た目（1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'・'omoishi'・'nukarumi'・'kokizami'・'oouneri'・'oshi'・'kyosho'）＝取組の演出（ui/dohyofx.js・残りの6つは ui/dohyofx-more.js）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
+| data/dohyo.js | 土俵の見た目（名前は言葉の表の dohyo.<id>・えらぶ列の短い名前は dohyoShort。1つの土俵＝1項目：紙の箱・氷の箱・激震の箱＋福箱の土俵スキン7つ＝本場所で使う。項目を足せば別の土俵）。fx（'kori'・'gekishin'・'tsuki'・'bane'・'hayate'・'omoishi'・'nukarumi'・'kokizami'・'oouneri'・'oshi'・'kyosho'）＝取組の演出（ui/dohyofx.js・残りの6つは ui/dohyofx-more.js）。スキンは top.img・side.img に Codex の絵（ui/papertex.js の loadPaperTextures がタイトルの間に読む → stage3d の上の面・横の面と fuku.js の小さな見本が使う）。巡業の土俵の絵はタイトルでは読まず、勝負の画面・巡業の見本・力士選出（bout.warm の2つめ）で loadDohyoTextures |
 | data/dohyofx.js | 巡業の特殊土俵の演出の数字（11/29・ui/dohyofx.js が読む・見た目だけ＝CONFIG_VERSION は上げない）：ride（粒を土俵の座標で・氷も激震も）・DFX_LAND（落ちた粒が薄れる秒）／氷＝霜（張る時刻・枝の数・長さ・色）・冷気（数・大きさ・濃さ・流れ・落ち方・トンのたびの数）・氷のかけら・細氷／激震＝砂ぼこり（トンの強さに比例）・はねる砂・ひび（のびる回数・長さ・太さ・横の面の割合・枝わかれ）・低い「ゴン」／月 mote・land・end／ばね ring／疾風 wind・scrap・lunge・end／11/29 夜 #47：重石 land・dust・stone・hit・end／ぬかるみ land・slip・drop・splash・end／小刻み sand・end／大うねり wave・land・spray・end／押し kick・end／狭小 edge・end（暗い紙は和紙寄りの色をまぜる）。どの土俵で使うかは data/dohyo.js の fx |
-| data/stages.js | 土俵の種類＝物理の上書き（標準＋巡業の特殊土俵11：氷・激震・月・重石・ばね・ぬかるみ・小刻み・大うねり・押し・疾風・狭小。11/28 夜 #19）＋本場所の土俵＋土俵巡業（2時間ごと・2つ・24時間先まで）。スキンは dohyo.js、物理は ここ。狭小は ringHalf・tawara・startX も変える＝箱・輪・カメラ（stage3d の setDohyo(look, phys)・look.js の viewFollow）と見本（fuku.js の drawDohyoSwatch の3つめ）もその数で。phys だけなら CONFIG_VERSION は上げない |
+| data/stages.js | 土俵の種類（名前と説明は言葉の表の stage.<id>.name・.note）＝物理の上書き（標準＋巡業の特殊土俵11：氷・激震・月・重石・ばね・ぬかるみ・小刻み・大うねり・押し・疾風・狭小。11/28 夜 #19）＋本場所の土俵＋土俵巡業（2時間ごと・2つ・24時間先まで）。スキンは dohyo.js、物理は ここ。狭小は ringHalf・tawara・startX も変える＝箱・輪・カメラ（stage3d の setDohyo(look, phys)・look.js の viewFollow）と見本（fuku.js の drawDohyoSwatch の3つめ）もその数で。phys だけなら CONFIG_VERSION は上げない |
 | data/shikona.js | 四股名の語（上の句・つなぎ・下の句・「id:字」）。はじめから持っている語 SHIKONA_START（かけだしの上の句5・山 川 海 里 富士・つなぎ全部）・相手に使わないなかま SHIKONA_FOE_SKIP。実在の四股名になる字は入れない（test の NG で確かめる） |
-| data/titles.js | 称号（「id:字」・27こ）と手に入れ方：はじめから TITLE_START・実績 TITLE_ACH（12こ・説明と数字 TITLE_NUM・番付 TITLE_RANK）・のこり14こは福箱（data/fukubako.js の FUKU_TIERS.title） |
+| data/shikona-yomi.js | 四股名の語のローマ字の読み（id → 読み・小文字の ASCII）。語を足したらここにも（test が過不足を見る） |
+| data/titles.js | 称号（id だけ・27こ・名前は言葉の表の title.<id>）と手に入れ方：はじめから TITLE_START・実績 TITLE_ACH（12こ・文は titleHow.<id>・数字 TITLE_NUM・番付 TITLE_RANK）・のこり14こは福箱（data/fukubako.js の FUKU_TIERS.title） |
 | data/banzuke.js | 番付の帯とレート（仮：1500 で序ノ口・100 ごと・2400 で横綱・Elo K=32） |
 | data/foelook.js | CPU の相手の見た目の数字（番付ごと：はじめの語・新弟子の割合・ふつうの紙と気の割合・段の重み・番付の称号の段）。見た目だけ（強さは server/src/logic.js の CPU_PICK） |
 | data/fukubako.js | 福箱の決まりと数字（小判：勝ち30・負け10・その日の初勝利+100・箱300／段：並70・上20・特上9・極1／称号・紙質・気・土俵の段・語の段）。中身は見た目だけ・小判や箱は入れない |
@@ -53,9 +55,9 @@
 | sim/table.js | 相性表の集計 |
 | sim/bench.js | 指紋用の決まった3番 |
 | sim/rng.js | シードつき乱数・FNV-1a |
-| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：best＝本場所のレートのいちばん高かった数（#64・Game Center）・音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・mizu〔力水・12/26〕・log〔帳面の取組記録・game/log.js・#28〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
+| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：lang＝えらんだ言語（null＝自動）・best＝本場所のレートのいちばん高かった数（#64・Game Center）・音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・mizu〔力水・12/26〕・log〔帳面の取組記録・game/log.js・#28〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
 | game/log.js | 帳面の取組記録（#28）：logEntry（リプレイに要る物ぜんぶ＝両方の形・紙質・気・四股名・称号・番付・土俵の id・シード・動かし方・CONFIG_VERSION・土俵の物理の印 sp・結果と決まり手・日時）・addLog（新しい順・LOG_MAX まで）・cleanLog（読みこみ）・canReplay（版と土俵の物理が今と同じ）・replayBoutOpts（createBout にわたす物＝bout.js と tools/test.mjs で同じ） |
-| game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words) |
+| game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words)。shikonaRomaji(ids)＝ローマ字の読み（Korekara no Botchan・まだ画面には出していない） |
 | game/rating.js | 番付（rankOf・nextRank）・Elo（eloDelta）・仮の相手のレート |
 | game/jungyo.js | 土俵巡業の予定（時刻 → 枠 → 2つの土俵・世界で同じ）・取組前の抽選 |
 | game/foe.js | CPU の相手（形＋四股名・称号・紙・気・近いレート）。見た目は相手の番付で育つ（序ノ口ははじめの語と新弟子が多い → 上がるほど手に入れた語・称号・紙・気）。makeFoe(rng, レート, 形の顔ぶれ, 自分の四股名)＝サーバーの CPU も使う（11/29 から巡業・本場所の相手はサーバー） |
@@ -105,7 +107,7 @@
 | ui/papertex.js | 紙質と土俵のもようのタイル（paperFill・patternFill）。紙質に tex があれば Codex のテクスチャ（loadPaperTextures でタイトルの間に読む）、なければ・読む前はコードのもよう。見た目だけ |
 | ui/aura.js | 気を描く（createAura：取組の fx の上・auraPreview：部屋・編集・福箱の見本）。粒の半分ほどは力士のうしろ（draw の mask＝見本は力士の絵の canvas・取組はふたりの紙の形を画面に写した polys で切りぬく＝相手のうしろにもかくれる）。稲妻は頭より上から落ちる・左右と高さと長さは毎回ちがう。粒は Codex の絵（ki-*・fx-wisp・fx-leaf・fx-glint・墨のけむりは白い絵を墨の色にそめる）、読みこむ前はコードの線と四角。見た目だけ |
 | ui/btnart.js | ボタンの絵（朱の筆の帯・和紙の筆の帯・字の下の筆の線・筆の輪）を SVG で作って CSS の変数 --b-… に入れる。ピルの形にしない |
-| ui/page.html・ui/style.css | 画面のもと・見た目。部屋などの画面は案A「番付表」（`.screen.v`＝右に縦の見出し・`.hero`・`.frame2`＝二重の罫・`.cols`＝右から縦の列・`.fit`＝字の数で大きさを合わせる・いまの／主＝縦の朱の帯）。動き：画面を開くと app.js の enter が `--i` をふって、列が右から順にシュッと入る（筆の音つき）・選出は朱の判子「出」 |
+| ui/page.html・ui/style.css | 画面のもと・見た目。字は日本語のまま書き、`data-t`（中の字）・`data-t-aria`・`data-t-ph` に言葉の表のキー（字を直すときは i18n/ja.json も同じに。筆の絵の字〔紙一重・東西・勝負など〕はキーなし）。編集と帳面の切りかえは `data-tab`。部屋などの画面は案A「番付表」（`.screen.v`＝右に縦の見出し・`.hero`・`.frame2`＝二重の罫・`.cols`＝右から縦の列・`.fit`＝字の数で大きさを合わせる・いまの／主＝縦の朱の帯）。動き：画面を開くと app.js の enter が `--i` をふって、列が右から順にシュッと入る（筆の音つき）・選出は朱の判子「出」 |
 
 ## 決まり（物理）
 - 決定論版の Rapier。時間きざみ固定（1/120秒）・作る順番固定・シードつき乱数
