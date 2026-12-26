@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-12-26",
   "privacy": {
     "ja": {
-      "intro": "紙一重（かみひとえ）のオンライン対戦（本場所・巡業）を使うときだけ、次の情報をサーバーに送ります。名前・メールアドレス・住所・電話番号は集めません。広告とトラッキングはありません。",
+      "intro": "紙一重（かみひとえ）のオンライン対戦（本場所・巡業）を使うときだけ、次の情報をサーバーに送ります。名前・メールアドレス・住所・電話番号は集めません。アプリ版には、自分でえらんで見る動画の広告があります（下の「広告について」）。アプリをまたいで追跡するための許可は求めません。",
       "sections": [
         {
           "h": "サーバーに送るもの",
@@ -48,6 +48,17 @@
           ]
         },
         {
+          "h": "広告について（アプリ版）",
+          "li": [
+            "広告は、力水（ちからみず）を早く回復したいときに、自分でえらんで見る動画だけです。勝手に流れる広告やバナーはありません。見なくても、待てば力水は回復します",
+            "広告は Google の AdMob が配信します。広告を出して数えるために、Google の広告の部品が、おおよその地域（IP アドレスから）、端末やアプリを見分ける番号、見た広告と動画を見た記録、アプリの動きぐあいと不具合の記録を集めます。くわしくは Google のプライバシーポリシー（policies.google.com/privacy）を見てください",
+            "追跡の許可（App Tracking Transparency）は出しません。端末の広告 ID（IDFA）は使いません",
+            "名前・連絡先と、上の「サーバーに送るもの」は、広告のために Google に渡しません。広告を見たかどうかは、ゲームのサーバーに送りません",
+            "同意の確かめが必要な地域では、はじめに同意の画面が出ます。あとから「設定」の「権利表記」にある「広告の同意の設定」で変えられます",
+            "ブラウザ版のゲームに広告はありません"
+          ]
+        },
+        {
           "h": "ブラウザ版について",
           "p": [
             "あそびトークのゲーム工房で遊ぶときの、サイトそのもの（アクセス解析など）の扱いは、あそびトークのプライバシーポリシーに従います。"
@@ -62,7 +73,7 @@
       ]
     },
     "en": {
-      "intro": "KAMIHITOE sends the information below to our server only when you use online play (Grand Tournament and Tour). We do not collect your name, email address, postal address or phone number. There are no ads and no tracking.",
+      "intro": "KAMIHITOE sends the information below to our server only when you use online play (Grand Tournament and Tour). We do not collect your name, email address, postal address or phone number. The app version has video ads that play only when you choose to watch one (see \"About ads\" below). We do not ask for permission to track you across apps.",
       "sections": [
         {
           "h": "What is sent to the server",
@@ -105,6 +116,17 @@
             "Transfer code hashes: until used or reissued",
             "Reports: once handled, only the hash of the shape is kept",
             "Delete data in Settings removes what is stored on the server right away (only the shape hash in report records remains). Unused rooms are not deleted automatically at this time"
+          ]
+        },
+        {
+          "h": "About ads (app version)",
+          "li": [
+            "The only ads are videos that you choose to watch when you want to refill Power Water sooner. There are no banners and no ads that play by themselves. Power Water also refills if you just wait.",
+            "Ads are served by Google AdMob. To show and measure ads, Google's ad software collects your approximate location (from your IP address), identifiers for the device or app, the ads you have seen and your video views, and performance and crash data. See Google's Privacy Policy (policies.google.com/privacy) for details.",
+            "We do not show the App Tracking Transparency prompt, and we do not use the device's advertising identifier (IDFA).",
+            "Your name, contact details and the items under \"What is sent to the server\" are not given to Google for ads. Whether you watched an ad is not sent to the game server.",
+            "In regions where consent is required, a consent screen appears first. You can change your choice later under Settings, Credits, \"Ad consent settings\".",
+            "The browser version of the game has no ads."
           ]
         },
         {

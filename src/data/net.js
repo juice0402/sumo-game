@@ -15,4 +15,4 @@ export const LINKS = {
   support: 'https://juice0402.github.io/ios-kobo/sumo/',
 };
 // 同意した利用規約の版（docs/kobo/online.json の date。中身を大きく変えたら上げる → 次に入るときもう一度「同意して始める」）
-export const TERMS_VER = '2026-11-29';
+export const TERMS_VER = '2026-12-26';
