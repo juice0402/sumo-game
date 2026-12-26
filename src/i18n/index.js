@@ -57,11 +57,13 @@ export function pseudo(v) {
   });
 }
 
-// 端末の言語のならび：アプリ（ios-kobo）が渡す window.APP_LANGS があれば、それを先に（配列か「,」でつないだ字）→ navigator.languages
+// 端末の言語のならび：アプリ（ios-kobo）が渡す window.APP_LANGS（iOS の Locale.preferredLanguages＝['de-DE','en-US',…]。「,」でつないだ字でも読む）が
+// あれば、それだけを見る（アプリの中の navigator.languages は1つしか返さないことがあり、当てにしない＝【ios】12/26）。なければ navigator.languages
 export function deviceLangs(win, nav) {
   const a = win && win.APP_LANGS, n = nav || {};
-  const app = typeof a === 'string' ? a.split(',').map((s) => s.trim()) : Array.isArray(a) ? a : [];
-  return [...app, ...(n.languages && n.languages.length ? n.languages : [n.language])].filter((s) => typeof s === 'string' && s);
+  const str = (xs) => xs.filter((s) => typeof s === 'string' && s);
+  const app = str(typeof a === 'string' ? a.split(',').map((s) => s.trim()) : Array.isArray(a) ? a : []);
+  return app.length ? app : str(n.languages && n.languages.length ? [...n.languages] : [n.language]);
 }
 
 function detect() {

@@ -478,8 +478,12 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
     for (const pre of ['title.', 'rank.', 'cpu.']) { const vs = Object.keys(tb).filter((k) => k.startsWith(pre)).map((k) => tb[k]); ok(new Set(vs).size === vs.length, `言葉：${l} の ${pre} に同じ名前がある`); }
     ok(I.LANG_NAMES[l], `言語の名前がない: ${l}`);
   }
-  // アプリの言語（window.APP_LANGS）は端末の言語より先・配列でも字でも
-  ok(I.deviceLangs({ APP_LANGS: ['de-DE'] }, { languages: ['ja'] }).join() === 'de-DE,ja' && I.deviceLangs({ APP_LANGS: 'ko-KR, en' }, { language: 'ja' }).join() === 'ko-KR,en,ja' && I.deviceLangs({}, { languages: [], language: 'fr' }).join() === 'fr' && I.deviceLangs(null, null).length === 0, '言葉：APP_LANGS');
+  // アプリの言語（window.APP_LANGS）があれば、それだけを見る（navigator は見ない）・配列でも字でも・空ならブラウザの言語
+  ok(I.deviceLangs({ APP_LANGS: ['de-DE'] }, { languages: ['ja'] }).join() === 'de-DE' && I.deviceLangs({ APP_LANGS: 'ko-KR, en' }, { language: 'ja' }).join() === 'ko-KR,en' && I.deviceLangs({ APP_LANGS: [] }, { languages: ['ja'] }).join() === 'ja' && I.deviceLangs({}, { languages: [], language: 'fr' }).join() === 'fr' && I.deviceLangs(null, null).length === 0, '言葉：APP_LANGS');
+  // iOS の形（言語-地域・言語-文字-地域）を頭から合わせる・1番目から順に・どれにも当たらなければ en
+  ok(['zh-Hans-CN', 'zh-Hans-JP', 'zh-CN'].every((x) => pk({ device: [x] }) === 'zh-Hans') && ['zh-Hant-TW', 'zh-Hant-HK', 'zh-TW', 'zh-HK'].every((x) => pk({ device: [x] }) === 'zh-Hant') &&
+    pk({ device: ['pt-PT'] }) === 'pt-BR' && pk({ device: ['es-ES'] }) === 'es' && pk({ device: ['es-MX'] }) === 'es' && pk({ device: ['ko-KR'] }) === 'ko' && pk({ device: ['ja-JP'] }) === 'ja' &&
+    pk({ device: ['it-IT', 'de-DE', 'en-US'] }) === 'de' && pk({ device: ['it-IT', 'nl-NL'] }) === 'en', '言葉：iOS の言語の形');
   // 帳面の取組記録：id で残し、前の記録（字だけ・どの言語の字でも）も読める
   {
     const { logEntry, cleanLog, logWho } = await import('../src/game/log.js');
