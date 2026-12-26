@@ -121,6 +121,9 @@ const artDir = resolve(root, 'media/art');
 if (existsSync(artDir)) {
   for (const f of readdirSync(artDir).sort()) if (f.endsWith('.webp')) ASSETS.art[f.slice(0, -5)] = put(f.slice(0, -5), 'webp', readFileSync(resolve(artDir, f)));
 }
+// あそび工房のロゴ（12/26・連絡 B8）：asobi-talk の public/img/brand/asobi-kobo-logo-compact.svg をそのまま写した物（形と色は変えない）。設定のいちばん下に ui/settei.js が出す
+const brandLogo = resolve(root, 'media/brand/kobo-logo.svg');
+if (existsSync(brandLogo)) ASSETS.brand = { 'kobo-logo': put('kobo-logo', 'svg', readFileSync(brandLogo)) };
 // 字（tools/fonts.py が作る woff2 と fonts.json）
 const fontInfo = JSON.parse(readFileSync(resolve(root, 'media/fonts/fonts.json'), 'utf8'));
 ASSETS.fonts = {};

@@ -102,7 +102,7 @@
 | ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（効果音の大きさ・0＝鳴らさない）・audioCtx と onAudio（BGM が同じ ctx を使う）・ほかのアプリ（プライバシーポリシーの Safari など）からもどったら、間をあけて何回か鳴らしなおす・鳴っているのに時間が進まなければ止めてから鳴らしなおす（AUDIO_WAKE・12/1）・電話や Siri のあと止まったままなら次のタップで鳴らしなおす・adAudio（ごほうび動画の画面のあいだは止めて、鳴らしなおしもしない・12/26） |
 | ui/bgm.js | BGM（11/30）。forScreen（app.js の show が画面ごとに）・play（場面）・duck（いまの曲を k 倍へ）・fadeOut・prefetch（勝負前の曲が鳴りはじめて 1.5秒あとに次の取組の曲を読む）・まだデコードしていない曲は画面の札が入り終わってから読む（BGM_FADE.wait）・setMusicVolume（設定の「曲」）。曲は使うときに1曲ずつ fetch してデコード（2曲まで持つ）・つなぎ目のないループを loopEnd＝samples÷44100 で・mp3 の頭のすき間は頭の無音を数えて飛ばす。取組の流れは bout.js の start・「勝負」・ending・showResult から呼ぶ |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
-| ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・ことば（シート s-lang＝言語の一覧・いちばん上は端末に合わせる＝保存 null・えらぶと setLang で読みなおす）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
+| ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・ことば（シート s-lang＝言語の一覧・いちばん上は端末に合わせる＝保存 null・えらぶと setLang で読みなおす）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ）。いちばん下にあそび工房のロゴ（#st-kobo・12/26 連絡 B8）：和紙の札にのせる（style.css の .kobo-logo・高さ 54px・背の低い画面は 44px）・押せない・SVG を字で読んで blob で渡し、読めたときだけ出す。**`#st-hiki` の id・class・type と `#s-settei` の id は変えない**（工房の取りこみの目じるし・工房は `#st-hiki` のすぐ後ろに「ゲーム工房にもどる」を足す＝ロゴは footer の外に置いてあるので、その下に来る） |
 | ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る・力水の数をかえる／「動画のまね」＝アプリの橋のにせもので 見終わった・閉じた・出せない をためす〔12/26〕）。index.html は off（試しの切りかえを切る） |
 | ui/shots.js | App Store のスクショの場面（11/30 #64）：navigator.webdriver のときだけ `location.hash='shot=<名前>'`（読みこみと hashchange）で title・cut・bout（氷の土俵の激突）・kaijo（本場所の会場の明かり）・result（押し出し・昇進・称号）。場面のあいだ（window.__sumoShot）は保存・サーバー・称号・Game Center なし。Math.random を種で固定し、performance.now と requestAnimationFrame を作りものの時計（1こま50ms）にして決まった秒で止める＝何回撮っても同じ絵。`bout:7.4:9` のように秒と種をかえて調整。ストアの絵の6場面（12/26）：saikyo（激突）・egaku（指でなぞって切る。`egaku:4.25` で切り終わり）・dekita（その形の力士がいる部屋）・masaka（ひよこが大きな体に勝つ）・minna（対戦のカットイン）・yokozuna（横綱に昇進）。止まったら window.__sumoShotEnd に名前が入る |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
@@ -124,6 +124,8 @@
 ## media/（もとの絵と音。ビルドが assets/ に名前の印つきで置く）
 - sfx/*.mp3：効果音10こ（koe-irai の sfx/ の7つ＋カットインの kin〔Oculus・CC BY＝クレジットに1行〕＋コードで作った don〔えらんだとき・決定のボタン＝choose.js の DON_VOL〕と shu〔画面の札が入る＝app.js の enter〕・作り直しは `python3 -I tools/sfx_synth.py`＋コードで作った fude〔名前を筆で書く・`python3 -I tools/fude_synth.py`〕・切る画面の線は pen（koe-irai）・出どころは docs/sounds.md）。本場所の会場の音6つ（zawa・doyo・kansei・pa はコード、hakushu・suton は koe-irai）は `python3 -I tools/kaijo_sfx.py --koe <koe-irai>`
 - art/*.webp：Codex の絵（福箱の箱・紐・開ける演出・紙質のテクスチャ）。一覧と出どころは docs/art.md。切り方 `python3 -I tools/art_cut.py <PNG> <型> <名前…>`（型：row3・himo・fx・tex）
+
+- brand/kobo-logo.svg：あそび工房のロゴ（顔と字だけ -compact）。asobi-talk の public/img/brand/asobi-kobo-logo-compact.svg をそのまま写した物（形・色・比は変えない・直すときは写しなおす。決まりは asobi-talk の docs/brand/README.md）。ビルドが assets/kobo-logo.<印>.svg に置き、window.SUMO_ASSETS.brand に書く
 
 - fonts/：字のもと（ttf・OFL）としぼった woff2・fonts.json（tools/fonts.py が作る）。出どころは docs/fonts.md
 

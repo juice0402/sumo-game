@@ -76,6 +76,18 @@ export function initSettei(c) {
   const resetGo = () => { clearTimeout(hkTimer); hkStep = 0; paintGo(); };
   $('st-hiki').addEventListener('click', () => { resetGo(); hmsg('hk-imsg', ''); hmsg('hk-gmsg', ''); hiki.hidden = false; });
   $('hk-close').addEventListener('click', () => { hiki.hidden = true; resetGo(); });
+
+  // あそび工房のロゴ（12/26・連絡 B8）：設定のいちばん下・ただの絵（押せない）。読めたときだけ出す＝読めなければ何も出さない。
+  // SVG を字で読んで blob にしてから img に渡す（置き場所が SVG の種類を伝えなくても出る＝アプリ・点検の道具）。起動のじゃまをしないよう少しあとで読む（設定を開く前に済む＝出たあとで下の段が動かない）
+  const kobo = $('st-kobo'), koboUrl = window.SUMO_ASSETS && window.SUMO_ASSETS.brand && window.SUMO_ASSETS.brand['kobo-logo'];
+  if (kobo && koboUrl) setTimeout(() => {
+    fetch(koboUrl).then((r) => { if (!r.ok && r.status !== 0) throw new Error(r.status); return r.text(); })
+      .then((t) => {
+        if (!/^\s*<svg[\s>]/.test(t)) return;
+        kobo.addEventListener('load', () => { kobo.hidden = false; }, { once: true });
+        kobo.src = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' }));
+      }).catch(() => { /* 出さない */ });
+  }, 1200);
   $('hk-issue').addEventListener('click', () => {
     if (hkBusy) return;
     hkBusy = true;
