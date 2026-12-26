@@ -499,6 +499,15 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
     ok(!('ids' in bad) && !('ti' in bad) && !('ri' in bad) && !('cpu' in bad), '取組記録：知らない id を残している');
     ok(nameParts('山の王').sub === '' && nameParts('山の王').big === '山の王' && textLen('Ab王') === 3, '日本語のときは小さい訳を出さない');
   }
+  // 縦の送りがない端末（#78）：2字の上のはしの差が字の半分より小さいときだけ、しるしをつける
+  {
+    const { noAdvance, tateParts } = await import('../src/ui/tate.js');
+    const at = (top, width = 52) => ({ top, width });
+    ok(noAdvance(at(0), at(0), 40) && noAdvance(at(287.13), at(287.34), 11) && noAdvance(at(0), at(19), 40), '縦の送り：送りが0のふりで、しるしがつかない');
+    ok(!noAdvance(at(0), at(40), 40) && !noAdvance(at(0), at(20), 40) && !noAdvance(at(100.5), at(111.5), 11), '縦の送り：送りが正しいのに、しるしがつく');
+    ok(!noAdvance(at(0, 0), at(0, 0), 40) && !noAdvance(at(0), at(0), 0) && !noAdvance(at(NaN), at(0), 40) && !noAdvance(null, at(0), 40), '縦の送り：はかれないときは、ふつうの端末');
+    ok(JSON.stringify(tateParts('对阵Kyu no·侧5')) === JSON.stringify([['对', true], ['阵', true], ['Kyu no·', false], ['侧', true], ['5', false]]), '縦の送り：積む字の分け方');
+  }
   // 保存：lang（表の決まりの言語だけ・ほかは null）
   const { loadState, saveData } = await import('../src/game/save.js');
   const had = globalThis.localStorage;

@@ -3,6 +3,7 @@
 //   v：縦の列の中の1行（下の物か、入れ物の下まで）／h：横の1行（入れ物の幅まで）／b：ボタン（2行まで）
 // 小さくしても（MIN px まで）入らないときだけ折る（.fold）。動きの途中でも同じ答えになるように、transform の入らない offset でそろえる
 import { TL } from './sub.js';
+import { markTate, stackTate } from './tate.js';
 
 const MIN = 10;
 // [何を, どうはかる, 入れ物, 下にあってよけるもの（v）]
@@ -113,6 +114,7 @@ function fitHead(h1, u) {
 function run() {
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, min = MIN * u;
   for (const root of document.querySelectorAll('.screen:not([hidden]),.sheet:not([hidden])')) {
+    stackTate(root);   // 縦の送りがない端末だけ（ui/tate.js）
     for (const [sel] of RULES) for (const el of root.querySelectorAll(sel)) { el.style.fontSize = ''; if (el.classList.contains('fold')) { el.classList.remove('fold'); el.style.maxHeight = el.style.maxWidth = ''; } }
     for (const h of root.querySelectorAll('.bar h1')) if (root.matches('.v') && shown(h)) fitHead(h, u);
     for (const [sel, how, boxSel, under] of RULES) for (const el of root.querySelectorAll(sel)) {
@@ -136,5 +138,5 @@ export function initFit() {
   new MutationObserver((ms) => { if (ms.some((m) => m.type !== 'attributes' || (m.attributeName === 'class' ? m.target.matches('.vs.in:not(.measure,.out),.stagename.in:not(.out),.ttl-gain.in') : m.target.matches('.screen,.sheet,#result,#fk-reveal,.rl-body,.rl-heads')))) later(); })
     .observe(document.getElementById('app'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   addEventListener('resize', later);
-  try { document.fonts.ready.then(later); } catch (e) { /* */ }
+  try { document.fonts.ready.then(() => { markTate(); later(); }); } catch (e) { /* */ }
 }
