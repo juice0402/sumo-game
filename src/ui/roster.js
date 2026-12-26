@@ -141,12 +141,12 @@ export function initEdit(cb) {
   const tabs = document.querySelectorAll('#ed-tabs button');
   function setTab(t) {
     tab = t;
-    for (const b of tabs) b.setAttribute('aria-pressed', String(b.dataset.t === t));
+    for (const b of tabs) b.setAttribute('aria-pressed', String(b.dataset.tab === t));
     for (const k of ['name', 'title', 'mise']) for (const el of document.querySelectorAll(`#ed-roller .rl-${k}`)) el.hidden = t !== k;
     document.getElementById('ed-titles').hidden = t !== 'title';   // 称号のページだけ
     if (t === 'mise') setMise(); else setRollers(t);
   }
-  for (const b of tabs) b.addEventListener('click', () => { if (b.dataset.t !== tab) setTab(b.dataset.t); });
+  for (const b of tabs) b.addEventListener('click', () => { if (b.dataset.tab !== tab) setTab(b.dataset.tab); });
   function setMise() {
     const s = cb.getSlot(idx), m = cb.getMise();
     mise.paper.set(m.papers.map((id) => ({ id, label: PAPERS[id].name })), s.paper);

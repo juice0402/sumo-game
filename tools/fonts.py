@@ -49,7 +49,7 @@ def strip_comments(t):
 def src_chars():
     s = set()
     for p in sorted((ROOT / 'src').rglob('*')):
-        if p.is_file() and p.suffix in ('.js', '.html', '.css'):
+        if p.is_file() and (p.suffix in ('.js', '.html', '.css') or p.name == 'ja.json'):   # 言葉の表は日本語だけ（fontcheck.mjs と同じ）
             s |= set(strip_comments(p.read_text('utf-8')))
     return s
 

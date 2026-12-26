@@ -45,7 +45,7 @@ export function initMizu(c) {
     $('mz-n').textContent = T.mizu.count(cur.n, MIZU.max);
     icons.forEach((el, i) => { el.setAttribute('class', i < cur.n ? 'on' : 'off'); });
     $('mz-time').textContent = cur.n >= MIZU.max ? T.mizu.full
-      : T.mizu.next(clock(cur.next)) + (cur.n < MIZU.max - 1 ? '　' + T.mizu.all(long(cur.full)) : '');
+      : T.mizu.next(clock(cur.next)) + (cur.n < MIZU.max - 1 ? T.gap + T.mizu.all(long(cur.full)) : '');
     $('mz-lead').hidden = cur.n > 0;
     // 動画のボタンはアプリだけ（橋の関数があるときだけ）。いっぱい・したく中・見ている間は押せない
     const has = adAvailable(), full = cur.n >= MIZU.max;

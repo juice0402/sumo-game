@@ -49,12 +49,12 @@ export function initChomen(cb) {
       const c = mk(ok ? 'button' : 'div', 'chb' + (ok ? '' : ' old'));
       if (ok) { c.type = 'button'; c.dataset.i = i; }
       const S = STAGES[e.stage];
-      c.appendChild(mk('small', '', T.mode[e.mode] + (e.mode === 'jungyo' && S ? '・' + S.name : '')));
+      c.appendChild(mk('small', '', T.mode[e.mode] + (e.mode === 'jungyo' && S ? T.dot + S.name : '')));
       const mid = mk('span', 'mid');
       mid.appendChild(mk('i', 'hanko brush ' + (e.w === 'a' ? 'win' : e.w === 'b' ? 'lose' : 'draw'), e.w === 'a' ? T.win : e.w === 'b' ? T.lose : T.draw));
       mid.appendChild(mk('b', 'brush', e.a.name));
       c.appendChild(mid);
-      c.appendChild(mk('span', 'sub', T.logVs(e.b.name) + (T.kimarite[e.km] ? '・' + T.kimarite[e.km] : '')));
+      c.appendChild(mk('span', 'sub', T.logVs(e.b.name) + (T.kimarite[e.km] ? T.dot + T.kimarite[e.km] : '')));
       c.appendChild(mk('em', '', ok ? T.logWhen(e.t) : T.logOld));
       list.appendChild(c);
     });
@@ -137,14 +137,14 @@ export function initChomen(cb) {
 
   function paint() {
     const st = cb.getState(), has = cb.getOwned();
-    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.t === tab));
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.k === kind));
     kinds.hidden = tab !== 'zukan';
     if (tab === 'log') paintLog(st); else if (tab === 'ach') paintAch(st, has); else paintZukan(st, has);
     note.textContent = T.chNote[tab];
   }
 
-  tabs.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && b.dataset.t !== tab) { tab = b.dataset.t; keep = 0; paint(); } });
+  tabs.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; keep = 0; paint(); } });
   kinds.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && b.dataset.k !== kind) { kind = b.dataset.k; paint(); } });
   list.addEventListener('click', (ev) => {
     const b = ev.target.closest('button.chb');

@@ -1,0 +1,100 @@
+// 言葉（多言語・12/26）。文は言葉の表 src/i18n/<言語>.json（平らなキー → 字。入れかえる所は {name}）。
+//   言語を足す：表のファイルを置いて、下の import と TABLES に足す
+//   いまの言語：URL の ?lang= → 保存の lang（設定でえらんだ物・null＝自動）→ 端末の言語 → en → ja。表がある言語だけ
+//   ためしの言語 ?lang=xx：日本語の約1.5倍の幅のラテン文字（はみ出しを見る用・メニューには出さない）
+//   言語は起動のときに1回だけ決まる。かえるときは setLang で保存して読みなおす
+import ja from './ja.json' with { type: 'json' };
+
+export const LANGS = ['ja', 'en', 'de', 'fr', 'es', 'pt-BR', 'ko', 'zh-Hans', 'zh-Hant'];
+export const TABLES = { ja };
+const TEST_LANG = 'xx';
+
+// 端末の言語（zh-TW など）→ LANGS の言語（なければ null）
+export function matchLang(tag) {
+  const s = String(tag || '').toLowerCase().replace(/_/g, '-');
+  const exact = LANGS.find((l) => l.toLowerCase() === s);
+  if (exact) return exact;
+  const base = s.split('-')[0];
+  if (base === 'zh') return /-(hant|tw|hk|mo)\b/.test(s) && !/-hans\b/.test(s) ? 'zh-Hant' : 'zh-Hans';
+  if (base === 'pt') return 'pt-BR';
+  return LANGS.find((l) => l === base) || null;
+}
+
+// q：URL の ?lang=／saved：保存の lang／device：端末の言語（ならび）／has：表がある言語
+export function pickLang({ q, saved, device }, has = Object.keys(TABLES)) {
+  if (q === TEST_LANG) return TEST_LANG;
+  for (const l of [q, saved, ...(device || [])]) {
+    const m = l ? matchLang(l) : null;
+    if (m && has.includes(m)) return m;
+  }
+  return has.includes('en') ? 'en' : 'ja';
+}
+
+// ためしの言語の字：日本語1字 → ラテン文字3字。{…}・改行・数字・英字はそのまま
+const PUNCT = { '、': ', ', '。': '. ', '・': ' - ', '　': ' ', '：': ': ', '（': ' (', '）': ')', '「': '"', '」': '"', '？': '?', '！': '!', '／': '/', '〜': '-', '＋': '+' };
+export function pseudo(v) {
+  if (Array.isArray(v)) return v.map(pseudo);
+  return String(v).replace(/\{\w+\}|[\u3005\u3041-\u309f\u30a1-\u30fa\u30fc-\u30ff\u3400-\u9fff]+|[\u3000-\uffef]/g, (m) => {
+    if (m[0] === '{') return m;
+    if (PUNCT[m]) return PUNCT[m];
+    let left = Array.from(m).length * 3, out = '';
+    while (left > 0) {   // 「Xxxxxx xxxxx」：6字くらいで切る（1字だけの語はのこさない）
+      const n = left <= 7 ? left : left === 8 ? 5 : 6;
+      out += (out ? ' ' : '') + (out ? 'x' : 'X') + 'x'.repeat(n - 1);
+      left -= n + 1;
+    }
+    return out;
+  });
+}
+
+function detect() {
+  if (typeof document === 'undefined') return 'ja';   // サーバーと点検（Node）は日本語
+  let q = null, saved = null, device = [];
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* */ }
+  try { saved = (JSON.parse(localStorage.getItem('sumo-proto-v1') || '{}') || {}).lang; } catch (e) { /* */ }   // 保存は game/save.js（ここが先に動くので、じかに読む）
+  try { device = [...(navigator.languages || [navigator.language])]; } catch (e) { /* */ }
+  return pickLang({ q, saved, device });
+}
+
+const cur = detect();
+const table = (lang) => (lang === TEST_LANG ? Object.fromEntries(Object.entries(ja).map(([k, v]) => [k, pseudo(v)])) : TABLES[lang]);
+const warned = new Set();
+export function curLang() { return cur; }
+
+// 表のならび（はじめにある物を使う）から1つ。vars の {name} を入れかえる
+export function lookup(tables, key, vars) {
+  for (const tb of tables) {
+    if (!tb || !Object.prototype.hasOwnProperty.call(tb, key)) continue;
+    const v = tb[key];
+    return vars && typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : String(vars[k]))) : v;
+  }
+  if (!warned.has(key)) { warned.add(key); console.warn('i18n: ' + key); }
+  return key;
+}
+const chain = [table(cur), TABLES.en, ja];
+export function t(key, vars) { return lookup(chain, key, vars); }
+
+// 画面のもと（page.html）の字を入れかえる：data-t＝中の字・data-t-aria＝aria-label・data-t-ph＝placeholder。
+// 日本語のときは何もしない（HTML の字のまま）。絵（svg）や <small> がある所は、じかの字だけかえる。表が配列なら1つめ
+export function applyText(root) {
+  if (cur === 'ja') return;
+  document.documentElement.lang = cur;
+  const get = (el, at) => { const v = t(el.getAttribute(at)); return Array.isArray(v) ? v[0] : v; };
+  for (const el of root.querySelectorAll('[data-t]')) {
+    const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.data.trim());
+    if (node) node.data = get(el, 'data-t'); else el.append(get(el, 'data-t'));
+  }
+  for (const el of root.querySelectorAll('[data-t-aria]')) el.setAttribute('aria-label', get(el, 'data-t-aria'));
+  for (const el of root.querySelectorAll('[data-t-ph]')) el.placeholder = get(el, 'data-t-ph');
+}
+
+// 言語をえらぶ（null＝自動）：保存して読みなおす。保存のしかたは app.js が onSetLang で渡す
+let store = null;
+export function onSetLang(fn) { store = fn; }
+export function setLang(lang) {
+  if (store) store(LANGS.includes(lang) ? lang : null);
+  const u = new URL(location.href);
+  if (!u.searchParams.has('lang')) { location.reload(); return; }
+  u.searchParams.delete('lang');   // ?lang= がのこると、えらんだ言語より強いので外す
+  location.replace(u.href);
+}

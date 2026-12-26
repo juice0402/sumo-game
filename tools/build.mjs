@@ -1,6 +1,6 @@
 // src を1つの index.html にまとめる（Node の標準だけ）。
 //   node tools/build.mjs [--artifact 出力.html]
-// - src/ の ES モジュールを、import/export を外して順につなぐ（import は1行で `import { a, b } from './x.js';` の形だけ）
+// - src/ の ES モジュールを、import/export を外して順につなぐ（import は1行で `import { a, b } from './x.js';` の形だけ。言葉の表 src/i18n/*.json は `import ja from './ja.json' with { type: 'json' };`）
 // - 出口は index.html＋assets/（11/28・code-rules.md の D）：絵・効果音・物理の wasm は assets/ にファイルで置き、
 //   名前に中身の印（sha256 の頭8字・例 fuku-box.3f2a9c1e.webp）をつける。ビルドのたびに assets/ はいま使うファイルだけにする。
 //   index.html からは相対パス（assets/…）で読む（window.SUMO_ASSETS に名前 → パス）。もとの絵と音は media/art・media/sfx
@@ -26,6 +26,8 @@ import { CONFIG_VERSION } from '../src/data/config.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => relative(root, p).split('\\').join('/');
+// 言葉の表：import ja from './ja.json' with { type: 'json' };
+const JSON_RE = /^import\s+([A-Za-z_$][\w$]*)\s+from\s*'(\.[^']+\.json)'\s*with\s*\{[^}]*\};?[ \t]*$/gm;
 const IMPORT_RE = /^import\s*\{([^}]*)\}\s*from\s*'(\.[^']+)';?[ \t]*$/gm;
 
 // play＝遊ぶ人の index.html（道具なし）／try＝試しのページ（道具つき）
@@ -37,8 +39,10 @@ function modules(mode) {
     if (seen.has(file)) return;
     seen.add(file);
     const src = readFileSync(real(file, mode), 'utf8');
+    if (file.endsWith('.json')) { order.push(file); return; }
+    for (const m of src.matchAll(JSON_RE)) visit(resolve(dirname(file), m[2]));
     for (const m of src.matchAll(IMPORT_RE)) visit(resolve(dirname(file), m[2]));
-    if (/^import\s/m.test(src.replace(IMPORT_RE, ''))) throw new Error(`${rel(file)}: import の形が対応していない`);
+    if (/^import\s/m.test(src.replace(JSON_RE, '').replace(IMPORT_RE, ''))) throw new Error(`${rel(file)}: import の形が対応していない`);
     order.push(file);
   }
   visit(resolve(root, 'src/ui/app.js'));
@@ -47,7 +51,9 @@ function modules(mode) {
 
 function wrap(file, mode) {
   let src = readFileSync(real(file, mode), 'utf8');
+  if (file.endsWith('.json')) return `__m['${rel(file)}'] = ${JSON.stringify(JSON.parse(src))};\n`;
   const names = [];
+  src = src.replace(JSON_RE, (_, name, from) => `const ${name} = __m['${rel(resolve(dirname(file), from))}'];`);
   src = src.replace(IMPORT_RE, (_, list, from) => {
     const target = rel(resolve(dirname(file), from));
     const binds = list.split(',').map((s) => s.trim()).filter(Boolean).map((s) => s.replace(/\s+as\s+/, ': '));

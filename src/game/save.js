@@ -11,6 +11,7 @@
 //   online：サーバーの部屋（{ id, key }・11/29〜 #33）。rate・hon・jun はサーバーの数字の写しになる
 //   agree：同意した利用規約の版（本場所・巡業のはじめの「同意して始める」・#34）
 //   mizu：力水（{ n, at }・game/mizu.js。12/26〜・保存にない人はいっぱいから）
+//   lang：えらんだ言語（12/26〜・null＝端末に合わせる。i18n/index.js が起動のときに読む）
 //   best：本場所のレートのいちばん高かった数（Game Center のランキング・11/30 #64。前からいる人は rate から＝game/gamecenter.js）
 import { checkShape } from '../geom/check.js';
 import { validShikona, validTitle, randomShikona, startTitle, ownedWords, isStartWord, isWord } from './names.js';
@@ -23,6 +24,7 @@ import { CPU_SHAPES } from '../data/cpu-shapes.js';
 import { VOL, VOL_DEFAULT } from '../data/settings.js';
 import { cleanLog } from './log.js';
 import { cleanMizu } from './mizu.js';
+import { LANGS } from '../i18n/index.js';
 
 const SAVE_KEY = 'sumo-proto-v1';
 export const SLOT_COUNT = 3;
@@ -47,7 +49,7 @@ function cleanSlot(s) {
 }
 
 export function loadState() {
-  const st = { drive: 'hop', vol: VOL_DEFAULT, bgm: VOL_DEFAULT, short: false, unlockAll: true, venueView: null, slots: [null, null, null], active: 0, rate: RATE.start, best: 0, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
+  const st = { drive: 'hop', lang: null, vol: VOL_DEFAULT, bgm: VOL_DEFAULT, short: false, unlockAll: true, venueView: null, slots: [null, null, null], active: 0, rate: RATE.start, best: 0, hon: rec(), jun: rec(), words: [], koban: 0, kobanDay: '', items: [], dohyo: 'kami', titles: [], streak: 0, keikoWon: [], log: [] };
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     if (d.drive === 'push' || d.drive === 'hop') st.drive = d.drive;
@@ -75,6 +77,7 @@ export function loadState() {
     st.log = cleanLog(d.log);
     if (Array.isArray(d.keikoWon)) st.keikoWon = d.keikoWon.filter((id) => CPU_SHAPES.some((c) => c.id === id));
     if (typeof d.agree === 'string') st.agree = d.agree;
+    if (LANGS.includes(d.lang)) st.lang = d.lang;
     st.mizu = cleanMizu(d.mizu);   // 力水（12/26〜・ない人はいっぱいから）
     if (d.online && Number.isInteger(d.online.id) && typeof d.online.key === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(d.online.key)) st.online = { id: d.online.id, key: d.online.key };
   } catch (e) { /* 保存できない画面でも遊べる */ }
@@ -94,7 +97,7 @@ export function saveData(st) {
     shape: cur ? cur.shape : null, drive: st.drive, vol: st.vol, bgm: st.bgm, mute: st.vol === 0, short: st.short, unlockAll: st.unlockAll, venueView: st.venueView,
     slots: st.slots, active: st.active, rate: st.rate, best: st.best || 0, hon: st.hon, jun: st.jun, words: st.words,
     koban: st.koban, kobanDay: st.kobanDay, items: st.items, dohyo: st.dohyo,
-    titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log, online: st.online || null, agree: st.agree || null, mizu: st.mizu || null,
+    titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log, online: st.online || null, agree: st.agree || null, mizu: st.mizu || null, lang: st.lang || null,
   };
 }
 export function saveState(st) {
