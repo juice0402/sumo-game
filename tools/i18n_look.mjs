@@ -1,5 +1,6 @@
 // 言語ごとの見た目の点検（12/26・いも工場の同じ名前の道具と同じ考え方）：見えている字の はみ出し・切れ・かさなり・小さすぎる字 を数える
-//   node tools/i18n_look.mjs [--langs en,de] [--sizes 360x623,390x844,768x1024] [--states heya,mode] [--jobs 2] [--shots <フォルダ>] [--all]
+//   node tools/i18n_look.mjs [--langs en,de] [--sizes 360x623,390x844,768x1024] [--states heya,mode] [--jobs 2] [--shots <フォルダ>] [--all] [--tate]
+// --tate：縦の送りがない端末のまね（しるし html.tsumi を手でつける・zh と ko だけ・#78）
 // index.html と assets/ を Playwright の中でじかに渡す（サーバーは要らない・ネットには出ない・本場所と巡業の相手はにせの返事）。
 // 言語 × 大きさごとに、ひととおり画面を開いて（ふつうにタップ）しらべる。ja も同じに回し、ja にもある形（同じ部品・同じ理由）はのぞく（--all で全部出す）
 // Playwright：SUMO_PLAYWRIGHT=<playwright-core のフォルダ>（なければ playwright-core・playwright をさがす）。Chrome は CHROME=<パス>（なければ /usr/bin/google-chrome）
@@ -22,7 +23,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const langs = arg('langs', LANGS.filter((l) => l !== 'ja').join(',')).split(',');
 const sizes = arg('sizes', '360x623,390x844,768x1024').split(',');
 const only = arg('states', '') ? arg('states', '').split(',') : null;
-const shots = arg('shots', ''), jobs = Number(arg('jobs', 2)), all = process.argv.includes('--all');
+const shots = arg('shots', ''), jobs = Number(arg('jobs', 2)), all = process.argv.includes('--all'), tate = process.argv.includes('--tate');
 if (shots) mkdirSync(shots, { recursive: true });
 
 // 保存：力士3人（長い四股名も）・持ち物ぜんぶ・取組記録
@@ -183,6 +184,7 @@ async function session(lang, size) {
       await page.goto(`http://sumo.test/index.html?lang=${lang}`);
       await page.waitForSelector('#b-start', { state: 'visible', timeout: 60000 });
       await page.evaluate(() => document.fonts.ready);
+      if (tate && /^(ko|zh)/.test(lang)) await page.evaluate(() => { document.documentElement.classList.add('tsumi'); dispatchEvent(new Event('resize')); });
       await wait(900);
     },
     async tap(sel, ms = 780) { await page.locator(sel).first().click({ timeout: 15000 }); await wait(ms); },

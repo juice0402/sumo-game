@@ -635,6 +635,7 @@ a.ghost.lnk{display:inline-flex;align-items:center;text-decoration:none;cursor:p
 /* 見出し：縦の行の下に（金・大文字）。字の大きさは、訳の長さ（--trn）のぶんをひかえて決める */
 .tl .screen.v>.bar h1{display:flex;flex-direction:row;align-items:flex-start;gap:12px}
 .tl .screen.v>.bar h1>span{flex:none;font-size:min(var(--h1max),calc((100cqh - 26px - var(--trn,6) * 13.5px) / (var(--n,4) * 1.18 + .1)))}
+.tl .screen.v>.bar h1.notr>span{font-size:min(var(--h1max),calc((100cqh - 14px) / (var(--n,4) * 1.18 + .1)))}   /* 訳を出さない見出し：訳と間のぶんを引かない（roster.js の headText） */
 .tl .screen.v>.bar h1>.tr{font-size:11px;letter-spacing:.14em;color:var(--kin);text-transform:uppercase;align-self:center;margin-right:-4px}
 .tl :is(.sheet,#s-cut)>.bar h1{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:6px 0}
 .tl :is(.sheet,#s-cut)>.bar h1>.tr{letter-spacing:.08em;color:var(--dim)}
@@ -792,3 +793,5 @@ a.ghost.lnk{display:inline-flex;align-items:center;text-decoration:none;cursor:p
 .tl .zk-title{--cw:calc(var(--fs) + 58px)}
 /* 小さくしても入らないとき（ui/fit.js）：決まった所で折る */
 .tl .fold.fold{white-space:normal;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+/* 縦の送りがない端末（ui/tate.js が html に .tsumi をつけたときだけ・#78）：縦の列の中の字を、幅が1字ぶんの横書きの箱にして1字ずつ下へ積む */
+.tl.tsumi .tsu{display:inline-block;writing-mode:horizontal-tb;text-orientation:mixed;width:1em;height:1em;line-height:1;letter-spacing:0;text-indent:0;text-align:center;white-space:nowrap;word-break:break-all}

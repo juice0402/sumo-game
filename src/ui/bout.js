@@ -20,6 +20,7 @@ import { createAura } from './aura.js';
 import { drawShapeThumb } from './pick.js';
 import { t, tj } from '../i18n/index.js';
 import { TL, addSub, subOf, nameParts, pairOf, putPairs, textLen } from './sub.js';
+import { stackTate } from './tate.js';
 
 const TAU = Math.PI * 2;
 // 一定の速さでまわり、最後だけゆっくり止まる（0〜1 → 0〜1）
@@ -579,13 +580,39 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     placeKind();   // はかった字の幅で、1行に入る大きさに
     evenBands();
     s.shownAt = s.t;
+    stackTate(resEl); stackTate(ttlEl);
     clearKima(s);
     fitKima(s);
+  }
+  // ほかの言語：結果を出したまま画面の大きさが変わったら、落ちついてから1回だけ、説明と決まり手の寸法・訳の左右・カメラを決めなおす
+  // （onResult・showTitles はよばない＝昇進や称号をもらう処理はやりなおさない・#78）
+  let refitT = 0;
+  function refitSoon() {
+    clearTimeout(refitT);
+    if (!TL || !st || !st.shown) return;
+    const s = st;
+    refitT = setTimeout(() => {
+      if (st !== s || resEl.hidden) return;
+      s.shownAt = Math.min(s.shownAt, s.t - LOOK.resultSec);   // 上がるカメラの動きは見せなおさない
+      clearKima(s);
+      fitKima(s);
+      camera(s);
+      measureKind(s);
+      placeKind();
+      evenBands();
+      wake();
+    }, 150);
+  }
+  // 休んでいる画面を起こす・3D を1こま描きなおす
+  function wake() {
+    st.idle3d = false;
+    if (st.sleep) { st.sleep = false; st.last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   // ほかの言語：決まり手の訳（右どなり）が、右の昇進・称号の列にかかるときは、判子の下（左）へ
   function clearKima(s) {
     const v = stamp.parentElement;
     v.classList.remove('kl');
+    kimaEl.style.fontSize = '';   // 前の大きさのまま左右を決めない（fitKima がこのあと決めなおす）
     if (!s.kimaTr || !ttlEl.classList.contains('in')) return;
     if (s.kimaTr.getBoundingClientRect().right + 4 > ttlEl.getBoundingClientRect().left) v.classList.add('kl');
   }
@@ -681,8 +708,8 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
   window.addEventListener('resize', () => {
     if (!st) return;
     layout();
-    st.idle3d = false;   // 大きさが変わったら 3D を1こま描きなおす
-    if (st.sleep) { st.sleep = false; st.last = performance.now(); raf = requestAnimationFrame(frame); }
+    wake();
+    refitSoon();
   });
 
   // 3D の用意を先に（11/27 読みこみの最適化）：タイトルや番付表を見ているあいだに、3D の板・シェーダー・テクスチャ

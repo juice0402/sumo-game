@@ -9,7 +9,7 @@ import { AURAS } from '../data/auras.js';
 import { drawShapeThumb, thumbAuraBox } from './pick.js';
 import { createRoller } from './roller.js';
 import { auraPreview } from './aura.js';
-import { addSub, subOf, nameParts, textLen } from './sub.js';
+import { TL, addSub, subOf, nameParts, textLen } from './sub.js';
 import { t, tj } from '../i18n/index.js';
 
 // 縦書きの名前：字の数を --n に入れて、列の高さに収まる大きさにする（CSS の font-size が --n を使う）
@@ -55,7 +55,9 @@ export function headText(h1, text, sub) {
   if (!sp) { h1.textContent = ''; sp = document.createElement('span'); h1.appendChild(sp); }
   sp.textContent = text;
   setN(sp);
-  if (addSub(sp, sub)) h1.style.setProperty('--trn', String(textLen(sub)));
+  const tr = addSub(sp, sub);
+  if (tr) h1.style.setProperty('--trn', String(textLen(sub)));
+  if (TL) h1.classList.toggle('notr', !tr);   // 訳を出さない（中国語で大きい字と同じ・#78）：訳と間の高さを引かない
 }
 
 // 力士のカード（部屋の力士・力士選出で使う）。番付表の1列＝1力士。opt：{ onPick(i, ボタン), emptyOk }
