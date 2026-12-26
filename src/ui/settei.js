@@ -3,6 +3,7 @@ import { T } from '../data/text.js';
 import { VOL, WIPE_WAIT, CONFIRM_GAP } from '../data/settings.js';
 import { setVolume, playSfx } from './sound.js';
 import { setMusicVolume } from './bgm.js';
+import { adPrivacy, openAdPrivacy } from './ad.js';
 
 // c：{ state, save, onWipe（Promise・だめなら理由のひとこと）, issueCode（Promise → コード）, transfer（コード → Promise） }
 export function initSettei(c) {
@@ -117,9 +118,11 @@ export function initSettei(c) {
       }
       $('rt-cred').textContent = (T.credits || []).join('\n');
     }
+    $('rt-adprivacy').hidden = !adPrivacy();   // 広告の同意の設定（アプリだけ・要る地域だけ＝ui/ad.js。日本は出ない）
     rights.hidden = false;
   });
   $('rt-close').addEventListener('click', () => { rights.hidden = true; });
+  $('rt-adprivacy').addEventListener('click', openAdPrivacy);
   $('rt-full').addEventListener('click', () => {
     lic.hidden = false;
     const pre = $('li-text');

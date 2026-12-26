@@ -28,13 +28,13 @@ function decode(buf) {
 
 // ほかのアプリへ行ったとき・もどったとき（12/1 しょーくん「プライバシーポリシーから戻ってきたとき BGM が再開されない」）。
 // 前は、もどった瞬間の1回だけ鳴らしなおしていた → iOS はアプリが前に出きる前だとそれが通らず、次のタップまで無音のままだった
-let wakeTimers = [], kicking = false;
+let wakeTimers = [], kicking = false, adOpen = false;
 function resumeNow() {
-  try { if (ctx && !document.hidden && ctx.state !== 'running' && ctx.state !== 'closed') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* 何もしない */ }
+  try { if (ctx && !adOpen && !document.hidden && ctx.state !== 'running' && ctx.state !== 'closed') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* 何もしない */ }
 }
 // 鳴っているはずなのに時間が進まない（音の出口が止まったまま）なら、止めてから鳴らしなおす
 function stallCheck() {
-  if (!ctx || document.hidden || ctx.state !== 'running' || kicking) return;
+  if (!ctx || adOpen || document.hidden || ctx.state !== 'running' || kicking) return;
   const t0 = ctx.currentTime;
   setTimeout(() => {
     if (!ctx || document.hidden || ctx.state !== 'running' || kicking || ctx.currentTime !== t0) return;
@@ -49,8 +49,16 @@ function sleepAudio() {
   try { const r = ctx.suspend(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 何もしない */ }
 }
 function wake() {
+  if (adOpen) return;   // 広告の画面が出ているあいだは鳴らしなおさない
   for (const t of wakeTimers) clearTimeout(t);
   wakeTimers = AUDIO_WAKE.retry.map((ms) => setTimeout(resumeNow, ms)).concat(AUDIO_WAKE.check.map((ms) => setTimeout(stallCheck, ms)));
+}
+
+// ごほうび動画の画面が開いた・閉じた（アプリだけ・ui/ad.js・12/26）：開いているあいだは曲も効果音も止め、閉じたら止まった所から続き
+export function adAudio(open) {
+  adOpen = !!open;
+  if (!ctx) return;
+  if (adOpen) sleepAudio(); else if (!document.hidden) wake();
 }
 
 // 最初のタップで呼ぶ
@@ -69,7 +77,7 @@ export function unlockAudio() {
       window.addEventListener('pageshow', away);
       window.addEventListener('focus', away);
       // 見えているのに止まった（電話や Siri・iOS は 'interrupted'）ら、同じように何回かためす
-      ctx.addEventListener('statechange', () => { if (!kicking && !document.hidden && ctx.state !== 'running' && ctx.state !== 'closed') wake(); });
+      ctx.addEventListener('statechange', () => { if (!kicking && !adOpen && !document.hidden && ctx.state !== 'running' && ctx.state !== 'closed') wake(); });
       // それでも止まったままなら、次のタップで鳴らしなおす（11/30。iOS のブラウザはタップの中でないと通らないことがある → 指をはなしたとき・click・キーでも）
       for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, resumeNow, { capture: true, passive: true });
       for (const f of onReady.splice(0)) { try { f(); } catch (e) { /* 何もしない */ } }

@@ -53,7 +53,7 @@
 | sim/table.js | 相性表の集計 |
 | sim/bench.js | 指紋用の決まった3番 |
 | sim/rng.js | シードつき乱数・FNV-1a |
-| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：best＝本場所のレートのいちばん高かった数（#64・Game Center）・音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・log〔帳面の取組記録・game/log.js・#28〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
+| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：best＝本場所のレートのいちばん高かった数（#64・Game Center）・音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・mizu〔力水・12/26〕・log〔帳面の取組記録・game/log.js・#28〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
 | game/log.js | 帳面の取組記録（#28）：logEntry（リプレイに要る物ぜんぶ＝両方の形・紙質・気・四股名・称号・番付・土俵の id・シード・動かし方・CONFIG_VERSION・土俵の物理の印 sp・結果と決まり手・日時）・addLog（新しい順・LOG_MAX まで）・cleanLog（読みこみ）・canReplay（版と土俵の物理が今と同じ）・replayBoutOpts（createBout にわたす物＝bout.js と tools/test.mjs で同じ） |
 | game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words) |
 | game/rating.js | 番付（rankOf・nextRank）・Elo（eloDelta）・仮の相手のレート |
@@ -62,6 +62,9 @@
 | game/titles.js | 実績の称号（11/26）：afterBout(state, { mode, winner, kima, foeId, hour }) → 新しく手に入れた称号の id（連勝 streak・稽古で勝った CPU keikoWon も数える）・ownedTitles・achProgress（帳面の実績の、いまの進み） |
 | game/fukubako.js | 福箱のしくみ：FUKU_ITEMS（出る物ぜんぶ）・fukuOdds（いまの確率・そろった段は割りなおす）・drawFuku（持っていない物だけ）・addItem・ownedPapers/Auras/Dohyo（2つめの引数で持ち物の Set を渡せる）・kobanFor（取組の小判）・shownItems（道具の「ぜんぶ持っている」＝state.unlockAll のとき、えらぶ画面だけぜんぶ持っていることに。福箱と保存は本当の持ち物） |
 | game/gamecenter.js | Game Center（11/30 #64・アプリだけ＝window.APP_* があるときだけ）：gcTitles（実績の称号を手に入れた瞬間＝ti_ → sumo_）・gcHonbasho（本場所のあと・保存の best＝いちばん高かったレート → APP_SCORE）・initGameCenter（開いたときと app-gamecenter で、持っている実績と最高記録を送りなおす）。ID と名前は docs/kobo/gamecenter.json（バッジ docs/kobo/achievements/） |
+| data/mizu.js・game/mizu.js | 力水（ちからみず・12/26）：本場所と巡業（サーバーを使う取組）で負けると1つ減り、待てば回復する。数字 MIZU（いっぱい 10・1つ 10分）／しくみ mizuNow（いまの数まで進める・次の1つまでとぜんぶ回復までの ms）・mizuCan・mizuLose・mizuFill・cleanMizu。保存は state.mizu＝{ n, at }（ない人はいっぱいから・時計がもどったらそこから数えなおす）。稽古・力士・福箱・帳面には使わない。決まりはネット副業プロジェクトの claude/code-rules.md の J |
+| ui/mizu.js | 力水の見た目：部屋（小判のとなり #home-mizu）と力士選出（#sel-mizu）の数字 → 押すとシート s-mizu（数・ひしゃくの印・回復までの時間）。initMizu → can（app.js の openSelect と選出の onPick が見る＝0 ならシートを出して取組に出さない）・lose（app.js の fight がサーバーの勝敗 res.win==='b' で、取組の前に減らす＝とちゅうで閉じても同じ・結果のひとことに「力水 -1」）・open・paint・set（道具）。開いている間は1秒ごと、部屋と選出は MIZU.tickMs ごとに見なおす |
+| ui/ad.js | ごほうび動画の橋（アプリだけ・ios-kobo が window に用意）：adAvailable（APP_AD_REWARD が関数のときだけボタンを出す＝Web と広告なしのアプリは出ない）・adReady（APP_AD_READY）・showRewardAd（'rewarded'・'closed'・'unavailable'・2つ同時に出さない）・initAd（'app-ad' でぬりなおす・'app-ad-open'／'app-ad-close' で sound.js の adAudio＝音を止めてもどす）・adPrivacy／openAdPrivacy（APP_AD_PRIVACY が true の地域だけ、権利表記のシートに「広告の同意の設定」）。見るのは自分で押したときだけ・出せないときも待てば回復 |
 | net/api.js | サーバーとのやりとり（#33・#34・くわしくは docs/server.md）：ensureRoom・refresh・syncRikishi・startBout・reportMismatch・pushSave・serverNow・report・block・issueCode・transfer・deleteRoom。つながらないときは NetError（code）→ app.js が力士選出の下のひとこと（T.net）で知らせる |
 | data/net.js | サーバーの場所 API_BASE（ページの ?api= で変えられる）・待つ長さ・預ける保存の上限 |
 | ui/app.js | はじまり（物理の用意・画面のつなぎ・もどる）：タイトル → 相撲部屋 →「勝負」→ 巡業／本場所／稽古 → 力士選出 → 取組。はじめての流れ（startIntro）：空の部屋 → お手本つきで切る → 初土俵（釣鐘・戦績に数えない）→ 四股名をさずかる（s-meimei）→ 部屋 |
@@ -91,11 +94,11 @@
 | ui/dohyofx-paint.js | ui/dohyofx.js の描きかた：面の板 makeFace（m で描く）・霜の羽 frostSegs／drawFrost（いまは data の top・side＝0 で出さない・11/29）・ひび drawCrack（ぎざぎざ・下にだけ明るいふち）・欠け drawNotch・割れの星 drawStar・粒の絵（丸いもや・横に長いもや・かけら・風の筋 lineSprite・波の筋 waveSprite） |
 | ui/fx.js | 上にのせる2Dの演出：はじまりの墨の筆・墨のしぶき・集中線・トンの合図・体がついた所 |
 | ui/unpack.js | 重いもの（lib-rapier・lib-wasm・lib-three）を base64 → gzip からもどす。unpackLib(id)・gunzip（古いブラウザ用・tools/test.mjs で zlib とくらべる） |
-| ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（効果音の大きさ・0＝鳴らさない）・audioCtx と onAudio（BGM が同じ ctx を使う）・ほかのアプリ（プライバシーポリシーの Safari など）からもどったら、間をあけて何回か鳴らしなおす・鳴っているのに時間が進まなければ止めてから鳴らしなおす（AUDIO_WAKE・12/1）・電話や Siri のあと止まったままなら次のタップで鳴らしなおす |
+| ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（効果音の大きさ・0＝鳴らさない）・audioCtx と onAudio（BGM が同じ ctx を使う）・ほかのアプリ（プライバシーポリシーの Safari など）からもどったら、間をあけて何回か鳴らしなおす・鳴っているのに時間が進まなければ止めてから鳴らしなおす（AUDIO_WAKE・12/1）・電話や Siri のあと止まったままなら次のタップで鳴らしなおす・adAudio（ごほうび動画の画面のあいだは止めて、鳴らしなおしもしない・12/26） |
 | ui/bgm.js | BGM（11/30）。forScreen（app.js の show が画面ごとに）・play（場面）・duck（いまの曲を k 倍へ）・fadeOut・prefetch（勝負前の曲が鳴りはじめて 1.5秒あとに次の取組の曲を読む）・まだデコードしていない曲は画面の札が入り終わってから読む（BGM_FADE.wait）・setMusicVolume（設定の「曲」）。曲は使うときに1曲ずつ fetch してデコード（2曲まで持つ）・つなぎ目のないループを loopEnd＝samples÷44100 で・mp3 の頭のすき間は頭の無音を数えて飛ばす。取組の流れは bout.js の start・「勝負」・ending・showResult から呼ぶ |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
 | ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
-| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る）。index.html は off（試しの切りかえを切る） |
+| ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る・力水の数をかえる／「動画のまね」＝アプリの橋のにせもので 見終わった・閉じた・出せない をためす〔12/26〕）。index.html は off（試しの切りかえを切る） |
 | ui/shots.js | App Store のスクショの場面（11/30 #64）：navigator.webdriver のときだけ `location.hash='shot=<名前>'`（読みこみと hashchange）で title・cut・bout（氷の土俵の激突）・kaijo（本場所の会場の明かり）・result（押し出し・昇進・称号）。場面のあいだ（window.__sumoShot）は保存・サーバー・称号・Game Center なし。Math.random を種で固定し、performance.now と requestAnimationFrame を作りものの時計（1こま50ms）にして決まった秒で止める＝何回撮っても同じ絵。`bout:7.4:9` のように秒と種をかえて調整 |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |
 | ui/ink.js | 墨・和紙の描きかた |

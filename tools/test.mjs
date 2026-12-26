@@ -352,5 +352,23 @@ console.log(`四股名 ${names}通り・称号 ${TITLES.length}・土俵 ${Objec
     d.sections.every((x) => typeof x.h === 'string' && (Array.isArray(x.p) || Array.isArray(x.li)) && [...(x.p || []), ...(x.li || [])].every((t) => typeof t === 'string' && t));
   ok(doc.date === TERMS_VER && !/[<>]/.test(raw) && ['privacy', 'terms'].every((k) => okDoc(doc[k].ja) && okDoc(doc[k].en)), 'docs/kobo/online.json の形（ja と en・< > なし・date ＝ TERMS_VER）');
 }
+// 力水（12/26・game/mizu.js）：ない保存はいっぱいから・負けで1つ減る・待てば回復・こえない・時計がもどってもふえない・動画でいっぱい
+{
+  const { MIZU } = await import('../src/data/mizu.js');
+  const M = await import('../src/game/mizu.js');
+  const C = MIZU.chargeMs, t0 = 1e12;
+  const st = {};
+  ok(M.mizuNow(st, t0).n === MIZU.max && M.mizuCan(st, t0), '力水：保存にない人はいっぱいから');
+  ok(M.mizuLose(st, t0) === MIZU.max - 1 && M.mizuNow(st, t0 + C - 1).n === MIZU.max - 1 && M.mizuNow(st, t0 + C - 1).next === 1, '力水：負けで1つ減る・回復の前はそのまま');
+  ok(M.mizuNow(st, t0 + C).n === MIZU.max && M.mizuNow(st, t0 + C).next === 0, '力水：待てば1つ回復');
+  for (let i = 0; i < MIZU.max + 3; i++) M.mizuLose(st, t0 + 2 * C);
+  ok(st.mizu.n === 0 && !M.mizuCan(st, t0 + 2 * C) && M.mizuNow(st, t0 + 2 * C).full === MIZU.max * C, '力水：0 より減らない・0 では出られない');
+  ok(M.mizuNow(st, t0 + 2 * C + 3 * C + 5).n === 3 && M.mizuNow(st, t0 + 5 * C + 5).next === C - 5, '力水：3つ分待てば3つ・はんぱは次へ持ちこす');
+  ok(M.mizuNow(st, t0 - 9 * C).n === 3 && M.mizuNow(st, t0 - 9 * C + C - 1).n === 3 && M.mizuNow(st, t0 - 8 * C).n === 4, '力水：時計がもどってもふえない（そこから数えなおす）');
+  ok(M.mizuNow(st, t0 + 999 * C).n === MIZU.max && st.mizu.at === 0, '力水：いっぱいより多くならない');
+  M.mizuLose(st, t0); M.mizuFill(st);
+  ok(M.mizuNow(st, t0).n === MIZU.max, '力水：動画でいっぱい');
+  ok(M.cleanMizu({ n: 99, at: 5 }).n === MIZU.max && M.cleanMizu({ n: -4, at: -5 }).n === 0 && M.cleanMizu({ n: 'x' }).n === MIZU.max && M.cleanMizu({ n: 2.9, at: 7.5 }).n === 2, '力水：こわれた保存をととのえる');
+}
 console.log(fails ? `NG ${fails}件` : `OK（指紋 ${fp}）`);
 process.exit(fails ? 1 : 0);
