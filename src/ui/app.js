@@ -154,7 +154,7 @@ function boot() {
   // 部屋のメニューは、どの項目も同じ字の大きさ（いちばん長い字の数に合わせる・11/26 しょーくん「勝負と力士をつくるの大きさが違う」）
   const lbls = [...document.querySelectorAll('.menu .lbl')];
   const nMax = Math.max(...lbls.map((el) => Array.from(el.textContent).length));
-  for (const el of lbls) { el.style.setProperty('--n', String(nMax)); addSub(el, el.dataset.sub); }
+  for (const el of lbls) { el.style.setProperty('--n', String(nMax)); addSub(el, el.dataset.sub, 'after', true); }
   // 道具（試しのページだけ・index.html では toolsheet-off.js＝なし）。試しだけの切りかえを先に決めるので、はじめに
   const tools = initToolSheet({ state, save, activeSlot, loadLibs, home, repaintHome: () => heya.home(state), demo: (id) => demoBout(id), mizu: () => mizu });
   let editSlot = 0, bzTitle = 'bzTitle', stamping = false;

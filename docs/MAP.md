@@ -8,7 +8,8 @@
 - 確かめ：assets/ を fetch で読むので file:// では開けない。`python3 -m http.server 8123`（リポジトリで）→ http://127.0.0.1:8123/index.html。試しのページは Artifact の publish に files（files.json の中身・wasm は contentType application/wasm）と root（リポジトリ）をつける
 - `node tools/test.mjs` → だめな所だけ出して最後に「OK（指紋 ……）」（字の点検・index.html に道具がないかも見る）
 - 道具は試しのページだけ（11/28）：index.html は ui/toolsheet.js を ui/toolsheet-off.js に入れかえ、page.html の `<!--TOOLS-->`〜`<!--/TOOLS-->`（道具のボタンとシート）を外す。--artifact は道具つき
-- 字（11/28）：`python3 -I tools/fonts.py`（media/fonts の ttf → ゲームで使う字だけの woff2＋fonts.json）・`node tools/fontcheck.mjs`（src/ の字が入っているか・言葉の表は ja.json だけ数える）。出どころは docs/fonts.md
+- 字（11/28）：`python3 -I tools/fonts.py`（media/fonts の ttf → ゲームで使う字だけの woff2＋fonts.json）・`node tools/fontcheck.mjs`（src/ の字が入っているか・言葉の表は ja とラテン文字の5言語を数える・韓国語と中国語は端末の字）。出どころは docs/fonts.md
+- `node tools/i18n_look.mjs [--langs en,de] [--sizes 360x623,390x844,768x1024] [--states heya] [--shots <フォルダ>] [--jobs 3]` → ほかの言語のはみ出し・かさなり・切れ・小さすぎる字を、47場面で数える（12/26・サーバーは要らない・SUMO_PLAYWRIGHT=<playwright-core のフォルダ>・ぜんぶで約20分）。ja にもある形はのぞく
 - `node tools/sim-table.mjs [--seeds 6] [--drive hop|push] [--random 5] [--set key=value] [--stage id] [--stages] [--write]` → 相性表（`--write` で docs/balance.md。`--stages` で土俵ごと＝3シード×左右の表と、標準より強くなる形・弱くなる形を足す）
 - `node tools/cpu-pool.mjs [--write]` → サーバーの CPU の相手の顔ぶれを物理で測って server/src/cpu-pool.js に（11/29・すぐ負ける形を外す・約3分）。物理を変えたら作りなおす
 - `node tools/nodraw.mjs [ランダムの形の数 10] [シード 3]` → 引き分けなしの確かめ（11/29）：巡業の12の土俵で最長の時間・15秒より長い・取り直し・優勢・引き分けを数える（引き分けは0のはず）
@@ -24,7 +25,7 @@
 | data/config.js | まだ決まっていない数字ぜんぶ（紙・点検・物理・相性表）。変えたら CONFIG_VERSION を上げる |
 | data/cpu-shapes.js | CPU の形5つ（釣鐘・タコ・くさび・フック・振り子）＋お手本の人の形 OTEHON（CPU には入れない）。紙の座標 300×420・y 下向き・右が正面 |
 | （小判・福箱・実績の数字） | data/fukubako.js の KOBAN・RARITY と data/titles.js の TITLE_NUM。なぜその数字か・1日／1週間／1か月で何がそろうかは docs/economy.md（11/29 #49） |
-| i18n/index.js・i18n/ja.json | 言葉（多言語・12/26）：表 `<言語>.json`（平らなキー → 字・入れかえは {name}）。t(キー, {…})＝いまの言語 → en → ja。いまの言語＝?lang= → 保存の lang → 端末（表 TABLES がある言語だけ）。setLang（保存して読みなおす）・applyText（page.html の data-t を入れかえ・ja は何もしない）・ためしの言語 `?lang=xx`（約1.5倍の幅・はみ出し見）。言語を足す＝表を置いて import と TABLES に足す。過不足は test.mjs が見る。名前のデータ（称号・土俵・紙質・気・番付など）もこの表＝キーの形は docs/i18n-glossary.md。tj(キー)＝いつも日本語・KEEP_JA＝大きい筆文字を日本語のまま出すキー（applyText は書きかえず、訳を data-sub につける・ボタンは訳す） |
+| i18n/index.js・i18n/ja.json | 言葉（多言語・12/26）：表 `<言語>.json`（平らなキー → 字・入れかえは {name}）。t(キー, {…})＝いまの言語 → en → ja。いまの言語＝?lang= → 保存の lang → 端末（アプリの window.APP_LANGS → navigator.languages）（表 TABLES がある言語だけ）。setLang（保存して読みなおす）・applyText（page.html の data-t を入れかえ・ja は何もしない）・ためしの言語 `?lang=xx`（約1.5倍の幅・はみ出し見）。言語を足す＝表を置いて import と TABLES に足す。過不足は test.mjs が見る。名前のデータ（称号・土俵・紙質・気・番付など）もこの表＝キーの形は docs/i18n-glossary.md。tj(キー)＝いつも日本語・KEEP_JA＝大きい筆文字を日本語のまま出すキー（applyText は書きかえず、訳を data-sub につける・ボタンは訳す）。LANG_NAMES＝言語の名前。keyOf(種類, 字)＝どの言語の字からでもキーをさがす（字で残っている記録用）。日本語のほかは html に .tl と lang |
 | data/text.js | 画面の文字の形 T（呼ぶ側は T.…・文は i18n/ の表）。懸賞旗 kensho の名前（どの言語でも日本語）と道具だけの字は、ここに日本語のまま |
 | data/bgm.js | BGM の数字（11/30）：場面ごとの大きさ vol と shuffle（取組・福箱は毎回ランダム・ほかは日ごとに2本を交代して、もどったら続きから）・画面 → 場面 SCENE_OF（s-bout は入れない）・切りかえ BGM_FADE・取組の流れ BGM_BOUT（旋回と名乗りで前の曲をおさえる → 「勝負」で取組の曲 → 決着で小さく → 結果で消す）。曲の一覧は data/bgm-tracks.js（tools/bgm_import.py が作る・手で直さない） |
 | data/settings.js | 設定の数字：音の大きさ VOL（消す0・小さい0.5・ふつう1＝曲と効果音の両方）・データを消すの待ち WIPE_WAIT・たしかめの次の1回をあける CONFIRM_GAP（データを消す・引退・引き継ぐ）・連打の守り TAP_GUARD（ui/tapguard.js）・ほかのアプリからもどったときの鳴らしなおし AUDIO_WAKE（ui/sound.js）・帳面の取組記録の数 LOG_MAX（30） |
@@ -55,9 +56,9 @@
 | sim/table.js | 相性表の集計 |
 | sim/bench.js | 指紋用の決まった3番 |
 | sim/rng.js | シードつき乱数・FNV-1a |
-| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：lang＝えらんだ言語（null＝自動）・best＝本場所のレートのいちばん高かった数（#64・Game Center）・音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・mizu〔力水・12/26〕・log〔帳面の取組記録・game/log.js・#28〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
+| game/save.js | 保存（キー `sumo-proto-v1` のまま中身を足す：lang＝えらんだ言語（null＝自動）・best＝本場所のレートのいちばん高かった数（#64・Game Center）・音の大きさ vol（0〜2・前の mute:true は 0・vol 0 のとき mute:true も書く）・力士3枠 slots・active・rate・hon・jun・words＝手に入れた語（前からいる力士の語は持っていることにする）・koban・kobanDay・items（福箱の紙質・気・土俵）・dohyo（本場所の土俵）・力士ごとの paper・aura・titles＝手に入れた称号（前からいる力士の称号は持っていることにする）・streak・keikoWon・mizu〔力水・12/26〕・log〔帳面の取組記録・game/log.js・#28。名前・称号・番付は字のほかに id（ids・ti・ri・cpu）でも残し、logWho がいまの言語の字にする・前の記録は字から keyOf でさがす〕・unlockAll〔道具の「ぜんぶ持っている」・はじめは入〕。試作①②の shape は1枠目へ）。道具の「はじめての流れを見る」用に、いまの保存を `sumo-proto-v1-bak` へ1つだけ取っておく（stashSave・unstashSave）。設定の「データを消す」は wipeSave（両方を消す） |
 | game/log.js | 帳面の取組記録（#28）：logEntry（リプレイに要る物ぜんぶ＝両方の形・紙質・気・四股名・称号・番付・土俵の id・シード・動かし方・CONFIG_VERSION・土俵の物理の印 sp・結果と決まり手・日時）・addLog（新しい順・LOG_MAX まで）・cleanLog（読みこみ）・canReplay（版と土俵の物理が今と同じ）・replayBoutOpts（createBout にわたす物＝bout.js と tools/test.mjs で同じ） |
-| game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words)。shikonaRomaji(ids)＝ローマ字の読み（Korekara no Botchan・まだ画面には出していない） |
+| game/names.js | 四股名と称号（id → 字・ランダム・正しいか）。randomShikona(rng, has)：has＝持っている語の Set → その中から（自分）／なし → 相手用。ownedWords(state.words)。shikonaRomaji(ids)＝ローマ字の読み（Korekara no Botchan）・wordRomaji(id)・shikonaIds(字)＝字 → id |
 | game/rating.js | 番付（rankOf・nextRank）・Elo（eloDelta）・仮の相手のレート |
 | game/jungyo.js | 土俵巡業の予定（時刻 → 枠 → 2つの土俵・世界で同じ）・取組前の抽選 |
 | game/foe.js | CPU の相手（形＋四股名・称号・紙・気・近いレート）。見た目は相手の番付で育つ（序ノ口ははじめの語と新弟子が多い → 上がるほど手に入れた語・称号・紙・気）。makeFoe(rng, レート, 形の顔ぶれ, 自分の四股名)＝サーバーの CPU も使う（11/29 から巡業・本場所の相手はサーバー） |
@@ -74,6 +75,7 @@
 | ui/tapguard.js | 連打の守り（11/30）：画面・シート・取組の結果 #result・福箱の中身 #fk-reveal が出た／消えた瞬間から、人のタップ（click）をしばらく受けない（連打が続くあいだはのばす・出てから max まで）＝連打で次の画面の同じ所のボタンを押さない。app.js の boot が initTapGuard。なぞる・旋回を飛ばす（pointerdown）とコードからの click はそのまま |
 | ui/choose.js | えらんだ瞬間の動き（部屋と勝負のメニュー）：朱の筆の帯をベタッと＋太鼓「ドドン」（taiko を2回）→ ほかの列は下へ抜けて消える → 次の画面。もとにもどすのは app.js の enter（reset）。演出を短く・動きを減らす設定では短く |
 | ui/roster.js | 部屋の力士（3枠のカード renderSlots）・力士の編集（ページは「名前」＝上の句・つなぎ・下の句／「称号」＝称号と「称号の手に入れ方」／「見た目」。くるくるで選ぶ・まわすと名前がそのまま変わる・保存は止まって0.3秒後・おまかせはスロットのようにまわる・切り直す・引退は2回押す）。見た目＝紙質と気のくるくる（持っている物だけ）。編集の名前は字の大きさを変えない（paintEdName・--n は ED_NAME_COL＝いちばん長い「上の句＋つなぎ」と「下の句」の長いほう）。1列で入らないときだけ2列に（はかるのは ResizeObserver で見えたとき・折る所は edNameBreak＝2列の長さが近いほう）・名前は上ぞろえ |
+| ui/sub.js・ui/fit.js | ほかの言語の見た目（案 A・12/26・日本語では何もしない）。sub.js：TL（日本語でない）・addSub(要素, 訳)＝そばに小さい訳 `small.tr`・subOf(キー)・nameParts(名前)＝{ big, sub, say }（四股名＝漢字＋ローマ字・文の中はローマ字）・pairOf／pairLine（称号・番付）・textLen（字の長さ・ラテン文字は幅で）・SEP。大きく出す字は tj(キー)。fit.js：画面が出た・字が変わったときに、入らない字を小さく（10px まで・だめなら折る .fold）。見た目は style.css のいちばん下の `.tl …`。画面に大きい字を足すときは、tj＋addSub と fit.js の RULES に1行 |
 | （縦の字の大きさ） | 番付表の縦の字は、入れ物（見出し h1・主役 .hero・列 .cols>*・土俵巡業の札 に container-type:size）の高さ 100cqh と字の数 --n から大きさを決める＝どの画面の高さでも1列に収まる。字を入れるときは roster.js の fitText・setN・headText（見出し）で --n を。ならんだ物（力士の札・福箱の帯・取組の上の名前・カットインの東西・くるくるの列）は、いちばん長いものに合わせて同じ大きさ（roster.js の sameSize など・11/26「統一感」） |
 | （画面の倍率 --u・#46） | iPad の縦などで全体を同じ比率で大きく：page.html のいちばん上の script が --u＝min（帯の幅÷390, 高さ÷844）を 1〜1.4 で決める。tools/build.mjs の scalePx が style.css の px をぜんぶ calc(Npx*var(--u)) にする（@media の条件・/*u0*/ の行・0px はそのまま）。JS で px を決めるとき（ui/roller.js の --fit など）は --u をかける。transform・zoom は使わない（指の位置と 3D の大きさの計算がずれない） |
 | ui/roller.js | くるくる（たての一覧を指でまわし、真ん中の行に止める＝scroll-snap）。createRoller(列, onPick) → set(語, いまの id)・roll(id)。真ん中は横いっぱいの朱の帯（style.css「くるくる」） |
@@ -99,7 +101,7 @@
 | ui/sound.js | 効果音（Web Audio）。unlockAudio（最初のタップ）・playSfx・loopSfx（鳴らしつづける・会場のざわめき・vol/stop）・setVolume（効果音の大きさ・0＝鳴らさない）・audioCtx と onAudio（BGM が同じ ctx を使う）・ほかのアプリ（プライバシーポリシーの Safari など）からもどったら、間をあけて何回か鳴らしなおす・鳴っているのに時間が進まなければ止めてから鳴らしなおす（AUDIO_WAKE・12/1）・電話や Siri のあと止まったままなら次のタップで鳴らしなおす・adAudio（ごほうび動画の画面のあいだは止めて、鳴らしなおしもしない・12/26） |
 | ui/bgm.js | BGM（11/30）。forScreen（app.js の show が画面ごとに）・play（場面）・duck（いまの曲を k 倍へ）・fadeOut・prefetch（勝負前の曲が鳴りはじめて 1.5秒あとに次の取組の曲を読む）・まだデコードしていない曲は画面の札が入り終わってから読む（BGM_FADE.wait）・setMusicVolume（設定の「曲」）。曲は使うときに1曲ずつ fetch してデコード（2曲まで持つ）・つなぎ目のないループを loopEnd＝samples÷44100 で・mp3 の頭のすき間は頭の無音を数えて飛ばす。取組の流れは bout.js の start・「勝負」・ending・showResult から呼ぶ |
 | ui/report.js | 通報のシート s-report（#34）：形がへん・名前がへん・ブロックだけ。取組の結果（r-sub の「通報」）と帳面のリプレイから。オンラインの取組は帳面の sid（サーバーの取組の id）を持つ |
-| ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
+| ui/settei.js | 設定（部屋のメニューの「設定」・s-settei）：番付表の列＝音（曲と効果音の2行・.setcol.two・縦の切りかえ .vseg・保存の bgm と vol）・演出（短く）・ことば（シート s-lang＝言語の一覧・いちばん上は端末に合わせる＝保存 null・えらぶと setLang で読みなおす）・権利表記（シート s-rights → 全文 s-license＝assets/ の licenses を fetch）・データを消す（押すたびに字が変わり3回めで消す → タイトルから＝はじめての流れ） |
 | ui/toolsheet.js・toolsheet-off.js | 道具のシートのつなぎ（ぜんぶ持っている・小判・本場所の会場〔会場を見る＝その番付の会場で取組〕・決着の演出・巡業の土俵＝氷・激震・月・ばね・疾風・重石・ぬかるみ・小刻み・大うねり・押し・狭小の取組を見る〔app.js の demoBout・記録にさわらない〕・はじめての流れを見る・力水の数をかえる／「動画のまね」＝アプリの橋のにせもので 見終わった・閉じた・出せない をためす〔12/26〕）。index.html は off（試しの切りかえを切る） |
 | ui/shots.js | App Store のスクショの場面（11/30 #64）：navigator.webdriver のときだけ `location.hash='shot=<名前>'`（読みこみと hashchange）で title・cut・bout（氷の土俵の激突）・kaijo（本場所の会場の明かり）・result（押し出し・昇進・称号）。場面のあいだ（window.__sumoShot）は保存・サーバー・称号・Game Center なし。Math.random を種で固定し、performance.now と requestAnimationFrame を作りものの時計（1こま50ms）にして決まった秒で止める＝何回撮っても同じ絵。`bout:7.4:9` のように秒と種をかえて調整 |
 | ui/tools.js | 道具（指紋・相性表）。試しのページだけ（toolsheet.js から） |

@@ -571,7 +571,7 @@ export function initBout({ getDrive, getShort, onFoe, onRecut, onNext, onHome, o
     if (!res || typeof res === 'string') res = { text: res || '' };
     s.opt.gain = res.text || '';
     showTitles(res.titles || [], res.promo);
-    gainEl.textContent = s.opt.gain || '';
+    gainEl.textContent = (s.opt.gain || '').replace(/ · /g, '\u00a0· ');   // ほかの言語：折れるとき「·」を次の行の頭に置かない
     gainEl.hidden = !s.opt.gain;
     resEl.classList.toggle('has-gain', !gainEl.hidden);   // ひとことがあるときは、決まりの文を少し上へ（2行で横の面のまん中に）
     resEl.hidden = false;

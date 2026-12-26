@@ -39,7 +39,7 @@ function setSize(el, s, min) { el.style.fontSize = Math.max(min, Math.floor(s * 
 
 function fitV(el, box, under, min) {
   const cs = getComputedStyle(box);
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 6; k++) {
     const b = pos(box), p = pos(el);
     let end = b.y + b.h - px(cs.paddingBottom) - px(cs.borderBottomWidth);
     if (under) for (const u of box.querySelectorAll(under)) {
@@ -50,7 +50,7 @@ function fitV(el, box, under, min) {
     const room = end - Math.max(p.y, b.y), need = Math.max(p.h, el.scrollHeight);
     if (need <= room + 0.5) return;
     if (!setSize(el, fsOf(el) * (room / need) * 0.985, min)) {
-      if (pos(el).h > room + 0.5) { el.classList.add('fold'); el.style.maxHeight = Math.floor(room) + 'px'; }
+      if (Math.max(pos(el).h, el.scrollHeight) > room + 0.5) { el.classList.add('fold'); el.style.maxHeight = Math.floor(room) + 'px'; }
       return;
     }
   }
@@ -72,10 +72,10 @@ function fitB(el, min) {
   for (let k = 0; k < 14; k++) {
     const cs = getComputedStyle(el), f = px(cs.fontSize), text = el.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom);
     const lines = el.scrollHeight > el.clientHeight + 1 || text > f * 1.15 * 2.5 && !el.matches('.seal') || textLines(el) > 2;
-    const rs = getComputedStyle(row), last = row.lastElementChild;   // 列：transform の入らない offset ではかる（はいってくる動きの途中でも同じ）
-    const line = rs.display === 'flex' && rs.flexWrap === 'nowrap' && rs.flexDirection === 'row' && rs.writingMode.startsWith('horizontal') && last !== row.firstElementChild;
+    const rs = getComputedStyle(row);   // 列：transform の入らない offset ではかる（はいってくる動きの途中でも同じ）
+    const line = rs.display === 'flex' && rs.flexWrap === 'nowrap' && rs.flexDirection === 'row' && rs.writingMode.startsWith('horizontal');
     const over = el.scrollWidth > el.clientWidth + 1 || (line && [...row.children].reduce((n, c) => n + c.offsetWidth, 0) + px(rs.columnGap) * ([...row.children].filter(shown).length - 1) > row.clientWidth - px(rs.paddingLeft) - px(rs.paddingRight) + 1);
-    if (!lines && !over) return;
+    if (!lines && !over) { if (el.matches('.seal') && f > 14.5 * (min / 11) && textLines(el) === 2) el.style.fontSize = 14.5 * (min / 11) + 'px'; return; }   // 2行のボタンは、筆の帯の中に入る大きさに
     if (f <= min) return;
     const s = Math.max(min, f - 0.75);
     if (over && row.matches('.rl-tabs,.seg')) for (const c of row.children) c.style.fontSize = s + 'px'; else el.style.fontSize = s + 'px';
@@ -90,7 +90,7 @@ function textLines(el) {
 }
 // 縦の切りかえ（設定）：3つの字を同じ大きさに・列の高さに入るまで
 function fitSeg(btn, box, min) {
-  const seg = btn.parentElement, vl = seg.closest('.vl') || seg, cs = getComputedStyle(box);
+  const seg = btn.parentElement, cs = getComputedStyle(box);
   if (btn !== seg.firstElementChild) return;
   const list = seg.closest('.two') ? seg.closest('.two').querySelectorAll('.vseg button') : seg.children;
   for (let k = 0; k < 14; k++) {
@@ -99,13 +99,22 @@ function fitSeg(btn, box, min) {
     if (last.y + last.h <= end + 0.5 || f <= min) return;
     for (const c of list) c.style.fontSize = Math.max(min, f - 0.75) + 'px';
   }
-  void vl;
+}
+
+// 縦の見出し：訳を同じ行の下に置くと大きい字が小さくなりすぎるとき（低い画面・字の多い見出し）は、訳を左の行に（.side）
+function fitHead(h1, u) {
+  const sp = h1.querySelector('span'), tr = h1.querySelector('.tr');
+  h1.classList.remove('side');
+  if (!sp || !tr) return;
+  const n = parseFloat(sp.style.getPropertyValue('--n')) || 4, full = (h1.clientHeight - 14 * u) / (n * 1.18 + 0.1);
+  if (fsOf(sp) < Math.min(33 * u, full) - 0.5) h1.classList.add('side');
 }
 
 function run() {
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, min = MIN * u;
   for (const root of document.querySelectorAll('.screen:not([hidden]),.sheet:not([hidden])')) {
     for (const [sel] of RULES) for (const el of root.querySelectorAll(sel)) { el.style.fontSize = ''; if (el.classList.contains('fold')) { el.classList.remove('fold'); el.style.maxHeight = el.style.maxWidth = ''; } }
+    for (const h of root.querySelectorAll('.bar h1')) if (root.matches('.v') && shown(h)) fitHead(h, u);
     for (const [sel, how, boxSel, under] of RULES) for (const el of root.querySelectorAll(sel)) {
       if (!shown(el)) continue;
       const box = boxSel ? el.closest(boxSel) : el.parentElement;
@@ -113,7 +122,7 @@ function run() {
       if (how === 'v') fitV(el, box, under, min);
       else if (how === 'h') fitH(el, box, min);
       else if (how === 'seg') fitSeg(el, box, min);
-      else fitB(el, how === 'b' ? min + u : min);
+      else fitB(el, el.closest('.rl-tabs,.seg') ? min : min + u);
     }
   }
 }
@@ -123,8 +132,9 @@ export function initFit() {
   let due = false;
   const later = () => { if (due) return; due = true; Promise.resolve().then(() => { due = false; run(); }); };   // 描く前に（字が大きいまま一瞬見えない）
   // 帳面の気の見本など、canvas だけの動きでは走らない（字と出し入れだけを見る）
-  new MutationObserver((ms) => { if (ms.some((m) => m.type !== 'attributes' || m.target.matches('.screen,.sheet,#result,#fk-reveal,.rl-body,.rl-heads'))) later(); })
-    .observe(document.getElementById('app'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  // class は、取組のカットイン・名乗り・称号が出るとき（.in）だけ
+  new MutationObserver((ms) => { if (ms.some((m) => m.type !== 'attributes' || (m.attributeName === 'class' ? m.target.matches('.vs.in:not(.measure,.out),.stagename.in:not(.out),.ttl-gain.in') : m.target.matches('.screen,.sheet,#result,#fk-reveal,.rl-body,.rl-heads')))) later(); })
+    .observe(document.getElementById('app'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   addEventListener('resize', later);
   try { document.fonts.ready.then(later); } catch (e) { /* */ }
 }

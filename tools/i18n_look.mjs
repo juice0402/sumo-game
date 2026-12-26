@@ -29,7 +29,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 const pts = (i) => CPU_SHAPES[i].pts;
 const slot = (i, ids, title) => ({ shape: pts(i), shikona: ids, title, rec: { w: 0, l: 0, d: 0 }, paper: 'p_washi', aura: 'a_none' });
 const idsOf = (k) => FUKU_ITEMS.filter((it) => k.includes(it.kind)).map((it) => it.id);
-const LOGS = ['jungyo', 'honbasho', 'keiko'].map((mode, i) => ({ v: 1, sp: '', t: 1798200000000 - i * 9e6, mode, stage: i ? 'hyojun' : 'oouneri', look: null, venue: -1, up: 0, drive: 'hop', seed: 5, a: { pts: pts(0), name: 'これからの坊ちゃん', sub: '起き上がり小法師', rank: '三段目' }, b: { pts: pts(1), name: i === 2 ? 'タコ' : '大海原の坊ちゃん', sub: '', rank: '' }, pa: [], au: [], w: i === 1 ? 'b' : 'a', k: 'out', km: 'tsukiotoshi' }));
+const LOGS = ['jungyo', 'honbasho', 'keiko'].map((mode, i) => ({ v: 1, sp: '', t: 1798200000000 - i * 9e6, mode, stage: i ? 'hyojun' : 'oouneri', look: null, venue: -1, up: 0, drive: 'hop', seed: 5, a: { pts: pts(0), name: 'これからの坊ちゃん', sub: '起き上がり小法師', rank: '三段目' }, b: { pts: pts(1), name: i === 2 ? 'タコ' : '給食の係長', sub: '', rank: '' }, pa: [], au: [], w: i === 1 ? 'b' : 'a', k: 'out', km: 'tsukiotoshi' }));
 const FULL = {
   slots: [slot(0, ['k_korekara', 't_no', 's_bocchan'], 'ti_okiagari'), slot(1, ['k_yama', 't_none', 's_o'], 'ti_shindeshi'), slot(2, ['k_kitsunebi', 't_no', 's_kakaricho'], 'ti_nikoniko')],
   active: 0, agree: TERMS_VER, koban: 1230, rate: 1996, best: 1996, hon: { w: 12, l: 10, d: 0 }, jun: { w: 23, l: 19, d: 0 }, dohyo: 'kinbyobu', short: true, vol: 0, bgm: 0,
@@ -51,7 +51,7 @@ const STATES = [
   ['banzuke', async (c) => { await c.tap('#m-shobu'); await c.tap('#mc-honbasho'); }],
   ['dohyo', async (c) => { await c.tap('#bz-dohyo'); }, (c) => c.back()],
   ['select', async (c) => { await c.tap('#bz-go'); }],
-  ['cutin', async (c) => { await c.tap('#sel-slots > *', 0); await c.page.waitForSelector('#vs.in', { timeout: 60000 }); await c.wait(250); }],
+  ['cutin', async (c) => { await c.tap('#sel-slots > *', 0); await c.page.waitForSelector('#vs.in', { timeout: 60000 }); await c.wait(60); }],
   ['honresult', async (c) => { await c.result(); }, (c) => c.tap('#b-home')],
   ['keiko', async (c) => { await c.tap('#m-shobu'); await c.tap('#mc-keiko'); }],
   ['bout', async (c) => { await c.tap('#foes .foe'); await c.page.waitForSelector('#names.in', { timeout: 60000 }); await c.wait(500); }],
@@ -98,7 +98,7 @@ const SCAN = async () => {
     const list = [];
     for (const e of top.querySelectorAll('*')) {
       const own = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
-      if (!own.length || !vis(e) || e.closest('.tbl,.lic,.fkcback')) continue;
+      if (!own.length || !vis(e) || e.closest('.tbl,.lic,.fkcback,.vs.out')) continue;
       const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), vert = cs.writingMode.startsWith('vertical'), rects = [];
       const rg = document.createRange();
       for (const n of own) { rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) {
