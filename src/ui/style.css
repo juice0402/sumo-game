@@ -545,6 +545,10 @@ body:has(:is(input,textarea):focus) #yoko{display:none}
 .screen.v>.note,.screen.v .foot .note{margin-bottom:0}
 .screen.v .foot .note+.actions{margin-top:12px}
 .screen.v>.drive{padding-bottom:0}
+/* あそび工房のロゴ（12/26・連絡 B8）：設定のいちばん下・まん中・押せない。ロゴの形と色は変えない決まり → 墨の地ではこげ茶の字と毛が沈むので、和紙の札にのせる（札の余白でロゴのまわりをあける）。
+   高さは見本（kakiate）と同じ 54px。背の低い画面（スマホの小さい窓）は札を少し小さくして、上の見出しをつめすぎない */
+.kobo-logo{display:block;box-sizing:content-box;height:54px;width:auto;margin:12px auto 0;padding:7px 14px;background:var(--washi);pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (max-height:700px){.kobo-logo{height:44px;margin-top:8px;padding:5px 11px}}
 .screen.v>.drive .seg{margin-bottom:0}
 
 /* 設定（11/28・issue #27）：勝負と同じ番付表の列（右から 音の大きさ・演出・権利表記・データを消す）。
