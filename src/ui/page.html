@@ -18,7 +18,7 @@
 
   <!-- 案A「番付表」（11/25 しょーくん）：見出しは右に縦書き・中身は二重の罫の中に、右から縦の列で -->
   <section id="s-home" class="screen v" hidden>
-    <header class="bar"><span class="koban" id="home-koban"></span><h1 class="brush">相撲部屋</h1><!--TOOLS--><button id="b-tools" class="ghost" type="button">道具</button><!--/TOOLS--></header>
+    <header class="bar"><div class="purse"><span class="koban" id="home-koban"></span><button class="mizu" id="home-mizu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5h9.6l-1.3 7.5H4.8z"/><path d="M12.4 14.3L20.8 3.8"/></svg><span></span></button></div><h1 class="brush">相撲部屋</h1><!--TOOLS--><button id="b-tools" class="ghost" type="button">道具</button><!--/TOOLS--></header>
     <button class="mine hero" id="home-mine" type="button"><canvas></canvas><span class="who"><small></small><b class="brush"></b><em></em></span><canvas class="aura-cv"></canvas></button>
     <nav class="menu frame2 cols">
       <button id="m-shobu" class="seal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19L19 5M5 5l14 14"/></svg><span class="lbl">勝負</span></button>
@@ -123,7 +123,7 @@
   </section>
 
   <section id="s-select" class="screen v" hidden>
-    <header class="bar"><button class="round back" type="button" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="brush">力士選出</h1></header>
+    <header class="bar"><button class="round back" type="button" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="brush">力士選出</h1><button class="mizu" id="sel-mizu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5h9.6l-1.3 7.5H4.8z"/><path d="M12.4 14.3L20.8 3.8"/></svg><span></span></button></header>
     <div class="hero selhero"><div class="selhead"><b class="brush" id="sel-mode"></b><em id="sel-rec"></em><span id="sel-stage"></span></div></div>
     <div class="slots frame2 cols tall" id="sel-slots"></div>
     <p class="note" id="sel-note">出す力士をえらぶ</p>
@@ -228,7 +228,7 @@
     <div class="body">
       <div class="rtlist" id="rt-list"></div>
       <p class="rtcred" id="rt-cred"></p>
-      <div class="rtdocs"><button id="rt-full" class="ghost" type="button">ライセンスの全文</button><a class="ghost lnk" data-link="terms" target="_blank" rel="noopener">利用規約</a><a class="ghost lnk" data-link="privacy" target="_blank" rel="noopener">プライバシーポリシー</a><a class="ghost lnk" data-link="support" target="_blank" rel="noopener">お問い合わせ</a></div>
+      <div class="rtdocs"><button id="rt-full" class="ghost" type="button">ライセンスの全文</button><a class="ghost lnk" data-link="terms" target="_blank" rel="noopener">利用規約</a><a class="ghost lnk" data-link="privacy" target="_blank" rel="noopener">プライバシーポリシー</a><a class="ghost lnk" data-link="support" target="_blank" rel="noopener">お問い合わせ</a><button id="rt-adprivacy" class="ghost" type="button" hidden>広告の同意の設定</button></div>
     </div>
   </section>
   <!-- 通報（#34）：取組の結果・帳面のリプレイから。通報した部屋の力士とは、もう当たらない（ブロックも） -->
@@ -265,6 +265,21 @@
       <footer class="actions pair agpair"><button id="ag-no" class="seal sub" type="button">やめる</button><button id="ag-ok" class="seal" type="button">同意して始める</button></footer>
     </div>
   </section>
+  <!-- 力水（12/26）：本場所と巡業で負けると1つ減り、待てば回復する。アプリだけ「動画を見てぜんぶ回復」が出る（ui/mizu.js・ui/ad.js） -->
+  <section id="s-mizu" class="sheet" hidden>
+    <header class="bar"><button id="mz-close" class="round" type="button" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush">力水<small>ちからみず</small></h1></header>
+    <div class="body">
+      <div class="mzhead"><b class="brush" id="mz-n"></b><div class="mzrow" id="mz-row" aria-hidden="true"></div></div>
+      <p class="mzlead" id="mz-lead" hidden></p>
+      <p class="mztime" id="mz-time"></p>
+      <p class="mzrule" id="mz-rule"></p>
+      <div id="mz-adbox" hidden>
+        <footer class="actions"><button id="mz-ad" class="seal" type="button">動画を見てぜんぶ回復</button></footer>
+        <p class="mzadnote" id="mz-adnote"></p>
+      </div>
+      <p class="hkmsg" id="mz-msg"></p>
+    </div>
+  </section>
   <section id="s-license" class="sheet" hidden>
     <header class="bar"><button id="li-close" class="round" type="button" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="brush">ライセンスの全文</h1></header>
     <div class="body"><pre class="lic" id="li-text"></pre></div>
@@ -281,6 +296,9 @@
       <p>福箱をためすための小判（試作だけ）。</p>
       <div class="toggles"><button id="b-koban" class="ghost" type="button">小判 +1000</button><button id="b-unlock" class="ghost" type="button" aria-pressed="true">ぜんぶ持っている</button></div>
       <p>ぜんぶ持っている：力士の編集・土俵えらびで、紙質・気・土俵・称号・四股名の語をぜんぶえらべる（試しだけ・福箱と保存の持ち物は変わらない）</p>
+      <h2>力水</h2>
+      <p>力水の数をかえる（試しだけ）。「動画のまね」を入にすると、アプリと同じ「動画を見てぜんぶ回復」が出て、にせの動画の画面で 見終わった・閉じた・出せない をためせる（本物の広告は出ない・保存しない）。</p>
+      <div class="toggles"><button class="ghost" type="button" data-mizu="0">力水 0</button><button class="ghost" type="button" data-mizu="3">力水 3</button><button class="ghost" type="button" data-mizu="10">いっぱい</button><button id="b-adfake" class="ghost" type="button" aria-pressed="false">動画のまね</button></div>
       <h2>本場所の会場</h2>
       <p>番付が上がるほど、提灯・座布団と観客・吊り屋根と紫の幕・金雲・金のかざりが増える。押すたびに見る番付がかわる（試しだけ・本当の番付は変わらない）。「会場を見る」は、その番付の会場で CPU と取らせる（番付どおりのときは横綱）。</p>
       <div class="toggles"><button id="b-venue" class="ghost" type="button">会場：番付どおり</button><button id="b-cheer" class="ghost" type="button" aria-pressed="false">決着の演出をいつも見る</button><button class="ghost" type="button" data-demo="kaijo">会場を見る</button></div>

@@ -428,6 +428,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .koban::before{content:"";width:11px;height:16px;border-radius:50%;border:1.5px solid var(--kin)}
 .screen.v>.bar>.koban{grid-column:1;grid-row:1;align-self:start;justify-self:end;margin-top:21px}
 #s-home>.bar>.koban{justify-self:start}
+/* 力水（12/26）：部屋は小判のとなり・力士選出は左上のはし。押すとシート s-mizu。なくなったら朱 */
+.screen.v>.bar>.purse{grid-column:1;grid-row:1;align-self:start;justify-self:start;display:flex;align-items:center;gap:6px;margin-top:8px}
+.mizu{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 8px;border:0;background:none;font:inherit;font-size:14px;color:var(--kin);letter-spacing:.04em;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.mizu svg{width:17px;height:17px;flex:none}
+.mizu.none{color:var(--shu2)}
+.mizu:active{opacity:.6}
+#s-home.fresh .mizu{display:none}
+.screen.v>.bar>.mizu{grid-column:1;grid-row:1;align-self:start;justify-self:end;margin-top:8px}
+.mzhead{display:flex;align-items:center;gap:16px;margin:12px 0 2px;padding-top:14px;border-top:5px double var(--washi2)}
+.mzhead b{font-size:34px;line-height:1.1;font-weight:400;color:var(--washi);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mzrow{display:grid;grid-template-columns:repeat(5,22px);gap:6px 8px;color:var(--kin)}
+.mzrow svg{width:22px;height:22px}
+.mzrow svg.off{color:var(--line)}
+.mzrow svg.on path:first-child{fill:currentColor}
+.sheet p.mztime{margin:8px 0 12px;font-size:15px;color:var(--kin);font-variant-numeric:tabular-nums}
+.sheet p.mzlead{margin:10px 0 0;font-size:15px;color:var(--shu2)}
+.sheet p.mzrule{white-space:pre-line;line-height:1.75}
+#s-mizu .bar h1 small{margin-left:12px;font:500 12px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.12em;color:var(--dim)}
+#mz-adbox{margin-top:18px}
+#mz-adbox .actions{padding:6px 0 8px}
+#mz-adbox .seal{padding:0 28px;font-size:17px;letter-spacing:.06em;white-space:nowrap}
+.sheet p.mzadnote{text-align:center;font-size:13px}
+#mz-msg{text-align:center}
 .mine{position:relative}
 .hero .aura-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .rl-tabs{display:flex;justify-content:center;gap:30px}

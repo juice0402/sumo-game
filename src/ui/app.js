@@ -29,6 +29,7 @@ import { LINKS, TERMS_VER } from '../data/net.js';
 import { initReport } from './report.js';
 import { initChomen } from './chomen.js';
 import { initTapGuard } from './tapguard.js';
+import { initMizu } from './mizu.js';
 import { DOHYO } from '../data/dohyo.js';
 import { PAPERS, PAPER_DEFAULT } from '../data/papers.js';
 import { AURAS, AURA_DEFAULT } from '../data/auras.js';
@@ -143,7 +144,7 @@ function boot() {
   const nMax = Math.max(...lbls.map((el) => Array.from(el.textContent).length));
   for (const el of lbls) el.style.setProperty('--n', String(nMax));
   // 道具（試しのページだけ・index.html では toolsheet-off.js＝なし）。試しだけの切りかえを先に決めるので、はじめに
-  const tools = initToolSheet({ state, save, activeSlot, loadLibs, home, repaintHome: () => heya.home(state), demo: (id) => demoBout(id) });
+  const tools = initToolSheet({ state, save, activeSlot, loadLibs, home, repaintHome: () => heya.home(state), demo: (id) => demoBout(id), mizu: () => mizu });
   let editSlot = 0, bzTitle = T.bzTitle, stamping = false;
   const venueLv = () => (state.venueView != null ? state.venueView : rankIdx(state.rate));   // 本場所の会場の番付（道具で見る番付をかえられる）
   // 切る：どの枠を切るか・切ったあとどこへ行くか
@@ -219,8 +220,11 @@ function boot() {
   document.getElementById('ag-ok').addEventListener('click', () => { const f = agreeThen; state.agree = TERMS_VER; save(); closeAgree(); playSfx('don', { vol: DON_VOL }); if (f) f(); });   // ドンは決定のボタンと同じ大きさ（11/29 夜・前は 0.8 で、いちばん大きい音だった）
   document.getElementById('ag-no').addEventListener('click', closeAgree);
   document.getElementById('ag-close').addEventListener('click', closeAgree);
+  // 力水（12/26）：本場所と巡業で負けると1つ減り、待てば回復する。なくなったら取組に出られない（稽古はいつでも）→ シートで知らせる
+  const mizu = initMizu({ state, save });
   function openSelect(mode, fresh) {
     if (state.agree !== TERMS_VER) { agreeThen = () => openSelect(mode, fresh); agreeSheet.hidden = false; return; }
+    if (!mizu.can()) { mizu.open(); return; }
     // 巡業の土俵は、端末の時計でなくサーバーの時刻で抽選（サーバーも開催中か見る）
     const stage = mode === 'jungyo' ? drawStage(serverNow(), Math.random) : HONBASHO_STAGE;
     match = { mode, stage };
@@ -231,6 +235,7 @@ function boot() {
     // 巡業は抽選ずみの土俵の箱（絵と大きさ）を、えらんでいるあいだに先に作っておく（11/28 夜 #19）
     if (match.mode === 'jungyo') loadLibs().then(() => bout.warm(-1, match.stage), () => {});
     showSelect();
+    mizu.paint();
     // サーバーの番付・勝敗に書きかえ、登録の3体を送っておく（ほかの人の相手に出る）。つながらなければ下のひとことで知らせる
     const m = match;
     refresh(state, save).then(() => syncRikishi(state, save)).then(() => { if (match === m && cur === 's-select') select.rec(recLine(m.mode)); },
@@ -243,6 +248,7 @@ function boot() {
     // 選んだ列に朱の帯をベタッと＋太鼓ドドン、朱の判子「出」をポン → ほかは下へ抜けて取組へ。サーバーへの問い合わせは動きと同時に
     onPick(i, btn) {
       if (stamping || !state.slots[i]) return;
+      if (!mizu.can()) { mizu.open(); return; }
       stamping = true;
       btn.classList.add('oshi');   // 朱の判子「出」（.stamp は結果の勝・負の判子と名前がかぶるので oshi）
       const m = match;
@@ -262,6 +268,8 @@ function boot() {
     const me = state.slots[i];
     if (!me) return;
     state.active = i;
+    // 力水：負けはサーバーがもう決めているので、ここで減らす（取組のとちゅうでアプリを閉じても同じ）。知らせるのは結果のひとこと
+    const mizuLost = res.win === 'b' && mizu.lose();
     save();
     // サーバーから届いた相手（人の力士か CPU・どちらも同じ形）
     const foe = { id: 'online', pts: res.foe.pts, shikona: res.foe.name, title: res.foe.title, rate: res.foe.rate, paper: res.foe.paper, aura: res.foe.aura };
@@ -287,7 +295,7 @@ function boot() {
         addRec(me.rec, rr.winner);
         // 小判（巡業・本場所）：勝ち30・負け10・その日の初勝利+100（data/fukubako.js）
         const kb = kobanFor(state, rr.winner, todayKey());
-        const kbText = '・' + T.kobanGain(kb.n, kb.first);
+        const kbText = '・' + T.kobanGain(kb.n, kb.first) + (mizuLost ? '・' + T.mizu.lose : '');
         const titles = titlesAfter(m.mode, rr, kima);
         if (m.mode === 'honbasho') gcHonbasho(state, res.rate.before, res.rate.after);   // Game Center のランキング（いちばん高かったレート＝保存の best・アプリだけ）
         save();
@@ -385,7 +393,7 @@ function boot() {
   });
   let wipeLocalOnly = false;
   onShow['s-settei'] = () => settei.show();
-  onShow['s-home'] = () => heya.home(state);
+  onShow['s-home'] = () => { heya.home(state); mizu.paint(); };
 
   // 福箱（11/26）：小判で開ける。中身は見た目だけ
   const fuku = initFuku({ getState: () => state, onSave: save, getShort: () => state.short });

@@ -10,6 +10,7 @@
 //   titles：手に入れた称号（はじめから持っている TITLE_START のほか。実績と福箱・11/26〜）・streak：巡業と本場所の連勝・keikoWon：稽古で勝った CPU の形
 //   online：サーバーの部屋（{ id, key }・11/29〜 #33）。rate・hon・jun はサーバーの数字の写しになる
 //   agree：同意した利用規約の版（本場所・巡業のはじめの「同意して始める」・#34）
+//   mizu：力水（{ n, at }・game/mizu.js。12/26〜・保存にない人はいっぱいから）
 //   best：本場所のレートのいちばん高かった数（Game Center のランキング・11/30 #64。前からいる人は rate から＝game/gamecenter.js）
 import { checkShape } from '../geom/check.js';
 import { validShikona, validTitle, randomShikona, startTitle, ownedWords, isStartWord, isWord } from './names.js';
@@ -21,6 +22,7 @@ import { TITLE_START } from '../data/titles.js';
 import { CPU_SHAPES } from '../data/cpu-shapes.js';
 import { VOL, VOL_DEFAULT } from '../data/settings.js';
 import { cleanLog } from './log.js';
+import { cleanMizu } from './mizu.js';
 
 const SAVE_KEY = 'sumo-proto-v1';
 export const SLOT_COUNT = 3;
@@ -73,8 +75,10 @@ export function loadState() {
     st.log = cleanLog(d.log);
     if (Array.isArray(d.keikoWon)) st.keikoWon = d.keikoWon.filter((id) => CPU_SHAPES.some((c) => c.id === id));
     if (typeof d.agree === 'string') st.agree = d.agree;
+    st.mizu = cleanMizu(d.mizu);   // 力水（12/26〜・ない人はいっぱいから）
     if (d.online && Number.isInteger(d.online.id) && typeof d.online.key === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(d.online.key)) st.online = { id: d.online.id, key: d.online.key };
   } catch (e) { /* 保存できない画面でも遊べる */ }
+  if (!st.mizu) st.mizu = cleanMizu(null);
   // 前からいる力士の語は、持っていることにする（11/26 より前の力士の名前を、編集で元にもどせるように）
   for (const s of st.slots) if (s) for (const id of s.shikona) if (!isStartWord(id) && !st.words.includes(id)) st.words.push(id);
   // 前からいる力士の称号も、持っていることにする（11/26 より前は24こ全部えらべた）
@@ -90,7 +94,7 @@ export function saveData(st) {
     shape: cur ? cur.shape : null, drive: st.drive, vol: st.vol, bgm: st.bgm, mute: st.vol === 0, short: st.short, unlockAll: st.unlockAll, venueView: st.venueView,
     slots: st.slots, active: st.active, rate: st.rate, best: st.best || 0, hon: st.hon, jun: st.jun, words: st.words,
     koban: st.koban, kobanDay: st.kobanDay, items: st.items, dohyo: st.dohyo,
-    titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log, online: st.online || null, agree: st.agree || null,
+    titles: st.titles, streak: st.streak, keikoWon: st.keikoWon, log: st.log, online: st.online || null, agree: st.agree || null, mizu: st.mizu || null,
   };
 }
 export function saveState(st) {
