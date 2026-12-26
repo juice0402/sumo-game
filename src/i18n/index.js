@@ -4,9 +4,17 @@
 //   ためしの言語 ?lang=xx：日本語の約1.5倍の幅のラテン文字（はみ出しを見る用・メニューには出さない）
 //   言語は起動のときに1回だけ決まる。かえるときは setLang で保存して読みなおす
 import ja from './ja.json' with { type: 'json' };
+import en from './en.json' with { type: 'json' };
+import de from './de.json' with { type: 'json' };
+import fr from './fr.json' with { type: 'json' };
+import es from './es.json' with { type: 'json' };
+import ptBR from './pt-BR.json' with { type: 'json' };
+import ko from './ko.json' with { type: 'json' };
+import zhHans from './zh-Hans.json' with { type: 'json' };
+import zhHant from './zh-Hant.json' with { type: 'json' };
 
 export const LANGS = ['ja', 'en', 'de', 'fr', 'es', 'pt-BR', 'ko', 'zh-Hans', 'zh-Hant'];
-export const TABLES = { ja };
+export const TABLES = { ja, en, de, fr, es, 'pt-BR': ptBR, ko, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
 const TEST_LANG = 'xx';
 
 // 端末の言語（zh-TW など）→ LANGS の言語（なければ null）
